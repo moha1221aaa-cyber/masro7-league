@@ -1091,3 +1091,5 @@ body.live-open #mainHeader *,body.live-open .section *,body.room-open #mainHeade
 .prediction-picks button.on{background:linear-gradient(90deg,#a16207,#facc15);color:#0f172a;border-color:#facc15;}
 .prediction-picks button:disabled{opacity:.55;}
 .prediction-match.locked{opacity:.85;}
+
+.bc-hostmute{display:flex;flex-direction:column;gap:6px;margin-bottom:6px;}
