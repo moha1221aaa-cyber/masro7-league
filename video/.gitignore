@@ -6,3 +6,9 @@ dist
 # Ignore the output video from Git but not videos you import into src/.
 out
 public/logo.png
+
+# لقطات التسجيل والتعليق الصوتي المولّدة لفيديو الشرح (تنبني من سكربت التسجيل، ثقيلة)
+public/rec/
+public/vo/
+public/sfx/
+public/logo.png
