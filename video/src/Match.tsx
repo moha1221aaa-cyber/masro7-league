@@ -106,7 +106,7 @@ export const Match: React.FC = () => {
         );
       })}
       <Sequence from={at} durationInFrames={OUTRO}>
-        <Title big="الحسم في الفقرة الثانية" small="دوري مسروح · الأسرع على الجرس يجاوب" />
+        <Title big="فاز علي سكيني ٥-٢" small="دوري مسروح · الأسرع على الجرس يجاوب" />
       </Sequence>
     </AbsoluteFill>
   );
