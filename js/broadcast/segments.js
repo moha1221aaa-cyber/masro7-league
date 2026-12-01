@@ -11,7 +11,8 @@
    كل أزرار المقدم في لوحة تحت الشاشة (#sgDock) خارج الرسم الجزئي، فخانة التخمين ما تنمسح مع تحديثات الشاشة. */
 const SG_ROUNDS = 3;
 const SG_TURN2_MS = 10000;   /* وقت كل دور في فقرة الحروف */
-const SG_TURN3_MS = 10000;   /* وقت كل دور في فقرة الكلمات (طلب محمد 9 نوفمبر: 10 ث) */
+const SG_TURN3_MS = 10000;
+function sgTurnMs(seg) { return seg === 2 ? SG_TURN2_MS : (seg === 4 ? DU_TURN_MS : SG_TURN3_MS); }   /* وقت كل دور في فقرة الكلمات (طلب محمد 9 نوفمبر: 10 ث) */
 const SG_LEN = 3;            /* الكلمة دايم 3 حروف */
 let SG_SPIN_MS = 4800;       /* مدة لفة العجلة (let: الاختبار يقصرها) */
 const SG_STRIKES = 3;
@@ -62,13 +63,13 @@ function sgUpd(x, patch, extra, now) {
 /* نقطة لفائز الجولة، وتفصيلها في d.sp (g2 و g3) للنتيجة */
 function sgAward(d, winner, seg) {
     if (winner !== 1 && winner !== 2) return {};
-    const u = {}, k = "s" + winner;
-    u[k] = (d[k] || 0) + 1;
+    const u = {}, k = "s" + winner, pts = seg === 4 ? DU_PTS : 1;   /* ضد وند بثلاث نقاط (طلب محمد 1 ديسمبر 2026) */
+    u[k] = (d[k] || 0) + pts;
     const s1 = u.s1 != null ? u.s1 : (d.s1 || 0), s2 = u.s2 != null ? u.s2 : (d.s2 || 0);
     u.bh1 = Math.max(d.bh1 || 0, s2 - s1);
     u.bh2 = Math.max(d.bh2 || 0, s1 - s2);
     const sp = Object.assign({}, d.sp || {}), key = "g" + seg, cur = (sp[key] || [0, 0]).slice();
-    cur[winner - 1]++;
+    cur[winner - 1] += pts;
     sp[key] = cur; u.sp = sp;
     return u;
 }
@@ -189,12 +190,17 @@ function sgOk() {
     bcUndoArm("sg");
     sgAct((x, now) => sgUpd(x, { turn: sgOther(x.sg.turn), tEnd: now + SG_TURN2_MS, cnt: (x.sg.cnt || 0) + 1 }, null, now));
 }
-/* غلط (أو انتهى وقته وما جاوب) ← يخسر الجولة والثاني ياخذ النقطة */
+/* غلط (أو انتهى وقته وما جاوب) ← استرايك، والدور للثاني. 3 استرايك ← يخسر الجولة والثاني ياخذ النقطة (طلب محمد 1 ديسمبر 2026) */
 function sgBad() {
     const d0 = sgCur();
     if (!d0 || d0.seg !== 2 || d0.sg.st !== "play") return;
     bcUndoArm("sg");
-    sgAct((x, now) => sgEndRound(x, now, sgOther(x.sg.turn), "wrong"));
+    sgAct((x, now) => {
+        const t = x.sg.turn, sk = (x.sg.sk || [0, 0]).slice(), gs = (x.sg.gs || []).concat([{ p: t, x: 1 }]).slice(-30);
+        sk[t - 1]++;
+        if (sk[t - 1] >= SG_STRIKES) return sgEndRound(x, now, sgOther(t), "strikes", { gs: gs, sk: sk });
+        return sgUpd(x, { gs: gs, sk: sk, turn: sgOther(t), tEnd: now + SG_TURN2_MS }, null, now);
+    });
 }
 function sgSkip() {
     const d0 = sgCur();
@@ -334,16 +340,18 @@ function sgWheelStageHTML(d) {
     return `${chip}${sgReelHTML(items, w, letter)}${res}`;
 }
 function sgTurnHTML(d, me) {
-    const sg = d.sg, nm = escapeHTML(livePlayerName(d, sg.turn)), total = d.seg === 2 ? SG_TURN2_MS : SG_TURN3_MS;
+    const sg = d.sg, nm = escapeHTML(livePlayerName(d, sg.turn)), total = sgTurnMs(d.seg);
     const left = Math.max(0, (sg.tEnd || 0) - bcNow());
     const ring = `<div class="st-ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" id="sgRing" cx="22" cy="22" r="19" style="stroke-dashoffset:${(119.4 * (1 - Math.min(1, left / total))).toFixed(1)}"/></svg><b id="sgTimerNum">${Math.ceil(left / 1000)}</b></div>`;
     const mine = me && me === sg.turn;
     return `<div class="sg-turn ${left <= 0 ? "over" : ""}" id="sgTurn">${ring}<div class="tx"><b>الدور على ${nm}</b><span class="ov">${ic("alarm")} انتهى الوقت</span>${mine ? `<span class="nm">دورك!</span>` : ""}</div></div>`;
 }
 function sgPlay2HTML(d, me) {
-    const sg = d.sg;
+    const sg = d.sg, o = bcCur(d) || {}, sk = sg.sk || [0, 0];
+    const box = n => `<div class="sg-sk ${sg.turn === n ? "on" : ""}"><b>${escapeHTML(n === 1 ? o.p1 : o.p2)}</b><div>${Array.from({ length: SG_STRIKES }, (_, k) => `<i class="${k < sk[n - 1] ? "full" : ""}">${k < sk[n - 1] ? ic("x") : ""}</i>`).join("")}</div></div>`;
     return `<div class="sg-prompt"><small>اذكر من</small><b>${escapeHTML(sg.cat)}</b><small>بحرف</small><span class="let">${escapeHTML(sg.letter)}</span></div>
 ${sgTurnHTML(d, me)}
+<div class="sg-sks">${box(1)}${box(2)}</div>
 <div class="sg-cnt">${ic("check-circle")} أجوبة صحيحة في الجولة: <b>${sg.cnt || 0}</b></div>`;
 }
 const SG_HITS = ["ولا حرف", "حرف صحيح", "حرفين صحيحة", "3 حروف صحيحة"];
@@ -406,7 +414,7 @@ function sgDockPaint(d) {
         else h = `<div class="${hold(SG_SPIN_MS + 200)}" data-after="${w.at + SG_SPIN_MS + 200}">${wordBox()}<div class="sg-row2"><button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${ic("pencil")} كلمة من عندي</button></div></div>`
             + btn("sgStart", "bc-go", "zap", "ابدأ الجولة (" + first + " يبدأ)", 1);
     } else if (sg.st === "play" && d.seg === 2) {
-        h = `<div class="bc-verdict"><button class="ok" onclick="sgOk()">${ic("check-circle")} صح · الدور للثاني</button><button class="no" onclick="sgBad()">${ic("x-circle")} غلط / خلص وقته</button></div>`
+        h = `<div class="bc-verdict"><button class="ok" onclick="sgOk()">${ic("check-circle")} صح · الدور للثاني</button><button class="no" onclick="sgBad()">${ic("x-circle")} غلط / خلص وقته · استرايك</button></div>`
           + `<button class="lv-link" onclick="sgSkip()">إنهاء الجولة بدون نقطة</button>`;
     } else if (sg.st === "play" && d.seg === 3) {
         h = wordBox()
@@ -438,7 +446,7 @@ function sgTick(d) {
     if (d.seg === 4) duBed(d.status === "live" && sg.st !== "done");   /* صوت خلفية الفقرة الرابعة يبدأ أول ما يتحمّل */
     document.querySelectorAll("#liveScreen .sg-hold").forEach(el => { if (bcNow() >= Number(el.dataset.after || 0)) el.classList.remove("sg-hold"); });
     if (sg.st === "play" && sg.tEnd) {
-        const total = d.seg === 2 ? SG_TURN2_MS : SG_TURN3_MS, left = Math.max(0, sg.tEnd - bcNow()), pct = Math.min(1, left / total);
+        const total = sgTurnMs(d.seg), left = Math.max(0, sg.tEnd - bcNow()), pct = Math.min(1, left / total);
         const ring = document.getElementById("sgRing"), num = document.getElementById("sgTimerNum"), t = document.getElementById("sgTurn");
         if (ring) { ring.style.strokeDashoffset = (119.4 * (1 - pct)).toFixed(1); ring.style.stroke = pct > 0.5 ? "#4ade80" : (pct > 0.25 ? "#facc15" : "#ef4444"); }
         const s = Math.ceil(left / 1000);

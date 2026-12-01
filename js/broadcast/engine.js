@@ -9,7 +9,7 @@
 const LIVE_Q_COUNT = 5;
 const LIVE_COUNT_MS = 3500;   /* العد التنازلي قبل البداية */
 const LIVE_BUZZ_MS = 15000;   /* وقت ضغط الجرس */
-const LIVE_ANSWER_MS = 7000;  /* وقت الجواب بعد الجرس (طلب محمد 23 أكتوبر 2026): المقدم يحكم قبلها، ولو خلص الوقت ينتقل للثاني */
+const LIVE_ANSWER_MS = 10000;  /* وقت الجواب بعد الجرس (طلب محمد 23 أكتوبر 2026): المقدم يحكم قبلها، ولو خلص الوقت ينتقل للثاني */
 const LIVE_REVEAL_MS = 6500;  /* عرض الإجابة قبل السؤال التالي */
 const BC_CHANNEL = "masro7_live_round"; /* قناة صوت البث (منفصلة عن الغرفة الصوتية) */
 const BC_MATCH_SCENES = ["intro", "talk", "countdown", "playing", "result"];
@@ -785,7 +785,7 @@ function bcNextUpd(x, now, skip) {
     if (bcBoxed(order[next]) && !opened) return null;
     /* shown (أجوبة الأسئلة اللي انكشفت) يبدأ فاضي لكل مواجهة (الشاشة تحتاج المواجهة الحالية بس)، و usedQ بس للطريقة القديمة بدون صناديق */
     const u = Object.assign(bcQuizReset(), {
-        scene: "intro", cur: next, order: order, sceneAt: now, shown: {}, mm: {},
+        scene: "intro", cur: next, order: order, sceneAt: now, shown: {},
         questions: opened ? opened.qs.slice() : pickLiveQuestions(used), gold: opened ? opened.gold.slice() : null
     });
     if (!opened) u.usedQ = used;
@@ -1149,6 +1149,7 @@ const BC_BOT = { readyKey: "", qKey: "", at: 0, n: 0 };
 function bcBotTick(d) {
     if (openLiveId !== BC_REH || !d || d.status !== "live" || !isAdmin) return;
     const now = bcNow();
+    if (typeof bcBotVoiceTick === "function") bcBotVoiceTick(d);   /* أصواتهم وتفاعلهم (bots.js) */
     if (d.scene === "intro" && !(d.ready1 && d.ready2)) {
         const k = "r" + d.cur + ":" + d.sceneAt;
         if (BC_BOT.readyKey !== k) { BC_BOT.readyKey = k; BC_BOT.at = now + 2500; return; }

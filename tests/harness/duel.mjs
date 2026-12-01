@@ -71,11 +71,11 @@ try {
     const g = await until(() => D().sg.q === 2 ? D().sg : null, 5000);
     check("نعم ← الدور لفهد، ويطلع في السجل", g && g.turn === 2 && g.gs.length === 2 && g.gs[1].a === 1 && g.gs[1].p === 1, g && g.gs);
     check("المشاهد يشوف عدد الأسئلة والأجوبة (لا ونعم)", await until(() => fan.evaluate(() => /2/.test(document.querySelector(".du-q")?.textContent || "") && document.querySelectorAll(".du-g").length === 2 && /نعم/.test(document.querySelector(".du-gs").textContent) && /لا/.test(document.querySelector(".du-gs").textContent)), 5000));
-    check("ما فيه وقت يقرر لحاله (بدون tEnd)", !D().sg.tEnd);
+    check("وقت الدور 25 ث (عرض بس، المقدم يقرر)", D().sg.tEnd > 0 && Math.abs(D().sg.tEnd - Date.now() - 25000) < 8000 && D().sg.st === "play", D().sg.tEnd && D().sg.tEnd - Date.now());
     const before = D();
     await dockBtn("فهد عرفها");
     const dn = await until(() => D().sg.st === "done" ? D() : null, 6000);
-    check("فهد خمّن صح: يفوز بالجولة +1، وg4", dn && dn.sg.win === 2 && dn.s2 === before.s2 + 1 && dn.s1 === before.s1 && dn.sp.g4 && dn.sp.g4[1] === 1, dn && { win: dn.sg.win, s1: dn.s1, s2: dn.s2, sp: dn.sp });
+    check("فهد خمّن صح: يفوز بالجولة +3، وg4", dn && dn.sg.win === 2 && dn.s2 === before.s2 + 3 && dn.s1 === before.s1 && dn.sp.g4 && dn.sp.g4[1] === 3, dn && { win: dn.sg.win, s1: dn.s1, s2: dn.s2, sp: dn.sp });
     check("بعد النهاية: اللي في بالهم يطلع للكل", dn && dn.sg.reveal[0] === "أينشتاين" && dn.sg.reveal[1] === "ابن سينا", dn && dn.sg.reveal);
     check("المشاهد يشوف الكشف", await until(() => fan.evaluate(() => { const t = document.querySelector(".du-vs")?.textContent || ""; return t.includes("أينشتاين") && t.includes("ابن سينا"); }), 5000));
     check("صوت الخلفية يوقف بعد نهاية الجولة", await until(() => fan.evaluate(() => !DU.bedOn), 5000));
