@@ -13,13 +13,13 @@ export const sceneFrames = (s: Scene) => Math.ceil(s.dur * FPS);
 export const TOTAL = INTRO + scenes.reduce((a, s) => a + sceneFrames(s), 0) + OUTRO;
 
 const SFX: Record<string, [string, number, number][]> = {
-  s2: [["sfx/ident.mp3", 0.2, 0.5]],
-  s4: [["sfx/buzz.mp3", 0.1, 0.5]],
-  s5: [["sfx/correct.mp3", 5.5, 0.4]],
-  s7: [["sfx/sx_seg_22.mp3", 0.2, 0.6]],
-  s10: [["sfx/sx_seg_22.mp3", 0.1, 0.5]],
-  s12: [["sfx/sx_seg_22.mp3", 0.1, 0.5]],
-  s15: [["sfx/applause.mp3", 0.5, 0.35]],
+  s2: [["sfx/ident.mp3", 0.2, 0.12]],
+  s4: [["sfx/buzz.mp3", 0.1, 0.12]],
+  s5: [["sfx/correct.mp3", 5.5, 0.1]],
+  s7: [["sfx/sx_seg_22.mp3", 0.2, 0.12]],
+  s10: [["sfx/sx_seg_22.mp3", 0.1, 0.12]],
+  s12: [["sfx/sx_seg_22.mp3", 0.1, 0.12]],
+  s15: [["sfx/applause.mp3", 0.5, 0.1]],
 };
 
 const Bg: React.FC = () => (
@@ -98,7 +98,7 @@ export const Explainer: React.FC = () => {
       <Bg />
       <Sequence durationInFrames={INTRO}>
         <Title big="كيف تلعب في بث دوري مسروح" small="نظام الفقرات واللعب، من داخل البث" />
-        <Audio src={staticFile("sfx/riser.mp3")} volume={0.35} />
+        <Audio src={staticFile("sfx/riser.mp3")} volume={0.2} />
       </Sequence>
       {scenes.map((s, i) => {
         const from = at;
