@@ -332,9 +332,9 @@ const Announce: React.FC<{ s: Sc }> = ({ s }) => {
         <div style={{ fontFamily, fontWeight: 800, fontSize: 48, color: C.ink, background: "linear-gradient(90deg,#facc15,#fde68a)", padding: "8px 40px", borderRadius: 60, letterSpacing: 6, boxShadow: "0 0 50px rgba(250,204,21,.6)" }}>إعلان</div>
       </div>
       <div style={{ position: "absolute", top: 260, left: 40, right: 40, textAlign: "center", direction: "rtl", fontFamily, fontWeight: 800, fontSize: 138, lineHeight: 1.15, color: "#fff", textShadow: "0 8px 50px #000, 0 0 70px rgba(250,204,21,.5)", opacity: clamp((t - L[0].at) / 0.3) * (1 - clamp((t - L[3].at) / 0.3)), transform: `scale(${0.6 + 0.4 * k1})` }}>المسابقة<br /><span style={{ color: C.gold }}>تبدأ قريباً</span></div>
-      {pills.map((p, i) => { const st = L[1].at + i * 1.05, k = back((t - st) / 0.5); return (
+      {t < L[3].at + 0.35 && pills.map((p, i) => { const st = L[1].at + i * 1.05, k = back((t - st) / 0.5); return (
         <div key={i} style={{ position: "absolute", left: 150, right: 150, top: 760 + i * 130, height: 100, borderRadius: 60, background: "rgba(2,6,23,.82)", border: "2px solid #4ade80", display: "flex", alignItems: "center", justifyContent: "center", gap: 20, fontFamily, fontWeight: 800, fontSize: 56, color: "#fff", direction: "rtl", opacity: clamp((t - st) / 0.2), transform: `scale(${0.7 + 0.3 * k})`, boxShadow: "0 0 40px rgba(74,222,128,.35)" }}><span style={{ color: "#4ade80", fontSize: 64 }}>✓</span>{p}</div>); })}
-      {(() => { const st = L[2].at, k = back((t - st) / 0.7); return (
+      {t < L[3].at + 0.35 && (() => { const st = L[2].at, k = back((t - st) / 0.7); return (
         <div style={{ position: "absolute", left: 90, right: 90, top: 1190, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, opacity: clamp((t - st) / 0.3), transform: `translateY(${(1 - k) * 80}px)`, direction: "rtl" }}>
           <div style={{ padding: "26px 60px", borderRadius: 70, background: "linear-gradient(90deg,#facc15,#fde68a)", fontFamily, fontWeight: 800, fontSize: 64, color: C.ink, boxShadow: `0 0 ${50 + 30 * Math.sin(t * 5)}px rgba(250,204,21,.8)` }}>ادخل موقع الدوري</div>
           <div style={{ fontFamily: "monospace", fontWeight: 700, fontSize: 46, color: "#fff", direction: "ltr", textShadow: "0 3px 16px #000", background: "rgba(2,6,23,.7)", padding: "6px 26px", borderRadius: 20 }}>masro7-league.pages.dev</div>
@@ -368,11 +368,11 @@ const render = (s: Sc) => {
         extra={<><Ring x={140} y={900} from={15} total={8} label="ثانية" start={L[2].at} color="#facc15" /><Ring x={940} y={900} from={10} total={6} label="ثانية" start={L[3].at} color="#60a5fa" /><Badge x={940} y={1180} start={L[6].at} text="×٢" sub="نقطتين" /></>} />; }
     case "seg2": { const L = s.lines;
       return <Seg s={s} num="٢" title="عجلة الحروف" bg="img/shot_wide.jpg" shots={[{ src: "seg2", from: 0 }]}
-        items={[{ line: 1, text: "تصنيف + حرف", sub: "عجلتان تختاران" }, { line: 2, text: "١٠ ثواني للدور", sub: "كلمة من التصنيف بنفس الحرف", color: "#60a5fa" }, { line: 3, text: "غلط أو انتهى الوقت", sub: "= استرايك", color: "#f87171" }, { line: 4, text: "٣ استرايك", sub: "تخسر الجولة", color: "#ef4444" }, { line: 5, text: "٣ جولات", sub: "والتوتر يزيد", color: "#facc15" }]}
+        items={[{ line: 1, text: "تصنيف + حرف", sub: "عجلتان تختاران" }, { line: 2, text: "١٠ ثواني للدور", sub: "كلمة من التصنيف بنفس الحرف", color: "#60a5fa" }, { line: 3, text: "غلط أو انتهى الوقت", sub: "= استرايك", color: "#f87171" }, { line: 4, text: "٣ استرايك", sub: "تطيّر عليك الجولة", color: "#ef4444" }, { line: 5, text: "٣ جولات", sub: "والتوتر يزيد", color: "#facc15" }]}
         extra={<><Wheel x={140} y={960} start={L[1].at} stopAt={L[1].at + 3.2} letter="ب" /><Strikes x={940} y={880} times={[L[3].at + 1.2, L[4].at + 0.2, L[4].at + 1.2]} /></>} />; }
     case "seg3": { const L = s.lines;
       return <Seg s={s} num="٣" title="خمّن الكلمة" bg="img/shot_podium.jpg" shots={[{ src: "seg3", from: 0 }]}
-        items={[{ line: 1, text: "كلمة سرية", sub: "٣ حروف · المقدم فقط يشوفها" }, { line: 2, text: "تخمين بصوتك", sub: "والمقدم يحدد كم حرف صحيح", color: "#60a5fa" }, { line: 3, text: "حرف... حرفين... ٣", sub: "٣ حروف = عرفها ونقطة", color: "#4ade80" }, { line: 4, text: "٣ استرايك", sub: "تخسّره الجولة", color: "#f87171" }]}
+        items={[{ line: 1, text: "كلمة سرية", sub: "٣ حروف · المقدم فقط يشوفها" }, { line: 2, text: "تخمين بصوتك", sub: "والمقدم يحدد كم حرف صحيح", color: "#60a5fa" }, { line: 3, text: "حرف... حرفين... ٣", sub: "٣ حروف = عرفها ونقطة", color: "#4ade80" }, { line: 4, text: "٣ استرايك", sub: "تطيّر عليه الجولة", color: "#f87171" }]}
         extra={<><Boxes x={140} y={820} start={L[1].at} letters={["ج", "م", "ل"]} flips={[L[3].at + 0.2, L[3].at + 1.3, L[3].at + 2.4]} cols={["#4ade80", "#4ade80", "#4ade80"]} /><Strikes x={940} y={880} times={[L[4].at + 0.2, L[4].at + 0.9, L[4].at + 1.6]} /></>} />; }
     case "seg4": { const L = s.lines;
       return <Seg s={s} num="٤" title="ضد وند" bg="img/shot_closing.jpg" shots={[{ src: "seg4", from: 0 }]}
