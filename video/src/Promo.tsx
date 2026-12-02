@@ -10,18 +10,18 @@ const scenes = data as Sc[];
 export const sceneFr = (s: Sc) => Math.ceil(s.dur * FPS);
 export const PROMO_TOTAL = scenes.reduce((a, s) => a + sceneFr(s), 0);
 const S = (f: string) => staticFile("promo/" + f);
-const clamp = (x: number) => Math.min(1, Math.max(0, x));
-const ease = (x: number) => 1 - Math.pow(1 - clamp(x), 4);
-const back = (x: number) => { const t = clamp(x), c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+export const clamp = (x: number) => Math.min(1, Math.max(0, x));
+export const ease = (x: number) => 1 - Math.pow(1 - clamp(x), 4);
+export const back = (x: number) => { const t = clamp(x), c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const useSec = () => useCurrentFrame() / FPS;
 const AR = (n: number | string) => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[+d]);
 
-const Sfx: React.FC<{ f: string; at?: number; v?: number }> = ({ f, at = 0, v = 0.3 }) => (
+export const Sfx: React.FC<{ f: string; at?: number; v?: number }> = ({ f, at = 0, v = 0.3 }) => (
   <Sequence from={Math.round(at * FPS)}><Audio src={S("sfx/" + f + ".mp3")} volume={v} /></Sequence>
 );
 
 /* ===== طبقات سينمائية ===== */
-const Bg: React.FC<{ src: string; z0?: number; z1?: number; px?: number; py?: number; dark?: number; blur?: number }> = ({ src, z0 = 1.06, z1 = 1.22, px = 0, py = 0, dark = 0.45, blur = 0 }) => {
+export const Bg: React.FC<{ src: string; z0?: number; z1?: number; px?: number; py?: number; dark?: number; blur?: number }> = ({ src, z0 = 1.06, z1 = 1.22, px = 0, py = 0, dark = 0.45, blur = 0 }) => {
   const f = useCurrentFrame(); const { durationInFrames: d } = useVideoConfig(); const t = f / d; const z = z0 + (z1 - z0) * t;
   return (
     <AbsoluteFill>
@@ -30,7 +30,7 @@ const Bg: React.FC<{ src: string; z0?: number; z1?: number; px?: number; py?: nu
     </AbsoluteFill>
   );
 };
-const Dust: React.FC<{ n?: number; seed?: string }> = ({ n = 40, seed = "d" }) => {
+export const Dust: React.FC<{ n?: number; seed?: string }> = ({ n = 40, seed = "d" }) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill>
@@ -42,7 +42,7 @@ const Dust: React.FC<{ n?: number; seed?: string }> = ({ n = 40, seed = "d" }) =
     </AbsoluteFill>
   );
 };
-const Beams: React.FC<{ o?: number }> = ({ o = 0.5 }) => {
+export const Beams: React.FC<{ o?: number }> = ({ o = 0.5 }) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ mixBlendMode: "screen", opacity: o }}>
@@ -52,7 +52,7 @@ const Beams: React.FC<{ o?: number }> = ({ o = 0.5 }) => {
     </AbsoluteFill>
   );
 };
-const Vignette = () => <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 46%, transparent 38%, rgba(0,0,0,.72) 100%)" }} />;
+export const Vignette = () => <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 46%, transparent 38%, rgba(0,0,0,.72) 100%)" }} />;
 const Flash: React.FC<{ k?: number }> = ({ k = 0.8 }) => {
   const f = useCurrentFrame(); const o = interpolate(f, [0, 14], [k, 0], { extrapolateRight: "clamp" });
   return <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, #fffbe6, #facc15 55%, transparent 100%)", opacity: o, mixBlendMode: "screen" }} />;
