@@ -232,7 +232,7 @@ function buildRoundLiveRow(r) {
     if (isAdmin) {
         const b = document.createElement("button");
         b.className = "live-start-btn";
-        b.innerHTML = leagueTrial ? `${ic("megaphone")} بدء بث التجربة (كل الجولات في بث واحد)` : `${ic("megaphone")} بدء البث المباشر للجولة ${escapeHTML(String(r))}`;
+        b.innerHTML = leagueTrial ? (typeof koIs === "function" && koIs() ? `${ic("megaphone")} بدء بث ${escapeHTML(koRoundName(r))}` : `${ic("megaphone")} بدء بث التجربة (كل الجولات في بث واحد)`) : `${ic("megaphone")} بدء البث المباشر للجولة ${escapeHTML(String(r))}`;
         b.onclick = () => bcStartRound(r);
         row.appendChild(b);
         return row;
@@ -1028,11 +1028,14 @@ function bcApplyResults(id) {
             const order = (ls.data().order || []).map(x => Object.assign({}, x));
             const it = order[i];
             if (!it || it.state !== "done" || it.applied) return;
-            const arr = (s.data().matches || []).slice();
+            let arr = (s.data().matches || []).slice();
             const rr = it.round !== undefined ? it.round : d.round;
             const idx = arr.findIndex(x => x.round === rr && x.p1 === it.p1 && x.p2 === it.p2);
             if (idx !== -1 && (arr[idx].s1 === "" || arr[idx].s2 === "")) {
                 arr[idx] = Object.assign({}, arr[idx], { s1: String(it.s1 || 0), s2: String(it.s2 || 0) });
+                /* التجربة بالإقصاء (knockout.js): الفائز يتأهل للدور اللي بعده بنفس الكتابة */
+                const tko = s.data().trial && s.data().trial.ko;
+                if (tko && typeof koResolve === "function") arr = koResolve(arr, tko);
                 tx.update(leagueRef, { matches: arr, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
                 /* التوقعات (predict.js): فائز كل فقرة ولحظات القفل لهالمواجهة */
                 if (it.sw || it.lk) tx.set(firebaseDB.collection("league").doc("predRes"), { k: { [prKey(rr, it.p1, it.p2)]: { sw: it.sw || null, lk: it.lk || null } } }, { merge: true });

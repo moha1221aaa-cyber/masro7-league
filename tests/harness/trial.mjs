@@ -22,13 +22,18 @@ try {
     await host.click("#trialBtn");
     const cur = await until(() => { const c = db.data("league/current"); return c && c.trial ? c : null; }, 8000);
     check("trial started with 6 names", cur && cur.playersList.length === 6 && cur.playersList.join(",") === "احمد,مشاري,خلود,ياي,عبدالرحمن,سعود", cur && cur.playersList);
-    check("trial matches: double round robin (30) with no results", cur && cur.matches.length === 30 && cur.matches.every(m => m.s1 === "" && m.s2 === ""), cur && cur.matches.length);
+    /* 7 ديسمبر 2026: التجربة الجديدة بنظام الإقصاء (6 أسماء ← شجرة 8، تأهلين مباشرين ومواجهتين في ربع النهائي). الإقصاء نفسه في knockout.mjs */
+    check("trial is knockout: 2 first-round matches, no results", cur && cur.trial.ko && cur.trial.ko.size === 8 && cur.matches.length === 2 && cur.matches.every(m => m.s1 === "" && m.s2 === "" && m.round === 1), cur && cur.matches);
     const saved = db.data("league/saved");
     check("original league saved in full", saved && JSON.stringify(saved.playersList) === JSON.stringify(original.playersList) && JSON.stringify(saved.matches) === JSON.stringify(original.matches) && JSON.stringify(saved.playerLinks) === JSON.stringify(original.playerLinks) && saved.restoredAt === null);
     check("banner + button switch on", await until(() => host.evaluate(() => /مسابقة تجريبية/.test(document.getElementById("trialBanner").innerText) && /إنهاء التجربة/.test(document.getElementById("trialBtn").textContent)), 5000));
     check("table shows trial names", await until(() => host.evaluate(() => players.length === 6 && players.some(p => p.name === "ياي")), 5000));
     check("trial broadcast id is separate (one broadcast for all rounds)", await host.evaluate(() => bcId(1) === "round_trialall" && bcId(3) === "round_trialall"));
-    check("one start button only (first round), for all rounds", await until(() => host.evaluate(() => { const b = [...document.querySelectorAll(".live-start-btn")]; return b.length >= 1 && b.every(x => /كل الجولات/.test(x.textContent)); }), 5000), await host.evaluate(() => [...document.querySelectorAll(".live-start-btn")].map(x => x.textContent)));
+    check("one start button only, for the current knockout round", await until(() => host.evaluate(() => { const b = [...document.querySelectorAll(".live-start-btn")]; return b.length >= 1 && b.every(x => /ربع النهائي/.test(x.textContent)); }), 5000), await host.evaluate(() => [...document.querySelectorAll(".live-start-btn")].map(x => x.textContent)));
+    /* التجارب القديمة بنظام الدوري (قبل 7 ديسمبر) تكمل زي ما هي: نحوّل التجربة لدوري ذهاب وإياب ونجرّب الإضافة والحذف عليه */
+    const rrList = await host.evaluate(() => { const kp = players, km = matches; players = kp.map(p => ({ name: p.name, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 })); generateMatches(); const out = serializeMatches(); players = kp; matches = km; return out; });
+    db.write({ op: "update", path: "league/current", data: { matches: rrList, trial: { n: 6, startedAt: cur.trial.startedAt } } });
+    check("old league-mode trial: double round robin (30)", await until(() => host.evaluate(() => matches.length === 30 && !koIs()), 5000));
     /* إضافة وحذف متسابق وقت التجربة (27 أكتوبر 2026) */
     check("trial players button visible", await host.evaluate(() => document.getElementById("trialPlayersBtn").offsetParent !== null));
     await host.click("#trialPlayersBtn");

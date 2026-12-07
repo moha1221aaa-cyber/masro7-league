@@ -177,6 +177,7 @@ row.innerHTML = `<td class="rank-cell">${i+1}</td><td>${playerCellHTML}</td><td>
 tbody.appendChild(row);
 });
 
+if (typeof koRenderBracket === "function") koRenderBracket();
 renderLeagueSummary();
 }
 
@@ -188,6 +189,13 @@ let playedMatches = matches.filter(m => m.s1 !== "" && m.s2 !== "").length;
 let totalMatches = matches.length;
 let totalGoals = matches.reduce((acc, m) => acc + (Number(m.s1) || 0) + (Number(m.s2) || 0), 0);
 let leader = players[0] ? players[0].name : "-";
+let leaderLbl = "متصدر الدوري";
+if (typeof koIs === "function" && koIs()) {
+    const t = koTree(serializeMatches(), leagueTrial.ko);
+    const left = matches.filter(m => m.s1 === "" || m.s2 === "").map(m => Number(m.round));
+    leader = t.champion || (left.length ? koRoundName(Math.min.apply(null, left)) : "-");
+    leaderLbl = t.champion ? "البطل" : "الدور الحالي (إقصاء)";
+}
 
 container.innerHTML = `
 <div class="summary-card">
@@ -200,7 +208,7 @@ container.innerHTML = `
 </div>
 <div class="summary-card">
 <div class="summary-card-val" style="color:#4ade80;"><svg class="ic" aria-hidden="true"><use href="#i-crown"/></svg> ${escapeHTML(leader)}</div>
-<div class="summary-card-lbl">متصدر الدوري</div>
+<div class="summary-card-lbl">${leaderLbl}</div>
 </div>
 `;
 }
@@ -320,6 +328,7 @@ div.appendChild(player2Div);
 
 let liveRow = buildMatchLiveRow(m);
 if (liveRow) div.appendChild(liveRow);
+if (typeof koDecorateCard === "function") koDecorateCard(div, m);
 
 if (m.s1 !== "" && m.s2 !== "" && m.s1 != null && m.s2 != null) {
     div.classList.add("is-done");
@@ -393,7 +402,7 @@ upDiv.innerHTML = `<div class="empty-state">لا توجد مواجهات قاد�
 upRounds.forEach(r => {
 let rHeader = document.createElement("h3");
 rHeader.className = "round-head";
-rHeader.textContent = `الجولة ${r}`;
+rHeader.textContent = koIs() ? koRoundName(r) : `الجولة ${r}`;
 upDiv.appendChild(rHeader);
 let rLive = buildRoundLiveRow(r);
 if (rLive) upDiv.appendChild(rLive);
@@ -411,7 +420,7 @@ pastDiv.innerHTML = `<div class="empty-state">لا توجد مواجهات سا�
 pastRounds.forEach(r => {
 let rHeader = document.createElement("h3");
 rHeader.className = "round-head past";
-rHeader.textContent = `الجولة ${r}`;
+rHeader.textContent = koIs() ? koRoundName(r) : `الجولة ${r}`;
 pastDiv.appendChild(rHeader);
 let rSum = buildRoundSummary(r);
 if (rSum) pastDiv.appendChild(rSum);
@@ -426,7 +435,7 @@ if(homeUpDiv && upRounds.length > 0) {
 let nextRound = upRounds[0];
 let rHeader = document.createElement("h3");
 rHeader.className = "round-head home";
-rHeader.innerHTML = ic("ball") + ` المواجهات القادمة (الجولة ${nextRound})`;
+rHeader.innerHTML = ic("ball") + (koIs() ? ` المواجهات القادمة (${escapeHTML(koRoundName(nextRound))})` : ` المواجهات القادمة (الجولة ${nextRound})`);
 homeUpDiv.appendChild(rHeader);
 let hLive = buildRoundLiveRow(nextRound);
 if (hLive) homeUpDiv.appendChild(hLive);
