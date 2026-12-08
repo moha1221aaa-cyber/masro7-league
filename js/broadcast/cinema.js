@@ -388,7 +388,7 @@ function cineMatchIntro(d) {
     if (!o) return;
     cineReady();
     const total = (d.order || []).length, n = d.cur + 1;
-    const ko = !!d.trial && typeof koIs === "function" && koIs();
+    const ko = !!d.trial && !d.mini && typeof koIs === "function" && koIs();
     const el = cineOverlay("", `
 <div class="cine-beam l"></div><div class="cine-beam r"></div><div class="cine-beam c"></div>
 <div class="cine-bar t"></div><div class="cine-bar b"></div>
@@ -399,7 +399,7 @@ function cineMatchIntro(d) {
 <div class="cine-vs">${CINE_BOLT}VS<i class="rg"></i><i class="rg two"></i></div>
 <div class="cine-p p2"><div class="av"><img src="${safeSrc(bcAv(o, 2))}" alt=""></div><b>${escapeHTML(o.p2)}</b></div>
 </div>
-<div class="cine-of">المواجهة ${n} من ${total} · ${LIVE_Q_COUNT} أسئلة</div>
+<div class="cine-of">المواجهة ${n} من ${total} · ${bcQN(d)} أسئلة</div>
 ${ko && koIsFinal(o.round) ? `<div class="cine-of ko-cine-prize">${escapeHTML(KO_PRIZE)}</div>` : ""}
 <div class="cine-skip">اضغط للتخطي</div>`, 7000);
     if (!el) return;
