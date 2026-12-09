@@ -18,6 +18,9 @@ let currentUserDocData = null;
 let predictions = {};
 let playerLinks = {};
 let leagueTrial = null;   /* league/current.trial لو المسابقة التجريبية شغالة */
+/* 9 ديسمبر 2026: true بعد ما توصل بيانات الدوري من السيرفر (مو النسخة المحفوظة في الجوال). بدء البث ينتظرها،
+   لأن 8 ديسمبر البث انفتح من النسخة المحفوظة (كانت بدون trial) فصار بث الجولة 1 الحقيقي بدل التجربة */
+let leagueFresh = false, leagueSnapSig = "";
 
 let predictionListener = null;
 let usersRankingListener = null;
@@ -74,6 +77,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
             table();
             renderMatches();
+            if (typeof renderLiveBars === "function") renderLiveBars();   /* زر «إنهاء» على شريط البث للمنظم */
             renderPredictions();
             renderFullAccountPage();
             renderLeagueSummary();
@@ -407,12 +411,19 @@ if(cached && isInitialLoad && Array.isArray(cached.matches) && cached.matches.le
 function loadFromFirebase() {
 if(!firebaseReady || !firebaseDB) return;
 
-firebaseDB.collection("league").doc("current").onSnapshot(doc => {
+firebaseDB.collection("league").doc("current").onSnapshot({ includeMetadataChanges: true }, doc => {
+const wasFresh = leagueFresh;
+if (doc.metadata && doc.metadata.fromCache) { if (!doc.exists) return; } else leagueFresh = true;
+/* includeMetadataChanges يرسل نفس البيانات مرة ثانية لما توصل من السيرفر: ما نعيد رسم كل شي */
+let sigNow = "";
+try { sigNow = doc.exists ? JSON.stringify(doc.data()) : "-"; } catch (e) {}
+if (sigNow && sigNow === leagueSnapSig) { if (!wasFresh && leagueFresh) renderMatches(); return; }
+leagueSnapSig = sigNow;
 if(doc.exists) {
 let data = doc.data();
 isInitialLoad = false;
 applyLeagueData(data);
-try { localStorage.setItem(LEAGUE_CACHE_KEY, JSON.stringify({ playersList: data.playersList || [], matches: data.matches || [], playerLinks: data.playerLinks || {} })); } catch(e) {}
+try { localStorage.setItem(LEAGUE_CACHE_KEY, JSON.stringify({ playersList: data.playersList || [], matches: data.matches || [], playerLinks: data.playerLinks || {}, trial: data.trial || null })); } catch(e) {}
 } else {
 generateMatches();
 }

@@ -1112,3 +1112,4 @@ body.live-open #mainHeader *,body.live-open .section *,body.room-open #mainHeade
 .bc-prep-spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: var(--gold, #facc15); animation: bcPrepSpin .8s linear infinite; }
 @keyframes bcPrepSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .bc-prep-spin { animation-duration: 2.4s; } }
+.live-bar .lb-end{flex-shrink:0;background:#7f1d1d;color:#fecaca;border:1px solid #dc2626;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;font-weight:bold;cursor:pointer;}
