@@ -69,7 +69,7 @@ let predStatsHTML = `
 <div style="margin-top:15px; text-align:right;">
 <div style="font-size:13px; font-weight:bold; color:#facc15; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:4px;"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> إحصائيات التوقعات</div>
 <div class="stats-grid-box">
-<div class="stat-box-item"><div class="stat-box-value" style="color:#facc15;">#${predStats.rank}</div><div class="stat-box-label">ترتيب التوقعات</div></div>
+<div class="stat-box-item"><div class="stat-box-value" style="color:#facc15;">${predStats.rank === "-" ? "—" : "#" + predStats.rank}</div><div class="stat-box-label">ترتيب التوقعات</div></div>
 <div class="stat-box-item"><div class="stat-box-value" style="color:#38bdf8;">${predStats.points}</div><div class="stat-box-label">نقاط التوقعات</div></div>
 <div class="stat-box-item"><div class="stat-box-value" style="color:#4ade80;">${predStats.correct}</div><div class="stat-box-label">توقعات صحيحة</div></div>
 <div class="stat-box-item"><div class="stat-box-value" style="color:#a7f3d0;">${predStats.total}</div><div class="stat-box-label">كل توقعاته</div></div>

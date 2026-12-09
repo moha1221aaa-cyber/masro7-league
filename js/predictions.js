@@ -61,7 +61,7 @@ let upcomingMatches = matches.filter(m => m.s1 === "" || m.s2 === "");
 let completedMatches = matches.filter(m => m.s1 !== "" && m.s2 !== "");
 const me = prMyRow(currentUser.uid);
 
-let html = `<div class="pr-tab-me">🎯 <b>${me.p}</b> نقطة${me.rank ? ` · المركز ${me.rank}` : ""}<small>الفائز صح ${PR_PTS.w} · فائز الفقرة في البث ${PR_PTS.g} · كلها صح +${PR_PTS.bonus}</small></div>`;
+let html = `<div class="pr-tab-me">🎯 <b>${me.p}</b> نقطة${me.rank ? ` · المركز ${me.rank}` : ""}<small>الفائز صح ${PR_PTS.w} · فائز الفقرة في البث ${PR_PTS.g} · كلها صح \u2066+${PR_PTS.bonus}\u2069</small></div>`;
 
 if(upcomingMatches.length > 0) {
 html += `<h3 style="text-align:center; color:#60a5fa; margin:10px 0;"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg> المواجهات القادمة للتوقع</h3>`;
@@ -124,7 +124,7 @@ done += `
 <div class="prediction-player-name">${escapeHTML(m.p2.name)}</div>
 </div>
 </div>
-<div class="prediction-points" style="color:${ptsColor};">+${sc.pts} نقاط${sc.all > 1 ? ` <small>(${sc.ok} من ${sc.all} صح)</small>` : ""}</div>
+<div class="prediction-points" style="color:${ptsColor};">\u2066+${sc.pts}\u2069 نقاط${sc.all > 1 ? ` <small>(${sc.ok} من ${sc.all} صح)</small>` : ""}</div>
 </div>
 `;
 });

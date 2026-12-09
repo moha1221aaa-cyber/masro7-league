@@ -86,7 +86,7 @@ container.innerHTML = `
 
 <div class="stats-grid-box">
 <div class="stat-box-item">
-<div class="stat-box-value" style="color:#facc15;">#${predStats.rank}</div>
+<div class="stat-box-value" style="color:#facc15;">${predStats.rank === "-" ? "—" : "#" + predStats.rank}</div>
 <div class="stat-box-label">ترتيب التوقعات</div>
 </div>
 <div class="stat-box-item">

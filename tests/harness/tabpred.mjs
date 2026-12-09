@@ -16,7 +16,7 @@ try {
     await fan.evaluate(() => showTab(null, "predictions"));
     check("التبويب: ثلاث أزرار لكل مواجهة قادمة (بدون خانات أرقام)", !!await until(() => fan.evaluate(() => !!document.querySelector("#predictionContent .prediction-picks button") && !document.querySelector("#predictionContent input[type=number]") && [...document.querySelector("#predictionContent .prediction-picks").children].map(b => b.textContent.trim()).join("|") === "سعد|تعادل|فهد"), 8000));
     check("مجموعك ومركزك فوق (من ترتيب الموسم)", !!await until(() => fan.evaluate(() => /3/.test(document.querySelector(".pr-tab-me")?.textContent || "") && /المركز 2/.test(document.querySelector(".pr-tab-me").textContent)), 6000));
-    check("التوقع القديم بالأرقام يطلع فائز (سعد) +3", await fan.evaluate(() => /توقعك: سعد/.test(document.getElementById("predictionContent").textContent) && /\+3 نقاط/.test(document.getElementById("predictionContent").textContent)));
+    check("التوقع القديم بالأرقام يطلع فائز (سعد) +3", await fan.evaluate(() => /توقعك: سعد/.test(document.getElementById("predictionContent").textContent) && /\+3 نقاط/.test(document.getElementById("predictionContent").textContent.replace(/[\u2066-\u2069]/g, ""))));
     await fan.evaluate(() => [...document.querySelectorAll("#predictionContent .prediction-picks button")].find(b => b.textContent.trim() === "تعادل").click());
     const p = await until(() => db.data("predictions/u_fan_r2_سعد_فهد"), 5000);
     check("التعادل انحفظ بنفس مكان البث ووقته", p && p.w === 0 && p.tw && p.matchId === "r2_سعد_فهد", p);
