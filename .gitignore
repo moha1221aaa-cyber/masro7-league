@@ -1,3 +1,7 @@
 graphify-out/
 tests/rules/node_modules
 tests/rules/*.log
+
+# مخرجات اختبارات المتصفح (لقطات الشاشة) لو انكتب المجلد بالغلط داخل المستودع
+speech.wav/
+node_modules/
