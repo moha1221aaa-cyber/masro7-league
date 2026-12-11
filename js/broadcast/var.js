@@ -133,7 +133,7 @@ function varBarHTML(s, marks, cls) {
     return `<div class="var-bar ${cls || ""}">
 <div class="var-wave">${(s.bars || []).map(h => `<i style="height:${Math.max(6, Math.round(h * 100))}%"></i>`).join("")}</div>
 ${marks.map(m => `<span class="var-mk k-${m.k}" style="--p:${varPct(s, m.t).toFixed(2)}%" title="${escapeHTML(m.n)}"></span>`).join("")}
-<span class="var-cur" id="${cls === "pub" ? "varCurPub" : "varCur"}" style="--p:0%"></span>
+<span class="var-cur" id="${cls === "pub" ? "varCurPub" : "varCur"}"></span>
 </div>`;
 }
 function varPanelPaint() {
@@ -255,13 +255,13 @@ function varTick(d) {
             const w = String(v.w || "");
             el.innerHTML = `<div class="var-head"><b class="var-logo">VAR</b><span>إعادة</span></div>
 <div class="var-bar pub"><div class="var-wave">${w.split("").map(h => `<i style="height:${Math.max(6, Number(h) / 9 * 100)}%"></i>`).join("")}</div>
-${(v.mk || []).map(m => `<span class="var-mk k-${escapeHTML(m.k)}" style="--p:${Number(m.p) || 0}%"></span>`).join("")}<span class="var-cur" style="--p:0%"></span></div>
+${(v.mk || []).map(m => `<span class="var-mk k-${escapeHTML(m.k)}" style="--p:${Number(m.p) || 0}%"></span>`).join("")}<span class="var-cur"></span></div>
 <div class="var-now"></div>`;
             scr.classList.add("var-on");
             if (typeof cinePlay === "function" && now - v.at < 1500) cinePlay("whoosh", 0.5);
         }
         const p = Math.max(0, Math.min(1, (now - v.at) / v.ms)) * 100;
-        const cur = el.querySelector(".var-cur"); if (cur) cur.style.setProperty("--p", p.toFixed(1) + "%");
+        const cur = el.querySelector(".var-cur"); varCurAt(cur, p);
         /* آخر علامة عدّاها المؤشر تطلع مكتوبة */
         const past = (v.mk || []).filter(m => m.p <= p + 0.5);
         const lab = past.length ? past[past.length - 1] : null, nowEl = el.querySelector(".var-now");
@@ -271,8 +271,17 @@ ${(v.mk || []).map(m => `<span class="var-mk k-${escapeHTML(m.k)}" style="--p:${
     /* مؤشر لوحة المنظم */
     if (VAR.open && VAR.playing && VAR.play && VAR.snap) {
         const P = VAR.play, s = VAR.snap, pos = P.off + Math.max(0, now - P.at) * P.rate;
-        const c = document.getElementById("varCur"); if (c) c.style.setProperty("--p", Math.min(100, pos / s.dur * 100).toFixed(1) + "%");
+        const c = document.getElementById("varCur"); varCurAt(c, Math.min(100, pos / s.dur * 100));
         const sb = document.getElementById("varStopBtn"); if (sb) sb.hidden = false;
     }
     if (VAR.open && (!d || d.status !== "live" || !isAdmin)) varClose();
+}
+
+/* مؤشر الفار بـ transform (مو left): المؤشر بعرض الشريط، ونسبة الإزاحة من عرضه نفسه.
+   البداية يمين في العربي، فالإزاحة لليسار (سالبة). */
+function varCurAt(el, p) {
+    if (!el) return;
+    if (!el.dataset.dir) el.dataset.dir = getComputedStyle(el).direction === "rtl" ? "-1" : "1";
+    const v = "translateX(" + (Number(el.dataset.dir) * p).toFixed(1) + "%)";
+    if (el.style.transform !== v) el.style.transform = v;
 }

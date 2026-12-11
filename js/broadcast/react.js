@@ -49,8 +49,9 @@ function rxHeatAdd(n) {
 function rxHeatPaint() {
     const f = document.querySelector("#liveScreen .rx-heat i");
     if (!f) return;
-    const v = Math.round(rxHeatLevel()) + "%";
-    if (f.style.width !== v) f.style.width = v;
+    /* transform بدل width: ما يعيد ترتيب الصفحة كل ثانية */
+    const v = "scaleX(" + Math.round(rxHeatLevel()) / 100 + ")";
+    if (f.style.transform !== v) f.style.transform = v;
 }
 function rxBarHTML(d) {
     if (!rxOn(d) || !RX.open) return "";

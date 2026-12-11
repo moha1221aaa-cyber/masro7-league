@@ -207,7 +207,7 @@ function bcMomentumHTML(d) {
     if (!(d.scene === "playing" || d.scene === "result")) return "";
     const a = d.s1 || 0, b = d.s2 || 0, t = a + b;
     const p = t ? Math.round(Math.min(88, Math.max(12, (a / t) * 100))) : 50;
-    return `<div class="st-mom ${a > b ? "l1" : (b > a ? "l2" : "")}" aria-hidden="true"><i class="m1" style="width:${p}%"></i><i class="m2"></i></div>`;
+    return `<div class="st-mom ${a > b ? "l1" : (b > a ? "l2" : "")}" aria-hidden="true"><i class="m2"></i><i class="m1" style="transform:scaleX(${p / 100})"></i></div>`;
 }
 /* شارة السلسلة: جاوب صح ورا بعض في فقرة الأسئلة (من سجل الأسئلة d.log) */
 function bcStreakOf(d, n) {

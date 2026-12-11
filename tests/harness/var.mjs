@@ -37,7 +37,7 @@ try {
     check("الإعادة تنسمع للكل (مسار ثاني في أجورا)", await host.evaluate(() => (window.__agoraCustom || 0) >= 1 && !!VAR.track));
     check("المشاهد يشوف شاشة الفار", await until(() => fan.evaluate(() => !!document.getElementById("varShow")), 5000));
     await sleep(1200);
-    const cur = await fan.evaluate(() => { const c = document.querySelector("#varShow .var-cur"); return c ? parseFloat(c.style.getPropertyValue("--p")) : -1; });
+    const cur = await fan.evaluate(() => { const c = document.querySelector("#varShow .var-cur"); return c ? Math.abs(parseFloat((/translateX\((-?[\d.]+)%/.exec(c.style.transform) || [0, -1])[1])) : -1; });
     check("المؤشر يمشي عند المشاهد", cur > 5 && cur < 95, cur);
     check("الإعادة ما تدخل الذاكرة (ما تتكرر)", await host.evaluate(() => { const n = VAR.n; return new Promise(r => setTimeout(() => r(VAR.n === n), 600)); }));
     check("تخلص لحالها وتنمسح", await until(() => !(db.data(P) || {}).var, 8000));

@@ -74,13 +74,13 @@ try {
         const st = await until(() => o.fan.evaluate(() => { const s = document.querySelectorAll(".st-pod")[0].querySelector(".st-streak"); return s ? s.textContent.trim() : null; }), 5000);
         check("سلسلة 🔥 2 على منصة اللي جاوب مرتين ورا بعض", st && /2/.test(st), st);
         check("والثاني بدون سلسلة", await o.fan.evaluate(() => !document.querySelectorAll(".st-pod")[1].querySelector(".st-streak")));
-        const w = await o.fan.evaluate(() => { const m = document.querySelector(".st-mom .m1"); return m && m.style.width; });
-        check("شريط الزخم يميل للمتقدم (2-0)", w === "88%", w);
+        const w = await o.fan.evaluate(() => { const m = document.querySelector(".st-mom .m1"); return m && m.style.transform; });
+        check("شريط الزخم يميل للمتقدم (2-0)", w === "scaleX(0.88)", w);
         await close(o);
         const o2 = await fresh({ scene: "playing", seg: 1, phase: "buzz", qIndex: 3, qAt: now - 3000, deadline: now + 12000, s1: 2, s2: 1, log: [1, 1, 2, -1, -1] }, ["fan"]);
         await until(() => o2.fan.$(".st-mom"), 5000);
         check("السلسلة تنقطع لو جاوب الثاني (1 بس ما تطلع)", await o2.fan.evaluate(() => !document.querySelector(".st-streak")));
-        check("الزخم 2-1 = 67%", await o2.fan.evaluate(() => document.querySelector(".st-mom .m1").style.width === "67%"));
+        check("الزخم 2-1 = 67%", await o2.fan.evaluate(() => document.querySelector(".st-mom .m1").style.transform === "scaleX(0.67)"));
         await close(o2);
     }
     /* ===== 4) شارة الفقرة ===== */
@@ -146,7 +146,7 @@ try {
         const agg = n => o.host.evaluate(n => rxDoc(openLiveId).set({ b: { u_x: { "👏": n } }, n: Date.now() * 10 + Math.floor(Math.random() * 9), at: Date.now() }), n);
         await agg(1); await sleep(700);
         await agg(6); await sleep(900);
-        const w = await o.fan.evaluate(() => parseFloat(document.querySelector("#liveScreen .rx-heat i").style.width));
+        const w = await o.fan.evaluate(() => parseFloat((/scaleX\(([\d.]+)/.exec(document.querySelector("#liveScreen .rx-heat i").style.transform) || [0, 0])[1]) * 100);
         check("يمتلي مع الإيموجيات", w > 20 && w < 100, w);
         await agg(20); await sleep(900);
         check("لو امتلى: تصفيق ويرجع يبدأ من الصفر", await o.fan.evaluate(() => window.__s.includes("applause") && RX.cheerAt > 0 && rxHeatLevel() < 20), await o.fan.evaluate(() => ({ s: window.__s, lv: rxHeatLevel() })));
