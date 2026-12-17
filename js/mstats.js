@@ -55,7 +55,7 @@ function mstatsHTML(m, st, links) {
     const pt = st.pt || null;
     let rows = row(s1, pt ? "مجموع النقاط" : "إجابات صحيحة", s2, cmp(s1, s2));
     if (pt) {
-        const seg = [["q", "فقرة الأسئلة"], ["g2", "فقرة الحروف"], ["g3", "خمّن الكلمة"], ["g4", "ضد وند"]];
+        const seg = [["q", "فقرة الأسئلة"], ["g2", "فقرة اذكر"], ["g3", "خمّن الكلمة"], ["g4", "ضد وند"]];
         seg.forEach(([k, label]) => {
             const v = pt[k];
             if (Array.isArray(v)) rows += row(v[0] || 0, label, v[1] || 0, cmp(v[0] || 0, v[1] || 0));

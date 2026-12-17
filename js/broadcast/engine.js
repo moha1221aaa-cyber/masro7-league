@@ -368,7 +368,7 @@ function bcQuizReset() {
         buzzer: 0, answerer: 0, tried1: false, tried2: false, passed: false,
         lastAnswer: null, outcome: 0, deadline: 0, s1: 0, s2: 0,
         log: Array(LIVE_Q_COUNT).fill(-1), fb1: 0, fb2: 0, bh1: 0, bh2: 0, qAt: 0, golden: 0,
-        /* فقرات المواجهة (segments.js): seg 1 الأسئلة، 2 عجلة الحروف، 3 خمّن الكلمة. sg حالة الجولة، sp نقاط الفقرتين */
+        /* فقرات المواجهة (segments.js): seg 1 الأسئلة، 2 اذكر، 3 خمّن الكلمة. sg حالة الجولة، sp نقاط الفقرتين */
         seg: 1, sg: null, sp: {}
     };
 }
@@ -555,11 +555,11 @@ function liveTx(id, fn, bg) {
    2) بعد ما تتغير الشاشة (مرحلة جديدة) الأزرار ما تقبل ضغط أول BC_ACT_COOL_MS، فاللمسة الزايدة من الضغطة اللي قبلها ما تنحسب
    3) لو الدالة ما كتبت شي (رسالة "انتظر"، أو ألغيت نافذة التأكيد) القفل ينفك بعد شوي */
 const BC_HOST_ACTS = new Set(["bcNext", "bcGoLive", "bcToTalk", "bcForceStart", "bcHostVerdict", "bcHostLateOk", "bcHostNextQ", "bcRehSkip", "bcUndo",
-    "sgSpin", "sgToLetter", "sgSpinLetter", "sgStart", "sgOk", "sgBad", "sgSkip", "sgNext", "sgHit", "sgStrike", "sgReword",
+    "sgSpin", "sgPickCat", "sgReQ", "sgStart", "sgOk", "sgBad", "sgSkip", "sgNext", "sgHit", "sgStrike", "sgReword",
     "duSetRoundCat", "duStart", "duAnswer", "duWin", "duSkip"]);
 /* BC_ACT_NOTX_MS: الزر ما كتب شي (رسالة "انتظر" بس) ← القفل ينفك بسرعة. البطيئة تنتظر شي قبل الكتابة (صوت السؤال، فتح الصندوق، حفظ الكلمة) */
 const BC_ACT_COOL_MS = 400, BC_ACT_MAX_MS = 8000, BC_ACT_NOTX_MS = 800, BC_ACT_SLOW_MS = 6000;
-const BC_ACT_SLOW = new Set(["bcNext", "bcHostNextQ", "sgSpin", "sgReword"]);
+const BC_ACT_SLOW = new Set(["bcNext", "bcHostNextQ", "sgSpin", "sgPickCat", "sgReword"]);
 const BC_ACT = { until: 0, waitV: -1, sig: "", armAt: 0, btn: null, at: 0, tx: 0, slow: false };
 function bcActSig(d) {
     if (!d) return "";
@@ -847,7 +847,7 @@ function liveRevealNext(d, now) {
     const next = (d.qIndex || 0) + 1;
     const qs = d.questions || [];
     if (next < qs.length) return liveQuestionUpd(next, now);
-    /* بعد آخر سؤال: الفقرة الثانية (عجلة الحروف) ثم الثالثة (خمّن الكلمة)، والنتيجة بعدها (segments.js). الوثائق القديمة بدون seg تنتهي زي قبل */
+    /* بعد آخر سؤال: الفقرة الثانية (اذكر) ثم الثالثة (خمّن الكلمة)، والنتيجة بعدها (segments.js). الوثائق القديمة بدون seg تنتهي زي قبل */
     if (d.seg === 1) return sgEnter(d, 2, now);
     return bcFinishUpd(d, now);
 }
@@ -1368,7 +1368,7 @@ async function bcStartMini() {
     /* المتسابقين: أول مواجهة ما انلعبت في التجربة (عشان مايكاتهم وجرسهم مربوطة بحساباتهم)، ولو كلها انلعبت أول مواجهة */
     const m = matches.find(x => x.s1 === "" || x.s2 === "") || matches[0];
     if (!m) return alert("ما فيه مواجهات في التجربة.");
-    const ok = await uiConfirm(`بث قصير للشرح أو لكشف الأخطاء:\n${m.p1.name} ضد ${m.p2.name}\n${BC_MINI_Q} أسئلة بالجرس، وجولة وحدة من الحروف، وجولة من خمّن الكلمة، وضد وند.\n\nالنتيجة ما تنحسب في أي جدول. نبدأ؟`, { title: "بث تجريبي مصغر", ok: "ابدأ", cancel: "إلغاء", danger: false });
+    const ok = await uiConfirm(`بث قصير للشرح أو لكشف الأخطاء:\n${m.p1.name} ضد ${m.p2.name}\n${BC_MINI_Q} أسئلة بالجرس، وجولة من اذكر، وجولة من خمّن الكلمة، وضد وند.\n\nالنتيجة ما تنحسب في أي جدول. نبدأ؟`, { title: "بث تجريبي مصغر", ok: "ابدأ", cancel: "إلغاء", danger: false });
     if (!ok) return;
     bcMiniBusy = true;
     try {

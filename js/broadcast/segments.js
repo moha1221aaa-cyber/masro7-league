@@ -1,30 +1,46 @@
 /* فقرات المواجهة (9 نوفمبر 2026، طلب محمد): كل مواجهة 3 فقرات ورا بعض
    1) الأسئلة بالجرس (5 جولات، الكود القديم في engine.js و screen.js)
-   2) عجلة الحروف (3 جولات): عجلة تصنيفات (قابلة للزيادة) ← عجلة حروف ← كل متسابق بدوره يذكر من التصنيف بالحرف.
-      اللي ينتهي وقته أو يغلط يخسر الجولة والثاني ياخذ النقطة
-   3) خمّن الكلمة (3 جولات): عجلة نوع الكلمة ← الكلمة تطلع للمقدم بس ← المتسابقين بالدور يخمّنون، والنظام يحسب
-      "كم حرف صحيح في مكانه وكم حرف صحيح بمكان غلط". 3 استرايك = خسارة الجولة
+   2) اذكر (جولة وحدة، نقطتين، 17 ديسمبر 2026 طلب محمد): سؤال "اذكر..." له أجوبة كثيرة يطلع على طول (بدون تصنيف ولا حرف)،
+      وكل متسابق بدوره يذكر جواب. أول غلط أو انتهاء وقت (المقدم يضغط) ينهي الجولة والثاني ياخذ النقطتين
+   3) خمّن الكلمة (جولة وحدة، نقطتين): نوع الكلمة (اسم، حيوان، جماد، نبات) بالبكرة أو المقدم يختاره ← الكلمة للمقدم بس ←
+      المتسابقين بالدور يخمّنون والمقدم يضغط كم حرف صحيح. 3 استرايك = خسارة الجولة
    قرار محمد: إذا انتهى الوقت ما ينتقل شي لحاله، المقدم هو اللي يقرر صح أو خطأ (الوقت يظهر بس).
    النقاط تنضاف لنفس نقاط الأسئلة (s1 و s2)، وd.sp فيها تفصيل كل فقرة للنتيجة.
    الحالة في وثيقة البث: d.seg (1 الأسئلة، 2، 3) و d.phase "s2" أو "s3" و d.sg (حالة الجولة الحالية، المنظم بس يكتبها).
    الكلمة السرية ما تنكتب في الوثيقة العامة: liveSecrets/seg_<id> (المنظم بس)، وتنكشف في sg.reveal لما تنتهي الجولة.
    كل أزرار المقدم في لوحة تحت الشاشة (#sgDock) خارج الرسم الجزئي، فخانة التخمين ما تنمسح مع تحديثات الشاشة. */
-const SG_ROUNDS = 3;
-const SG_TURN2_MS = 10000;   /* وقت كل دور في فقرة الحروف */
+const SG_ROUNDS = 1;          /* جولة وحدة لكل فقرة (17 ديسمبر 2026) */
+const SG_PTS = 2;            /* نقاط فائز جولة الفقرة 2 و 3 */
+const SG_TURN2_MS = 10000;   /* وقت كل دور في فقرة اذكر */
 const SG_TURN3_MS = 10000;
 function sgTurnMs(seg) { return seg === 2 ? SG_TURN2_MS : (seg === 4 ? DU_TURN_MS : SG_TURN3_MS); }   /* وقت كل دور في فقرة الكلمات (طلب محمد 9 نوفمبر: 10 ث) */
 const SG_LEN = 3;            /* الكلمة دايم 3 حروف */
 let SG_SPIN_MS = 4800;       /* مدة لفة العجلة (let: الاختبار يقصرها) */
 const SG_STRIKES = 3;
-const SG_CATS2 = ["أكلات", "مدن", "دول", "جمادات", "حيوانات", "نباتات", "أسماء أندية"];
-const SG_CATS3 = ["اسم إنسان", "اسم حيوان", "جماد", "فعل", "كلمات معنوية أو أخرى"];
-const SG_LETTERS = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي".split("");
+const SG_CATS3 = ["اسم إنسان", "اسم حيوان", "جماد", "نبات"];
+/* أسئلة فقرة اذكر: كل سؤال له أجوبة كثيرة ومن مجالات مختلفة */
+const SG_Q2 = [
+    "اذكر أندية حققت دوري أبطال أوروبا", "اذكر منتخبات تأهلت لكأس العالم", "اذكر لاعبين سعوديين لعبوا في كأس العالم", "اذكر أندية في الدوري السعودي للمحترفين",
+    "اذكر لاعبين فازوا بالكرة الذهبية", "اذكر رياضات فيها كرة", "اذكر رياضات أولمبية", "اذكر أندية إنجليزية", "اذكر أندية إسبانية", "اذكر مدربين دربوا المنتخب السعودي",
+    "اذكر دول عربية", "اذكر دول أفريقية", "اذكر دول أوروبية", "اذكر دول آسيوية", "اذكر دول في أمريكا الجنوبية", "اذكر عواصم عربية", "اذكر عواصم أوروبية",
+    "اذكر مدن سعودية", "اذكر مناطق أو محافظات في السعودية", "اذكر دول تطل على البحر الأحمر", "اذكر دول تطل على البحر المتوسط", "اذكر أنهار في العالم",
+    "اذكر جبال مشهورة", "اذكر جزر مشهورة", "اذكر دول عملتها الدينار", "اذكر دول عملتها الدولار", "اذكر لغات منطوقة في العالم",
+    "اذكر حيوانات تعيش في البحر", "اذكر حيوانات مفترسة", "اذكر طيور", "اذكر حشرات", "اذكر زواحف", "اذكر حيوانات أليفة", "اذكر حيوانات من الثدييات",
+    "اذكر فواكه", "اذكر خضروات", "اذكر أكلات شعبية سعودية", "اذكر أكلات إيطالية", "اذكر توابل وبهارات", "اذكر أنواع حلويات", "اذكر مشروبات ساخنة", "اذكر أنواع خبز",
+    "اذكر أنبياء ذُكروا في القرآن", "اذكر سور في القرآن الكريم", "اذكر صحابة رسول الله", "اذكر غزوات في التاريخ الإسلامي", "اذكر أسماء من أسماء الله الحسنى",
+    "اذكر خلفاء أمويين أو عباسيين", "اذكر ملوك المملكة العربية السعودية", "اذكر حضارات قديمة", "اذكر عجائب الدنيا السبع القديمة أو الجديدة", "اذكر مخترعين مشهورين",
+    "اذكر عناصر في الجدول الدوري", "اذكر كواكب المجموعة الشمسية وأقمارها", "اذكر أعضاء في جسم الإنسان", "اذكر عظام في جسم الإنسان", "اذكر أمراض معدية",
+    "اذكر وحدات قياس", "اذكر أشكال هندسية", "اذكر ألوان", "اذكر آلات موسيقية", "اذكر مهن ووظائف", "اذكر أدوات في المطبخ", "اذكر أدوات النجار أو الميكانيكي",
+    "اذكر ماركات سيارات", "اذكر شركات تقنية", "اذكر تطبيقات جوال", "اذكر شركات طيران", "اذكر وسائل نقل", "اذكر أجزاء السيارة",
+    "اذكر شعراء عرب", "اذكر بحور الشعر العربي", "اذكر حروف الجر", "اذكر علامات الترقيم", "اذكر أشهر هجرية أو ميلادية", "اذكر أيام وطنية أو أعياد في العالم",
+    "اذكر أفلام كرتون", "اذكر شخصيات كرتونية", "اذكر مسلسلات خليجية", "اذكر ألعاب فيديو", "اذكر ألعاب شعبية", "اذكر ألعاب ورق أو ألعاب طاولة",
+    "اذكر مطارات دولية", "اذكر معالم سياحية في العالم", "اذكر جامعات سعودية", "اذكر صحف أو قنوات عربية", "اذكر أشياء موجودة في المدرسة", "اذكر أشياء تلقاها في البر أو الكشتة"
+];
 const SG_WORDS = {
     "اسم إنسان": ["علي", "عمر", "سعد", "فهد", "ريم", "منى", "هند", "نوف", "هدى", "نور", "جود", "لين", "رند", "سما", "ياسر", "وعد", "ضحى", "سلا", "غيد", "لمى", "حمد", "زيد", "أحمد"],
     "اسم حيوان": ["أسد", "نمر", "ذئب", "فيل", "قرد", "ضبع", "جمل", "كلب", "فأر", "صقر", "نسر", "ديك", "حوت", "وعل", "ظبي", "نمل", "نحل", "بط", "غنم", "ثور", "حمل", "بوم", "قطه", "هرة", "فرس", "بغل", "دجاج", "ضفدع"],
     "جماد": ["باب", "قلم", "مقص", "صحن", "كوب", "سقف", "ثوب", "حجر", "طبق", "حبل", "سلم", "لوح", "قدر", "ورق", "كأس", "بيت", "كيس", "سيف", "مرآة", "شمع", "سجاد", "علم", "رمح", "عصا", "قفل", "دلو", "جرس", "نار", "مال", "ساعة", "كتاب"],
-    "فعل": ["كتب", "أكل", "شرب", "ركض", "قفز", "جلس", "نام", "لعب", "فتح", "غسل", "سمع", "رمى", "مشى", "بكى", "ضحك", "وقف", "سبح", "رسم", "قرأ", "طبخ", "خرج", "دخل", "حمل", "كسر", "نظر", "قفل", "سقط", "صعد", "نزل", "طار", "ذهب", "جاء", "أخذ"],
-    "كلمات معنوية أو أخرى": ["حلم", "أمل", "صبر", "عدل", "كرم", "صدق", "فرح", "حزن", "خوف", "غضب", "شوق", "ألم", "علم", "عقل", "وقت", "زمن", "قدر", "ثقة", "حظ", "سر", "حب", "أمن", "سلم", "نور", "ظل", "شك", "عزم", "هدف", "رأي"]
+    "نبات": ["تين", "موز", "بصل", "ثوم", "قمح", "أرز", "ورد", "فول", "نخل", "كرز", "لوز", "جوز", "بلح", "عنب", "خوخ", "فجل", "ذرة", "سدر", "طلح", "شيح", "عشب", "قرع", "لفت", "تمر", "نبق", "رطب", "سلق", "حمص", "عدس", "شاي", "كرم", "سمر", "غضا"]
 };
 /* الكلمة دايم 3 حروف: أي كلمة بغير هالطول تنشال */
 Object.keys(SG_WORDS).forEach(k => { SG_WORDS[k] = SG_WORDS[k].filter(w => sgNorm(w).length === SG_LEN); });
@@ -40,19 +56,23 @@ function sgLS(k, v) {
     try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
     return null;
 }
-function sgCats2() {
-    const l = sgLS("sg_cats2");
-    const ok = Array.isArray(l) ? l.filter(x => typeof x === "string" && x.trim()).slice(0, 40) : [];
-    return ok.length >= 2 ? ok : SG_CATS2.slice();
+/* سؤال اذكر جديد (ما يتكرر: آخر 150 سؤال تنحفظ في جهاز المنظم) */
+function sgNewQ2(avoid) {
+    const used = sgLS("sg_used_q2") || [];
+    let pool = SG_Q2.filter(q => used.indexOf(q) === -1 && q !== avoid);
+    if (!pool.length) pool = SG_Q2.filter(q => q !== avoid);
+    const q = pool[sgRand(pool.length)];
+    sgLS("sg_used_q2", used.concat([q]).slice(-150));
+    return q;
 }
 function sgOther(n) { return n === 1 ? 2 : 1; }
 /* جولة جديدة. used/ul = اللي طلع قبل في هالمواجهة (التصنيف والحرف ما يتكرر لين تخلص الخيارات) */
 function sgNewRound(seg, r, now, prev) {
     const p = prev || {};
     return {
-        r: r, st: "cat", at: now, n: 0, first: r % 2 === 0 ? 1 : 2,
-        items: seg === 2 ? sgCats2() : SG_CATS3.slice(), used: (p.used || []).slice(), ul: (p.ul || []).slice(),
-        cat: "", letter: "", wheel: null, turn: 0, tEnd: 0, cnt: 0, win: 0, why: "", gs: [], sk: [0, 0], len: 0, reveal: ""
+        r: r, st: seg === 2 ? "q" : "cat", at: now, n: 0, first: r % 2 === 0 ? 1 : 2,
+        items: seg === 2 ? [] : SG_CATS3.slice(), used: (p.used || []).slice(),
+        q: seg === 2 ? sgNewQ2() : "", cat: "", picked: 0, wheel: null, turn: 0, tEnd: 0, cnt: 0, win: 0, why: "", gs: [], sk: [0, 0], len: 0, reveal: ""
     };
 }
 /* تحديث حالة الجولة (n يزيد مع كل تغيير: يمنع ضغطتين على نفس الزر) */
@@ -63,7 +83,7 @@ function sgUpd(x, patch, extra, now) {
 /* نقطة لفائز الجولة، وتفصيلها في d.sp (g2 و g3) للنتيجة */
 function sgAward(d, winner, seg) {
     if (winner !== 1 && winner !== 2) return {};
-    const u = {}, k = "s" + winner, pts = seg === 4 ? DU_PTS : 1;   /* ضد وند بثلاث نقاط (طلب محمد 1 ديسمبر 2026) */
+    const u = {}, k = "s" + winner, pts = seg === 4 ? DU_PTS : SG_PTS;   /* ضد وند 5 نقاط، واذكر وخمّن الكلمة نقطتين (طلب محمد 17 ديسمبر 2026) */
     u[k] = (d[k] || 0) + pts;
     const s1 = u.s1 != null ? u.s1 : (d.s1 || 0), s2 = u.s2 != null ? u.s2 : (d.s2 || 0);
     u.bh1 = Math.max(d.bh1 || 0, s2 - s1);
@@ -146,38 +166,42 @@ function sgToastWait() { roomToast("انتظر الاختيار يخلص", "hour
 /* لفّ العجلة الأولى (التصنيف) */
 async function sgSpin() {
     const d0 = sgCur();
-    if (!d0 || d0.sg.st !== "cat" || d0.sg.wheel) return;
+    if (!d0 || d0.seg !== 3 || d0.sg.st !== "cat" || d0.sg.wheel || d0.sg.picked) return;
     const sg = d0.sg, i = sgPickIdx(sg.items, sg.used), cat = sg.items[i];
-    if (d0.seg === 3) {
-        /* الكلمة تنختار وتنحفظ عند المنظم قبل ما تنكتب نتيجة العجلة */
-        const word = sgNewWord(cat);
-        if (word) await sgSetWord(d0, word);
-        return sgAct((x, now) => sgUpd(x, { wheel: sgWheelObj("cat", x.sg.items, i, now), cat: cat, len: SG_LEN }, null, now));
-    }
-    return sgAct((x, now) => sgUpd(x, { wheel: sgWheelObj("cat", x.sg.items, i, now), cat: cat }, null, now));
+    /* الكلمة تنختار وتنحفظ عند المنظم قبل ما تنكتب نتيجة العجلة */
+    const word = sgNewWord(cat);
+    if (word) await sgSetWord(d0, word);
+    return sgAct((x, now) => sgUpd(x, { wheel: sgWheelObj("cat", x.sg.items, i, now), cat: cat, len: SG_LEN }, null, now));
 }
-/* عجلة الحروف (الفقرة الثانية) */
-function sgToLetter() {
+/* الفقرة الثالثة: المقدم يختار نوع الكلمة بنفسه (لو المتسابقين يبون نوع معيّن) */
+async function sgPickCat(i) {
     const d0 = sgCur();
-    if (!d0 || d0.seg !== 2 || d0.sg.st !== "cat" || !d0.sg.wheel) return;
-    if (!sgWheelDone(d0.sg.wheel)) return sgToastWait();
-    sgAct((x, now) => sgUpd(x, { st: "letter", wheel: null, used: x.sg.used.concat([x.sg.cat]) }, null, now));
+    if (!d0 || d0.seg !== 3 || d0.sg.st !== "cat" || d0.sg.wheel || d0.sg.picked) return;
+    const cat = d0.sg.items[i];
+    if (!cat) return;
+    const word = sgNewWord(cat);
+    if (word) await sgSetWord(d0, word);
+    return sgAct((x, now) => sgUpd(x, { cat: cat, len: SG_LEN, picked: 1 }, null, now));
 }
-function sgSpinLetter() {
+/* الفقرة الثانية: سؤال اذكر غيره (قبل ما تبدأ الجولة) */
+function sgReQ() {
     const d0 = sgCur();
-    if (!d0 || d0.seg !== 2 || d0.sg.st !== "letter") return;
-    if (d0.sg.wheel && !sgWheelDone(d0.sg.wheel)) return sgToastWait();
-    const i = sgPickIdx(SG_LETTERS, d0.sg.ul);
-    sgAct((x, now) => sgUpd(x, { wheel: sgWheelObj("letter", SG_LETTERS, i, now), letter: SG_LETTERS[i] }, null, now));
+    if (!d0 || d0.seg !== 2 || d0.sg.st !== "q") return;
+    const q = sgNewQ2(d0.sg.q);
+    sgAct((x, now) => sgUpd(x, { q: q }, null, now));
 }
 /* يبدأ اللعب بعد ما تقف العجلة */
 function sgStart() {
     const d0 = sgCur();
-    if (!d0 || !d0.sg.wheel || !(d0.sg.st === "letter" || (d0.seg === 3 && d0.sg.st === "cat"))) return;
-    if (!sgWheelDone(d0.sg.wheel)) return sgToastWait();
-    if (d0.seg === 3 && !sgWordOf(d0)) return roomToast("اكتب الكلمة أول (كلمة من عندي)", "alert");
+    if (!d0) return;
+    if (d0.seg === 2 && d0.sg.st !== "q") return;
+    if (d0.seg === 3) {
+        if (d0.sg.st !== "cat" || !(d0.sg.wheel || d0.sg.picked)) return;
+        if (d0.sg.wheel && !sgWheelDone(d0.sg.wheel)) return sgToastWait();
+        if (!sgWordOf(d0)) return roomToast("اكتب الكلمة أول (كلمة من عندي)", "alert");
+    }
     const ms = d0.seg === 2 ? SG_TURN2_MS : SG_TURN3_MS;
-    sgAct((x, now) => sgUpd(x, { st: "play", turn: x.sg.first, tEnd: now + ms, ul: x.sg.letter ? x.sg.ul.concat([x.sg.letter]) : x.sg.ul, used: x.seg === 3 ? x.sg.used.concat([x.sg.cat]) : x.sg.used }, null, now));
+    sgAct((x, now) => sgUpd(x, { st: "play", turn: x.sg.first, tEnd: now + ms, used: x.seg === 3 ? x.sg.used.concat([x.sg.cat]) : x.sg.used }, null, now));
 }
 /* نهاية الجولة: win = رقم الفائز (0 بدون نقطة) */
 function sgEndRound(x, now, win, why, extra) {
@@ -190,16 +214,14 @@ function sgOk() {
     bcUndoArm("sg");
     sgAct((x, now) => sgUpd(x, { turn: sgOther(x.sg.turn), tEnd: now + SG_TURN2_MS, cnt: (x.sg.cnt || 0) + 1 }, null, now));
 }
-/* غلط (أو انتهى وقته وما جاوب) ← استرايك، والدور للثاني. 3 استرايك ← يخسر الجولة والثاني ياخذ النقطة (طلب محمد 1 ديسمبر 2026) */
+/* غلط (أو انتهى وقته وما جاوب) ← تنتهي الجولة على طول والثاني ياخذ النقطتين (بدون استرايك، طلب محمد 17 ديسمبر 2026) */
 function sgBad() {
     const d0 = sgCur();
     if (!d0 || d0.seg !== 2 || d0.sg.st !== "play") return;
     bcUndoArm("sg");
     sgAct((x, now) => {
-        const t = x.sg.turn, sk = (x.sg.sk || [0, 0]).slice(), gs = (x.sg.gs || []).concat([{ p: t, x: 1 }]).slice(-30);
-        sk[t - 1]++;
-        if (sk[t - 1] >= SG_STRIKES) return sgEndRound(x, now, sgOther(t), "strikes", { gs: gs, sk: sk });
-        return sgUpd(x, { gs: gs, sk: sk, turn: sgOther(t), tEnd: now + SG_TURN2_MS }, null, now);
+        const t = x.sg.turn, gs = (x.sg.gs || []).concat([{ p: t, x: 1 }]).slice(-30);
+        return sgEndRound(x, now, sgOther(t), "wrong", { gs: gs });
     });
 }
 function sgSkip() {
@@ -211,29 +233,6 @@ function sgNext() {
     const d0 = sgCur();
     if (!d0 || d0.sg.st !== "done") return;
     sgAct((x, now) => sgNextUpd(x, now));
-}
-
-/* ----- تصنيفات الفقرة الثانية: إضافة وحذف (تنحفظ في جهاز المنظم للمواجهات الجاية) ----- */
-async function sgCatAdd() {
-    const d0 = sgCur();
-    if (!d0 || d0.seg !== 2 || d0.sg.st !== "cat" || d0.sg.wheel) return;
-    const t = await uiPrompt("اسم التصنيف الجديد (مثل: ماركات سيارات):", "");
-    const name = String(t || "").replace(/\s+/g, " ").trim().slice(0, 24);
-    if (!name) return;
-    if (sgNorm(name).length < 2) return roomToast("الاسم قصير", "alert");
-    if (d0.sg.items.some(c => sgNorm(c) === sgNorm(name))) return roomToast("التصنيف موجود", "alert");
-    if (d0.sg.items.length >= 40) return roomToast("وصلت أقصى عدد تصنيفات (40)", "alert");
-    const items = d0.sg.items.concat([name]);
-    sgLS("sg_cats2", items);
-    sgAct((x, now) => sgUpd(x, { items: items }, null, now));
-}
-function sgCatDel(i) {
-    const d0 = sgCur();
-    if (!d0 || d0.seg !== 2 || d0.sg.st !== "cat" || d0.sg.wheel) return;
-    if (d0.sg.items.length <= 2) return roomToast("لازم يبقى تصنيفين على الأقل", "alert");
-    const items = d0.sg.items.filter((_, k) => k !== i);
-    sgLS("sg_cats2", items);
-    sgAct((x, now) => sgUpd(x, { items: items }, null, now));
 }
 
 /* ----- الفقرة الثالثة: الكلمة السرية ----- */
@@ -258,7 +257,7 @@ function sgLoadWord(d) {
 async function sgReword() {
     const d0 = sgCur();
     if (!d0 || d0.seg !== 3 || !d0.sg.cat) return;
-    if (d0.sg.st === "cat" && !sgWheelDone(d0.sg.wheel)) return sgToastWait();
+    if (d0.sg.st === "cat" && d0.sg.wheel && !sgWheelDone(d0.sg.wheel)) return sgToastWait();
     if (d0.sg.st === "play" && (d0.sg.gs.length || d0.sg.sk[0] || d0.sg.sk[1])) return roomToast("بدأ التخمين، ما تتغير الكلمة", "alert");
     if (d0.sg.st !== "cat" && d0.sg.st !== "play") return;
     const word = sgNewWord(d0.sg.cat, sgWordOf(d0));
@@ -269,7 +268,7 @@ async function sgReword() {
 async function sgCustomWord() {
     const d0 = sgCur();
     if (!d0 || d0.seg !== 3 || !d0.sg.cat) return;
-    if (d0.sg.st === "cat" && !sgWheelDone(d0.sg.wheel)) return sgToastWait();
+    if (d0.sg.st === "cat" && d0.sg.wheel && !sgWheelDone(d0.sg.wheel)) return sgToastWait();
     if (d0.sg.st === "play" && (d0.sg.gs.length || d0.sg.sk[0] || d0.sg.sk[1])) return roomToast("بدأ التخمين، ما تتغير الكلمة", "alert");
     if (d0.sg.st !== "cat" && d0.sg.st !== "play") return;
     const t = await uiPrompt("اكتب الكلمة (" + d0.sg.cat + "):", "");
@@ -327,17 +326,21 @@ function sgHeadHTML(d) {
     const step = (n, t) => `<span class="${n < seg ? "done" : (n === seg ? "cur" : "")}">${n < seg ? ic("check") : n}<b>${t}</b></span>`;
     const sp = d.sp || {}, o = bcCur(d) || {};
     const pts = k => { const v = sp[k]; return v ? ` <em>${v[0]}-${v[1]}</em>` : ""; };
-    return `<div class="sg-steps">${step(1, "الأسئلة")}${step(2, "الحروف" + (seg > 2 ? pts("g2") : ""))}${step(3, "الكلمات" + (seg > 3 ? pts("g3") : ""))}${step(4, "ضد وند")}</div>`;
+    return `<div class="sg-steps">${step(1, "الأسئلة")}${step(2, "اذكر" + (seg > 2 ? pts("g2") : ""))}${step(3, "الكلمات" + (seg > 3 ? pts("g3") : ""))}${step(4, "ضد وند")}</div>`;
 }
 function sgWheelStageHTML(d) {
-    const sg = d.sg, seg = d.seg, letter = seg === 2 && sg.st === "letter", w = sg.wheel;
-    const items = letter ? SG_LETTERS : sg.items;
-    const title = letter ? "اختيار الحرف" : (seg === 2 ? "اختيار التصنيف" : "اختيار نوع الكلمة");
-    const chip = `<div class="sg-chip">${letter ? `التصنيف: <b>${escapeHTML(sg.cat)}</b> · ` : ""}${title}</div>`;
+    const sg = d.sg, w = sg.wheel;
+    const chip = `<div class="sg-chip">نوع الكلمة</div>`;
+    /* المقدم اختار النوع بنفسه: بدون بكرة */
+    if (sg.picked) return `${chip}<div class="sg-res"><span class="lbl">${escapeHTML(sg.cat)}</span><small>من ${sg.len} حروف</small></div>`;
     let res;
-    if (w) res = `<div class="sg-res ${sgHold(w, SG_SPIN_MS + 200)}" data-after="${w.at + SG_SPIN_MS + 200}">${letter ? `<span class="big">${escapeHTML(sg.letter)}</span>` : `<span class="lbl">${escapeHTML(sg.cat)}</span>`}${seg === 3 ? `<small>من ${sg.len} حروف</small>` : ""}</div>`;
+    if (w) res = `<div class="sg-res ${sgHold(w, SG_SPIN_MS + 200)}" data-after="${w.at + SG_SPIN_MS + 200}"><span class="lbl">${escapeHTML(sg.cat)}</span><small>من ${sg.len} حروف</small></div>`;
     else res = `<div class="sg-res idle"></div>`;
-    return `${chip}${sgReelHTML(items, w, letter)}${res}`;
+    return `${chip}${sgReelHTML(sg.items, w, false)}${res}`;
+}
+/* الفقرة الثانية قبل ما تبدأ: السؤال يطلع للكل */
+function sgQ2HTML(d) {
+    return `<div class="sg-chip">اذكر</div><div class="sg-prompt sg-q2"><b>${escapeHTML(d.sg.q || "")}</b></div>`;
 }
 function sgTurnHTML(d, me) {
     const sg = d.sg, nm = escapeHTML(livePlayerName(d, sg.turn)), total = sgTurnMs(d.seg);
@@ -347,12 +350,10 @@ function sgTurnHTML(d, me) {
     return `<div class="sg-turn ${left <= 0 ? "over" : ""}" id="sgTurn">${ring}<div class="tx"><b>الدور على ${nm}</b><span class="ov">${ic("alarm")} انتهى الوقت</span>${mine ? `<span class="nm">دورك!</span>` : ""}</div></div>`;
 }
 function sgPlay2HTML(d, me) {
-    const sg = d.sg, o = bcCur(d) || {}, sk = sg.sk || [0, 0];
-    const box = n => `<div class="sg-sk ${sg.turn === n ? "on" : ""}"><b>${escapeHTML(n === 1 ? o.p1 : o.p2)}</b><div>${Array.from({ length: SG_STRIKES }, (_, k) => `<i class="${k < sk[n - 1] ? "full" : ""}">${k < sk[n - 1] ? ic("x") : ""}</i>`).join("")}</div></div>`;
-    return `<div class="sg-prompt"><small>اذكر من</small><b>${escapeHTML(sg.cat)}</b><small>بحرف</small><span class="let">${escapeHTML(sg.letter)}</span></div>
+    const sg = d.sg;
+    return `<div class="sg-prompt sg-q2"><b>${escapeHTML(sg.q || "")}</b></div>
 ${sgTurnHTML(d, me)}
-<div class="sg-sks">${box(1)}${box(2)}</div>
-<div class="sg-cnt">${ic("check-circle")} أجوبة صحيحة في الجولة: <b>${sg.cnt || 0}</b></div>`;
+<div class="sg-cnt">${ic("check-circle")} أجوبة صحيحة: <b>${sg.cnt || 0}</b></div>`;
 }
 const SG_HITS = ["ولا حرف", "حرف صحيح", "حرفين صحيحة", "3 حروف صحيحة"];
 function sgFbHTML(g) {
@@ -371,8 +372,9 @@ ${sgTurnHTML(d, me)}
 }
 function sgDoneHTML(d) {
     const sg = d.sg, o = bcCur(d) || {}, w = sg.win;
+    const q2 = d.seg === 2 && sg.q ? `<div class="sg-prompt sg-q2 sm"><b>${escapeHTML(sg.q)}</b><small>${sg.cnt || 0} أجوبة صحيحة</small></div>` : "";
     const word = d.seg === 3 && sg.reveal ? `<div class="sg-word"><small>الكلمة كانت</small>${Array.from(String(sg.reveal)).map(c => `<span>${escapeHTML(c)}</span>`).join("")}</div>` : "";
-    return `${w ? `<div class="sg-win"><img src="${safeSrc(bcAv(o, w))}" alt=""><div class="t">${ic("trophy")} ${escapeHTML(livePlayerName(d, w))}</div><div class="s">\u2066+1\u2069 نقطة</div></div>` : `<div class="sg-win none"><div class="t">بدون نقطة</div></div>`}${word}
+    return `${w ? `<div class="sg-win"><img src="${safeSrc(bcAv(o, w))}" alt=""><div class="t">${ic("trophy")} ${escapeHTML(livePlayerName(d, w))}</div><div class="s">\u2066+${d.seg === 4 ? DU_PTS : SG_PTS}\u2069 ${(d.seg === 4 ? DU_PTS : SG_PTS) === 1 ? "نقطة" : (d.seg === 4 ? "نقاط" : "نقطتين")}</div></div>` : `<div class="sg-win none"><div class="t">بدون نقطة</div></div>`}${q2}${word}
 <div class="sg-score">${escapeHTML(o.p1 || "")} <b>${d.s1 || 0}</b> - <b>${d.s2 || 0}</b> ${escapeHTML(o.p2 || "")}</div>`;
 }
 function bcSegHTML(d, me) {
@@ -382,6 +384,7 @@ function bcSegHTML(d, me) {
     if (d.seg === 4) return h + duHTML(d, me);
     if (sg.st === "play") h += d.seg === 2 ? sgPlay2HTML(d, me) : sgPlay3HTML(d, me);
     else if (sg.st === "done") h += sgDoneHTML(d);
+    else if (d.seg === 2) h += sgQ2HTML(d);
     else h += sgWheelStageHTML(d);
     return h;
 }
@@ -401,20 +404,17 @@ function sgDockPaint(d) {
     const first = escapeHTML(livePlayerName(d, sg.first)), turn = escapeHTML(livePlayerName(d, sg.turn));
     let h = "";
     const wordBox = () => `<div class="sg-wordbox"><small>الكلمة</small><b>${escapeHTML(word || "…")}</b></div>`;
-    if (sg.st === "cat" && d.seg === 2) {
-        if (!w) {
-            h = btn("sgSpin", "bc-go", "dice", "ابدأ اختيار التصنيف")
-              + `<details class="sg-edit"><summary>${ic("pencil")} التصنيفات (${sg.items.length}) · إضافة أو حذف</summary><div class="sg-chips">${sg.items.map((c, i) => `<span>${escapeHTML(c)}<button onclick="sgCatDel(${i})" aria-label="حذف">×</button></span>`).join("")}</div><button class="bc-ghost" onclick="sgCatAdd()">${ic("plus")} إضافة تصنيف</button></details>`;
-        } else h = btn("sgToLetter", "bc-go", "dice", "التالي: اختيار الحرف", 1);
-    } else if (sg.st === "letter") {
-        if (!w) h = btn("sgSpinLetter", "bc-go", "dice", "ابدأ اختيار الحرف");
-        else h = btn("sgStart", "bc-go", "zap", "ابدأ الجولة (" + first + " يبدأ)", 1) + btn("sgSpinLetter", "bc-ghost", "dice", "اختيار حرف من جديد", 1);
+    if (sg.st === "q" && d.seg === 2) {
+        h = btn("sgStart", "bc-go", "zap", "ابدأ الجولة (" + first + " يبدأ)") + `<div class="sg-row2"><button class="bc-ghost" onclick="sgReQ()">${ic("dice")} سؤال غيره</button></div>`;
     } else if (sg.st === "cat" && d.seg === 3) {
-        if (!w) h = btn("sgSpin", "bc-go", "dice", "ابدأ اختيار نوع الكلمة");
+        if (!w && !sg.picked) h = btn("sgSpin", "bc-go", "dice", "اختيار عشوائي لنوع الكلمة")
+            + `<div class="sg-pick"><small>أو اختر النوع بنفسك</small><div>${sg.items.map((c, i) => `<button class="bc-ghost" onclick="sgPickCat(${i})">${escapeHTML(c)}</button>`).join("")}</div></div>`;
+        else if (sg.picked) h = `${wordBox()}<div class="sg-row2"><button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${ic("pencil")} كلمة من عندي</button></div>`
+            + btn("sgStart", "bc-go", "zap", "ابدأ الجولة (" + first + " يبدأ)");
         else h = `<div class="${hold(SG_SPIN_MS + 200)}" data-after="${w.at + SG_SPIN_MS + 200}">${wordBox()}<div class="sg-row2"><button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${ic("pencil")} كلمة من عندي</button></div></div>`
             + btn("sgStart", "bc-go", "zap", "ابدأ الجولة (" + first + " يبدأ)", 1);
     } else if (sg.st === "play" && d.seg === 2) {
-        h = `<div class="bc-verdict"><button class="ok" onclick="sgOk()">${ic("check-circle")} صح · الدور للثاني</button><button class="no" onclick="sgBad()">${ic("x-circle")} غلط / خلص وقته · استرايك</button></div>`
+        h = `<div class="bc-verdict"><button class="ok" onclick="sgOk()">${ic("check-circle")} صح · الدور للثاني</button><button class="no" onclick="sgBad()">${ic("x-circle")} غلط / خلص وقته · تنتهي الجولة</button></div>`
           + `<button class="lv-link" onclick="sgSkip()">إنهاء الجولة بدون نقطة</button>`;
     } else if (sg.st === "play" && d.seg === 3) {
         h = wordBox()
@@ -423,12 +423,12 @@ function sgDockPaint(d) {
           + `<div class="sg-row2">${sg.gs.length || sg.sk[0] || sg.sk[1] ? "" : `<button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${ic("pencil")} كلمة من عندي</button>`}<button class="lv-link" onclick="sgSkip()">إنهاء بدون نقطة</button></div>`;
     } else if (sg.st === "done") {
         const last = sg.r + 1 >= sgRounds(d.seg, d);
-        h = btn("sgNext", "bc-go", last ? (d.seg === 2 ? "zap" : "target") : "zap", d.seg === 2 ? (last ? "فقرة خمّن الكلمة" : "الجولة التالية") : (last ? "الفقرة الرابعة: ضد وند" : "الجولة التالية"));
+        h = btn("sgNext", "bc-go", last ? (d.seg === 2 ? "zap" : "target") : "zap", d.seg === 2 ? (last ? "الفقرة الثالثة: خمّن الكلمة" : "الجولة التالية") : (last ? "الفقرة الرابعة: ضد وند" : "الجولة التالية"));
     }
     /* البث الخاص التجريبي: تخطي الفقرة الثانية للثالثة */
     if (bcIsReh(openLiveId) && (d.seg === 2 || d.seg === 3)) h += `<button class="lv-link" onclick="bcRehSkip()">تخطي للفقرة ${d.seg === 2 ? "الثالثة" : "الرابعة"} (التجربة)</button>`;
     /* التركيب يتغير بس لو تغيّر المحتوى: الخانة المكتوبة فيها ما تنمسح مع الرسم */
-    const sig = d.seg + "|" + sg.r + "|" + sg.st + "|" + sg.n + "|" + (w ? w.at : 0) + "|" + (word ? 1 : 0) + "|" + sg.items.length + "|" + sg.turn + "|" + (sg.wheel ? 1 : 0);
+    const sig = d.seg + "|" + sg.r + "|" + sg.st + "|" + sg.n + "|" + (w ? w.at : 0) + "|" + (word ? 1 : 0) + "|" + (sg.items || []).length + "|" + sg.turn + "|" + (sg.wheel ? 1 : 0) + "|" + (sg.picked ? 1 : 0);
     if (!dock) {
         dock = document.createElement("div");
         dock.id = "sgDock"; dock.className = "sg-dock";
@@ -532,10 +532,10 @@ function sgFx(d) {
         const g = sg.gs[sg.gs.length - 1];
         if (g) { sgHitSound(g.x ? "x" : g.n); if (sg.st === "play") pass(g.n === 0 || g.x ? 900 : 1000); }
     }
-    /* فقرة الحروف: جواب صح ← الدور للثاني */
+    /* فقرة اذكر: جواب صح ← الدور للثاني */
     if (same && d.seg === 2 && snap.cnt > prev.cnt) { SG_SFX.ok(); pass(700); }
     if (key !== was) {
-        if (sg.st === "cat" && sg.r === 0) {
+        if ((sg.st === "cat" || sg.st === "q") && sg.r === 0) {
             bcSegIdent(d.seg, sg.at);
             if (fresh) SG_SFX.seg();
         }

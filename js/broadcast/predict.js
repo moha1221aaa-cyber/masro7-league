@@ -1,5 +1,5 @@
 /* ===== توقعات الجمهور على الموسم (11 نوفمبر 2026، طلب محمد) =====
-   - التوقع: فائز المواجهة (المتسابق الأول أو الثاني أو تعادل) قبل ما تبدأ، وفائز كل فقرة (الحروف، الكلمات، ضد وند) قبل ما تبدأ.
+   - التوقع: فائز المواجهة (المتسابق الأول أو الثاني أو تعادل) قبل ما تبدأ، وفائز كل فقرة (اذكر، الكلمات، ضد وند) قبل ما تبدأ.
    - مكان واحد للبث وتبويب التوقعات: predictions/<uid>_<المواجهة> { userId, matchId, name, w, g2, g3, g4, tw, t2, t3, t4, updatedAt }
      (0 تعادل، 1 الأول، 2 الثاني). وقت كل توقع (tw و t2...) ساعة السيرفر وتفرضها القواعد، فما ينفع تغيّره لوقت قديم.
    - لحظة قفل كل توقع: جهاز المقدم يكتبها في وثيقة البث (lks.<المواجهة>.w لما تبدأ المواجهة، و .g2/.g3/.g4 لما تبدأ الفقرة)،
@@ -10,7 +10,7 @@
    - المشاهد يتابع مجموعه طول البث (زر 🎯 جنب أزرار البث)، وبعد كل مواجهة وفي الختام تطلع له نتيجة توقعاته والترتيب،
      وتبقى لين يضغط "تخطي" (ما تنقفل لما المقدم ينتقل). الضيف ما يتوقع لين يسجّل. */
 const PR_PTS = { w: 3, g: 1, bonus: 2 };
-const PR_SEGS = [["g2", "الحروف"], ["g3", "الكلمات"], ["g4", "ضد وند"]];
+const PR_SEGS = [["g2", "اذكر"], ["g3", "الكلمات"], ["g4", "ضد وند"]];
 const PR = { key: "", sub: null, docs: {}, mine: {}, mineSub: null, mineUid: "", board: null, res: null, boardSub: null, resSub: null,
     hostSub: null, hostDocs: {}, hostTimer: 0, hostLast: "", hostSig: "", open: false, seen: {}, lkSent: {} };
 
@@ -339,7 +339,7 @@ function prSummaryHTML(d, kind) {
     if (kind === "result") {
         const o = bcCur(d) || {}, key = prBcKey(d, d.cur), p = PR.mine[key];
         const name = n => n === 1 ? escapeHTML(o.p1) : (n === 2 ? escapeHTML(o.p2) : "تعادل");
-        const label = { w: "الفائز", g2: "الحروف", g3: "الكلمات", g4: "ضد وند" };
+        const label = { w: "الفائز", g2: "اذكر", g3: "الكلمات", g4: "ضد وند" };
         if (p) {
             const sc = prScore(p, prLiveMatch(d, d.cur) || {});
             body += `<div class="pr-sum-rows">${sc.items.map(x => `<div class="${x.ok ? "ok" : "no"}"><span>${label[x.k]}</span><span>${name(x.pick)}</span><b>${x.ok ? "\u2066+" + (x.k === "w" ? PR_PTS.w : PR_PTS.g) + "\u2069" : ic("x")}</b></div>`).join("")}${sc.bonus ? `<div class="ok bonus"><span>${ic("trophy")} كلها صح</span><span></span><b>\u2066+${PR_PTS.bonus}\u2069</b></div>` : ""}</div>

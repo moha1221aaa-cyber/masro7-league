@@ -227,7 +227,7 @@ function bcStreakHTML(d, n) {
     return c >= 2 ? `<span class="st-streak" aria-label="سلسلة ${c}"><i>🔥</i><b>${c}</b></span>` : "";
 }
 /* شارة الفقرة: رقمها ولونها واسمها بلقطة سينمائية (بدل الشريط العادي) */
-const BC_SEG_ID = { 2: { n: "2", t: "عجلة الحروف", k: "s2" }, 3: { n: "3", t: "خمّن الكلمة", k: "s3" }, 4: { n: "4", t: "ضد وند", k: "s4" } };
+const BC_SEG_ID = { 2: { n: "2", t: "اذكر", k: "s2" }, 3: { n: "3", t: "خمّن الكلمة", k: "s3" }, 4: { n: "4", t: "ضد وند", k: "s4" } };
 function bcSegIdent(seg, at) {
     const scr = document.getElementById("liveScreen"), m = BC_SEG_ID[seg];
     if (!scr || !m) return;
@@ -736,7 +736,7 @@ ${adminBar(`<button class="bc-go" onclick="bcNext(false)">${ic("zap")} ${nx ? "�
 <div class="st-stats">
 <div class="h"><span>${escapeHTML(o.p1)}</span><span></span><span>${escapeHTML(o.p2)}</span></div>
 <div><b class="${s1 > s2 ? "hi" : ""}">${s1}</b><span>${d.sp ? "مجموع النقاط" : "إجابات صحيحة"}</span><b class="${s2 > s1 ? "hi" : ""}">${s2}</b></div>
-${d.sp ? `<div><b>${qw1}</b><span>فقرة الأسئلة</span><b>${qw2}</b></div>${(d.sp.g2 || d.sp.g3) ? `<div><b>${(d.sp.g2 || [0, 0])[0]}</b><span>فقرة الحروف</span><b>${(d.sp.g2 || [0, 0])[1]}</b></div><div><b>${(d.sp.g3 || [0, 0])[0]}</b><span>فقرة الكلمات</span><b>${(d.sp.g3 || [0, 0])[1]}</b></div>${d.sp.g4 ? `<div><b>${d.sp.g4[0]}</b><span>ضد وند</span><b>${d.sp.g4[1]}</b></div>` : ""}` : ""}` : `<div><b>${pc(s1)}</b><span>نسبة النجاح</span><b>${pc(s2)}</b></div>`}
+${d.sp ? `<div><b>${qw1}</b><span>فقرة الأسئلة</span><b>${qw2}</b></div>${(d.sp.g2 || d.sp.g3) ? `<div><b>${(d.sp.g2 || [0, 0])[0]}</b><span>فقرة اذكر</span><b>${(d.sp.g2 || [0, 0])[1]}</b></div><div><b>${(d.sp.g3 || [0, 0])[0]}</b><span>فقرة الكلمات</span><b>${(d.sp.g3 || [0, 0])[1]}</b></div>${d.sp.g4 ? `<div><b>${d.sp.g4[0]}</b><span>ضد وند</span><b>${d.sp.g4[1]}</b></div>` : ""}` : ""}` : `<div><b>${pc(s1)}</b><span>نسبة النجاح</span><b>${pc(s2)}</b></div>`}
 <div><b class="${fastest === 1 ? "hi" : ""}">${fb(fb1)}</b><span>أسرع ضغطة جرس</span><b class="${fastest === 2 ? "hi" : ""}">${fb(fb2)}</b></div>
 </div>
 ${prResultLine(d, o)}
@@ -838,7 +838,7 @@ ${(() => {
     /* السؤال الجاي بضغطة المقدم (23 أكتوبر 2026، قرار محمد) */
     const lastQ = d.qIndex + 1 >= (d.questions || []).length;
     return isAdmin
-        ? `${bcLateHTML(d)}<div class="bc-admin"><button class="bc-go bc-nextq" onclick="bcHostNextQ()">${ic(lastQ ? "trophy" : "zap")} ${lastQ ? (d.seg === 1 ? "الفقرة الثانية: عجلة الحروف" : "نتيجة المواجهة") : "السؤال التالي"}</button></div>`
+        ? `${bcLateHTML(d)}<div class="bc-admin"><button class="bc-go bc-nextq" onclick="bcHostNextQ()">${ic(lastQ ? "trophy" : "zap")} ${lastQ ? (d.seg === 1 ? "الفقرة الثانية: اذكر" : "نتيجة المواجهة") : "السؤال التالي"}</button></div>`
         : "";
 })()}`;
     }
