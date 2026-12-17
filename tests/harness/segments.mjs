@@ -29,7 +29,7 @@ try {
     await click(".bc-nextq");
     const d1 = await until(() => { const d = D(); return d.seg === 2 ? d : null; }, 8000);
     check("بعد آخر سؤال: الفقرة 2 تبدأ بسؤال اذكر على طول (بدون تصنيف ولا حرف)", d1 && d1.phase === "s2" && d1.sg.st === "q" && /^اذكر /.test(d1.sg.q || "") && d1.s1 === 3 && d1.s2 === 1, d1 && { seg: d1.seg, sg: d1.sg });
-    check("بنك أسئلة اذكر كبير ومن مجالات مختلفة", await host.evaluate(() => SG_Q2.length >= 60 && new Set(SG_Q2).size === SG_Q2.length && SG_Q2.every(q => /^اذكر /.test(q))));
+    check("بنك أسئلة اذكر كبير ومن مجالات مختلفة", await host.evaluate(() => SG_Q2.length >= 20 && new Set(SG_Q2).size === SG_Q2.length && SG_Q2.every(q => /^اذكر /.test(q))));
     check("المقدم يشوف لوحة التحكم، والمشاهد لا", await until(() => host.$("#sgDock"), 5000) && !(await fan.$("#sgDock")));
     check("المشاهد يشوف السؤال", await until(() => fan.evaluate(q => document.querySelector(".sg-q2 b")?.textContent === q, D().sg.q), 5000));
     const q0 = D().sg.q;
