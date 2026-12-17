@@ -1,4 +1,4 @@
-/* فقرات المواجهة (17 ديسمبر 2026): الفقرة 2 اذكر و الفقرة 3 خمّن الكلمة، جولة وحدة لكل وحدة بنقطتين. node tests/harness/segments.mjs
+/* فقرات المواجهة (17 ديسمبر 2026): الفقرة 2 اذكر و الفقرة 3 خمّن الكلمة، اذكر جولتين بنقطتين و3 استرايك، وخمّن الكلمة جولة بـ 3 نقاط. node tests/harness/segments.mjs
    يبدأ من آخر سؤال في الفقرة الأولى، ويمشي: اذكر ← خمّن الكلمة ← ضد وند ← النتيجة، والمقدم هو اللي يقرر دايماً */
 import { serve, FakeDB, seed, launch, device, until, sleep, liveDoc } from "./harness.mjs";
 
@@ -21,8 +21,8 @@ try {
     await fan.evaluate(() => { SG_SPIN_MS = 500; });
 
     /* ===== أدوات صافية ===== */
-    const bank = await host.evaluate(() => SG_CATS3.every(c => (SG_WORDS[c] || []).length >= 15) && Object.values(SG_WORDS).every(l => l.every(w => sgNorm(w).length === 3)) && SG_TURN3_MS === 10000 && SG_LEN === 3 && !SG_WORDS["فعل"] && SG_PTS === 2 && DU_PTS === 5 && SG_ROUNDS === 1);
-    check("أنواع الكلمات 4 (بدون فعل)، كلها 3 حروف، والنقاط: اذكر والكلمات 2 وضد وند 5، وجولة وحدة", bank);
+    const bank = await host.evaluate(() => SG_CATS3.every(c => (SG_WORDS[c] || []).length >= 15) && Object.values(SG_WORDS).every(l => l.every(w => sgNorm(w).length === 3)) && SG_TURN3_MS === 10000 && SG_LEN === 3 && !SG_WORDS["فعل"] && sgPts(2) === 2 && sgPts(3) === 3 && DU_PTS === 5 && SG_ROUNDS[2] === 2 && SG_ROUNDS[3] === 1);
+    check("أنواع الكلمات 4 (بدون فعل)، كلها 3 حروف، والنقاط: اذكر 2 والكلمات 3 وضد وند 5، واذكر جولتين", bank);
 
     /* ===== الفقرة 1 ← 2 ===== */
     check("الزر يقول الفقرة الثانية: اذكر", await until(() => host.evaluate(() => /الفقرة الثانية: اذكر/.test(document.querySelector(".bc-nextq")?.textContent || "")), 8000));
@@ -47,13 +47,32 @@ try {
     check("ف2: صح ثاني ← الدور للأول", await until(() => D().sg.turn === 1 && D().sg.cnt === 2, 5000), D().sg.turn);
     const before = { s1: D().s1, s2: D().s2 };
     await click("#sgDock .bc-verdict .no");
+    check("ف2: غلط ← استرايك والدور للثاني (الجولة مستمرة)", await until(() => D().sg.st === "play" && D().sg.turn === 2 && D().sg.sk[0] === 1, 5000), D().sg);
+    check("ف2: الشاشة تعرض الاسترايك", await until(() => fan.evaluate(() => document.querySelectorAll(".sg-sk i.full").length === 1), 5000));
+    await click("#sgDock .bc-verdict .ok");
+    await until(() => D().sg.turn === 1, 5000);
+    await click("#sgDock .bc-verdict .no");
+    await until(() => D().sg.sk[0] === 2 && D().sg.turn === 2, 5000);
+    await click("#sgDock .bc-verdict .ok");
+    await until(() => D().sg.turn === 1, 5000);
+    await click("#sgDock .bc-verdict .no");
     const dn2 = await until(() => D().sg.st === "done" ? D() : null, 5000);
-    check("ف2: أول غلط ينهي الجولة على طول، والثاني ياخذ نقطتين", dn2 && dn2.sg.why === "wrong" && dn2.sg.win === 2 && dn2.s2 === before.s2 + 2 && dn2.s1 === before.s1 && dn2.sp.g2[1] === 2, dn2 && { win: dn2.sg.win, s1: dn2.s1, s2: dn2.s2 });
+    check("ف2: 3 استرايك ← تنتهي الجولة والثاني ياخذ نقطتين", dn2 && dn2.sg.why === "strikes" && dn2.sg.win === 2 && dn2.s2 === before.s2 + 2 && dn2.s1 === before.s1 && dn2.sp.g2[1] === 2, dn2 && { win: dn2.sg.win, s1: dn2.s1, s2: dn2.s2 });
     check("ف2: الشاشة تقول +2 نقطتين", await until(() => fan.evaluate(() => /\+2/.test(document.querySelector(".sg-win .s")?.textContent || "") && /نقطتين/.test(document.querySelector(".sg-win .s")?.textContent || "")), 5000));
+    const q1 = dn2.sg.q;
+    await waitBtn("الجولة التالية");
+    await dockBtn("الجولة التالية");
+    const r2 = await until(() => D().sg.r === 1 && D().sg.st === "q" ? D().sg : null, 6000);
+    check("ف2: جولة ثانية بسؤال جديد ويبدأها الثاني والاسترايك صفر", r2 && r2.q !== q1 && /^اذكر /.test(r2.q) && r2.first === 2 && r2.sk[0] === 0 && r2.sk[1] === 0, r2);
+    await dockBtn("ابدأ الجولة");
+    await until(() => D().sg.st === "play", 5000);
+    for (let k = 0; k < 3; k++) { await click("#sgDock .bc-verdict .no"); await until(() => D().sg.sk[1] === k + 1 || D().sg.st === "done", 5000); if (D().sg.st === "done") break; await click("#sgDock .bc-verdict .ok"); await until(() => D().sg.turn === 2, 5000); }
+    const dn2b = await until(() => D().sg.st === "done" ? D() : null, 5000);
+    check("ف2 الجولة 2: الأول ياخذ نقطتين", dn2b && dn2b.sg.win === 1 && dn2b.sp.g2[0] === 2 && dn2b.sp.g2[1] === 2, dn2b && dn2b.sp);
     await waitBtn("الفقرة الثالثة: خمّن الكلمة");
     await dockBtn("الفقرة الثالثة: خمّن الكلمة");
     const d3 = await until(() => D().seg === 3 ? D() : null, 6000);
-    check("جولة وحدة بس في اذكر ← الفقرة 3", d3 && d3.phase === "s3" && d3.sg.st === "cat" && d3.sg.items.join() === "اسم إنسان,اسم حيوان,جماد,نبات", d3 && d3.sg);
+    check("جولتين في اذكر ← الفقرة 3", d3 && d3.phase === "s3" && d3.sg.st === "cat" && d3.sg.items.join() === "اسم إنسان,اسم حيوان,جماد,نبات", d3 && d3.sg);
 
     /* ===== الفقرة 3: جولة وحدة، والمقدم يختار النوع بنفسه ===== */
     const norm = s => s.replace(/[ً-ٟ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
@@ -83,7 +102,7 @@ try {
     const t3 = D().sg.turn, b3 = D()["s" + t3];
     await click("#sgDock .sg-hits .h3");
     const dn3 = await until(() => D().sg.st === "done" ? D() : null, 5000);
-    check("ف3: ثلاث حروف صحيحة = نقطتين لصاحب الدور والكلمة تنكشف", dn3 && dn3.sg.win === t3 && dn3.sg.why === "found" && dn3["s" + t3] === b3 + 2 && dn3.sp.g3[t3 - 1] === 2 && dn3.sg.reveal === word, dn3 && { win: dn3.sg.win, sp: dn3.sp });
+    check("ف3: ثلاث حروف صحيحة = 3 نقاط لصاحب الدور والكلمة تنكشف", dn3 && dn3.sg.win === t3 && dn3.sg.why === "found" && dn3["s" + t3] === b3 + 3 && dn3.sp.g3[t3 - 1] === 3 && dn3.sg.reveal === word, dn3 && { win: dn3.sg.win, sp: dn3.sp });
     await waitBtn("الفقرة الرابعة: ضد وند");
     await dockBtn("الفقرة الرابعة: ضد وند");
     /* الفقرة 4 (ضد وند، تفاصيلها في duel.mjs): هنا ننهيها بدون نقطة ونتأكد إن النتيجة تطلع بعدها */
@@ -95,7 +114,7 @@ try {
     await dockBtn("نتيجة المواجهة");
     const res = await until(() => D().scene === "result" ? D() : null, 6000);
     check("بعد الفقرة 4: نتيجة المواجهة", !!res && res.order[0].state === "done" && res.order[0].s1 === res.s1 && res.order[0].s2 === res.s2, res && { s1: res.s1, s2: res.s2, sp: res.sp });
-    check("مجموع النقاط = الأسئلة (4) + اذكر (2) + الكلمات (2)", res && res.s1 + res.s2 === 4 + 2 + 2, res && { s1: res.s1, s2: res.s2 });
+    check("مجموع النقاط = الأسئلة (4) + اذكر (2+2) + الكلمات (3)", res && res.s1 + res.s2 === 4 + 4 + 3, res && { s1: res.s1, s2: res.s2 });
     check("لوحة المقدم اختفت", await until(() => host.evaluate(() => !document.getElementById("sgDock")), 5000));
     check("شاشة النتيجة تفصّل الفقرات", await until(() => host.evaluate(() => /فقرة اذكر/.test(document.getElementById("liveScreen").innerText) && /فقرة الكلمات/.test(document.getElementById("liveScreen").innerText)), 6000));
     for (const [n, pg] of [["host", host], ["fan", fan]]) {

@@ -235,9 +235,10 @@ function duDockPaint(d, scr, dock) {
           + `<div class="du-wins"><button onclick="duWin(1)">${ic("trophy")} ${escapeHTML(livePlayerName(d, 1))} عرفها · فوز</button><button onclick="duWin(2)">${ic("trophy")} ${escapeHTML(livePlayerName(d, 2))} عرفها · فوز</button></div>`
           + `<button class="lv-link" onclick="duSkip()">إنهاء بدون نقطة</button>`;
     } else if (sg.st === "done") {
-        h = `<button class="bc-go" onclick="sgNext()">${ic("trophy")} نتيجة المواجهة</button>`;
+        h = `<button class="bc-go" onclick="sgNext()">${ic("trophy")} ${sgNextLabel(d)}</button>`;
     }
-    const sig = "4|" + sg.st + "|" + sg.n + "|" + sg.turn + "|" + (sg.q || 0) + "|" + [1, 2].map(n => (duPickOf(d, n) || {}).pick || "").join("|");
+    if (sg.st !== "play") h += sgSegCtlHTML(d);
+    const sig = "4|" + JSON.stringify(sgSkp(d)) + "|" + sg.st + "|" + sg.n + "|" + sg.turn + "|" + (sg.q || 0) + "|" + [1, 2].map(n => (duPickOf(d, n) || {}).pick || "").join("|");
     if (!dock) {
         dock = document.createElement("div");
         dock.id = "sgDock"; dock.className = "sg-dock";

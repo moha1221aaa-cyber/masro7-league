@@ -1,16 +1,18 @@
 /* فقرات المواجهة (9 نوفمبر 2026، طلب محمد): كل مواجهة 3 فقرات ورا بعض
    1) الأسئلة بالجرس (5 جولات، الكود القديم في engine.js و screen.js)
-   2) اذكر (جولة وحدة، نقطتين، 17 ديسمبر 2026 طلب محمد): سؤال "اذكر..." له أجوبة كثيرة يطلع على طول (بدون تصنيف ولا حرف)،
-      وكل متسابق بدوره يذكر جواب. أول غلط أو انتهاء وقت (المقدم يضغط) ينهي الجولة والثاني ياخذ النقطتين
-   3) خمّن الكلمة (جولة وحدة، نقطتين): نوع الكلمة (اسم، حيوان، جماد، نبات) بالبكرة أو المقدم يختاره ← الكلمة للمقدم بس ←
+   2) اذكر (جولتين، نقطتين للجولة، 17 ديسمبر 2026 طلب محمد): سؤال "اذكر..." له أجوبة كثيرة يطلع على طول (بدون تصنيف ولا حرف)،
+      وكل متسابق بدوره يذكر جواب. الغلط أو انتهاء الوقت (المقدم يضغط) استرايك والدور للثاني، و3 استرايك تخسّر الجولة والثاني ياخذ النقطتين
+   3) خمّن الكلمة (جولة وحدة، 3 نقاط): نوع الكلمة (اسم، حيوان، جماد، نبات) بالبكرة أو المقدم يختاره ← الكلمة للمقدم بس ←
       المتسابقين بالدور يخمّنون والمقدم يضغط كم حرف صحيح. 3 استرايك = خسارة الجولة
    قرار محمد: إذا انتهى الوقت ما ينتقل شي لحاله، المقدم هو اللي يقرر صح أو خطأ (الوقت يظهر بس).
    النقاط تنضاف لنفس نقاط الأسئلة (s1 و s2)، وd.sp فيها تفصيل كل فقرة للنتيجة.
    الحالة في وثيقة البث: d.seg (1 الأسئلة، 2، 3) و d.phase "s2" أو "s3" و d.sg (حالة الجولة الحالية، المنظم بس يكتبها).
    الكلمة السرية ما تنكتب في الوثيقة العامة: liveSecrets/seg_<id> (المنظم بس)، وتنكشف في sg.reveal لما تنتهي الجولة.
    كل أزرار المقدم في لوحة تحت الشاشة (#sgDock) خارج الرسم الجزئي، فخانة التخمين ما تنمسح مع تحديثات الشاشة. */
-const SG_ROUNDS = 1;          /* جولة وحدة لكل فقرة (17 ديسمبر 2026) */
-const SG_PTS = 2;            /* نقاط فائز جولة الفقرة 2 و 3 */
+const SG_ROUNDS = { 2: 2, 3: 1 };   /* اذكر جولتين وخمّن الكلمة جولة وحدة (17 ديسمبر 2026) */
+const SG_PTS = { 2: 2, 3: 3 };      /* نقاط فائز الجولة: اذكر نقطتين وخمّن الكلمة 3 */
+function sgPts(seg) { return seg === 4 ? DU_PTS : (SG_PTS[seg] || 2); }
+function sgPtsTxt(n) { return n === 1 ? "نقطة" : (n === 2 ? "نقطتين" : "نقاط"); }
 const SG_TURN2_MS = 10000;   /* وقت كل دور في فقرة اذكر */
 const SG_TURN3_MS = 10000;
 function sgTurnMs(seg) { return seg === 2 ? SG_TURN2_MS : (seg === 4 ? DU_TURN_MS : SG_TURN3_MS); }   /* وقت كل دور في فقرة الكلمات (طلب محمد 9 نوفمبر: 10 ث) */
@@ -72,7 +74,7 @@ function sgNewRound(seg, r, now, prev) {
     return {
         r: r, st: seg === 2 ? "q" : "cat", at: now, n: 0, first: r % 2 === 0 ? 1 : 2,
         items: seg === 2 ? [] : SG_CATS3.slice(), used: (p.used || []).slice(),
-        q: seg === 2 ? sgNewQ2() : "", cat: "", picked: 0, wheel: null, turn: 0, tEnd: 0, cnt: 0, win: 0, why: "", gs: [], sk: [0, 0], len: 0, reveal: ""
+        q: seg === 2 ? sgNewQ2(p.q) : "", cat: "", picked: 0, wheel: null, turn: 0, tEnd: 0, cnt: 0, win: 0, why: "", gs: [], sk: [0, 0], len: 0, reveal: ""
     };
 }
 /* تحديث حالة الجولة (n يزيد مع كل تغيير: يمنع ضغطتين على نفس الزر) */
@@ -83,7 +85,7 @@ function sgUpd(x, patch, extra, now) {
 /* نقطة لفائز الجولة، وتفصيلها في d.sp (g2 و g3) للنتيجة */
 function sgAward(d, winner, seg) {
     if (winner !== 1 && winner !== 2) return {};
-    const u = {}, k = "s" + winner, pts = seg === 4 ? DU_PTS : SG_PTS;   /* ضد وند 5 نقاط، واذكر وخمّن الكلمة نقطتين (طلب محمد 17 ديسمبر 2026) */
+    const u = {}, k = "s" + winner, pts = sgPts(seg);   /* ضد وند 5، اذكر 2، خمّن الكلمة 3 (طلب محمد 17 ديسمبر 2026) */
     u[k] = (d[k] || 0) + pts;
     const s1 = u.s1 != null ? u.s1 : (d.s1 || 0), s2 = u.s2 != null ? u.s2 : (d.s2 || 0);
     u.bh1 = Math.max(d.bh1 || 0, s2 - s1);
@@ -133,17 +135,93 @@ function sgNewWord(cat, avoid) {
 }
 
 /* ===== الدخول للفقرات والخروج منها (engine.js يناديها) ===== */
-function sgEnter(d, seg, now) {
-    /* lks: لحظة قفل توقع فائز هالفقرة (predict.js) */
-    return { scene: "playing", seg: seg, phase: "s" + seg, deadline: 0, lastAnswer: null, sg: seg === 4 ? duNewRound(d, now) : sgNewRound(seg, 0, now, null), ["lks." + d.cur + ".g" + seg]: now };
+function sgEnter(d, seg, now, r) {
+    const u = { scene: "playing", seg: seg, phase: "s" + seg, deadline: 0, lastAnswer: null, buzzer: 0, answerer: 0, sg: seg === 4 ? duNewRound(d, now) : sgNewRound(seg, r || 0, now, null) };
+    /* lks: لحظة قفل توقع فائز هالفقرة (predict.js). الرجوع لفقرة متخطاة ما يغيّر لحظة قفلها الأولى */
+    if (!(((d.lks || {})[d.cur] || {})["g" + seg])) u["lks." + d.cur + ".g" + seg] = now;
+    return u;
+}
+/* ===== تخطي الفقرة والرجوع لها (17 ديسمبر 2026، طلب محمد) =====
+   d.skp: الفقرات المتخطاة [{s: الفقرة, r: من وين تكمل (رقم السؤال في الأولى، والجولة في الباقي)}]، و d.sgd: الفقرات اللي خلصت.
+   الفقرة الجاية = أول فقرة بعد الحالية ما خلصت ولا انتخطت. المتخطاة ترجع بزر المقدم، ولو ما بقى شي بعدها يرجع للمتخطاة بنفسه */
+const SG_SEG_ORD = ["", "الأولى", "الثانية", "الثالثة", "الرابعة"];
+const SG_SEG_NM = ["", "الأسئلة", "اذكر", "خمّن الكلمة", "ضد وند"];
+function sgSegLabel(s) { return "الفقرة " + SG_SEG_ORD[s] + ": " + SG_SEG_NM[s]; }
+function sgSkp(d) { return Array.isArray(d && d.skp) ? d.skp : []; }
+function sgDoneSegs(d) { return Array.isArray(d && d.sgd) ? d.sgd : []; }
+function sgNextSeg(d, seg) {
+    const sk = sgSkp(d).map(k => k.s), dn = sgDoneSegs(d);
+    for (let s = seg + 1; s <= 4; s++) if (dn.indexOf(s) < 0 && sk.indexOf(s) < 0) return s;
+    return 0;
+}
+/* الطلوع من الفقرة الحالية: لو خلصت تنحسب خالصة، وإلا تنحفظ متخطاة بمكانها */
+function sgLeave(x) {
+    const seg = x.seg;
+    let r, total;
+    if (seg === 1) { r = (x.qIndex || 0) + (x.phase === "reveal" ? 1 : 0); total = (x.questions || []).length; }
+    else { r = x.sg ? (x.sg.r || 0) + (x.sg.st === "done" ? 1 : 0) : 0; total = sgRounds(seg, x); }
+    let skp = sgSkp(x).filter(k => k.s !== seg);
+    const sgd = sgDoneSegs(x).filter(s => s !== seg);
+    if (r >= total) sgd.push(seg); else skp = skp.concat([{ s: seg, r: r }]);
+    return { skp: skp, sgd: sgd };
+}
+/* دخول فقرة متخطاة من مكانها */
+function sgReturnUpd(x, k, now) {
+    const skp = sgSkp(x).filter(z => z.s !== k.s);
+    const u = k.s === 1 ? Object.assign(liveQuestionUpd(k.r || 0, now), { seg: 1, sg: null }) : sgEnter(x, k.s, now, k.r || 0);
+    return Object.assign(u, { skp: skp });
+}
+/* بعد ما تخلص الفقرة أو تنتخطى: الجاية، وإلا أول متخطاة، وإلا النتيجة */
+function sgGoOn(x, seg, now, L, backToSkipped) {
+    const nx = Object.assign({}, x, L), n = sgNextSeg(nx, seg);
+    if (n) return Object.assign(sgEnter(nx, n, now), L);
+    const k = backToSkipped ? sgSkp(nx).find(z => z.s !== seg) : null;
+    if (k) return Object.assign(sgReturnUpd(nx, k, now), { sgd: L.sgd });
+    return Object.assign(bcFinishUpd(nx, now), L);
+}
+function sgSegNow() { const d = liveMatchesCache[openLiveId]; return (d && isAdmin && d.status === "live" && d.scene === "playing" && d.seg >= 1 && d.seg <= 4) ? d : null; }
+async function sgSkipSeg() {
+    const d0 = sgSegNow();
+    if (!d0) return;
+    if (d0.sg && d0.sg.wheel && !sgWheelDone(d0.sg.wheel)) return sgToastWait();
+    const id = openLiveId, seg = d0.seg, L0 = sgLeave(d0), nx0 = Object.assign({}, d0, L0);
+    const toEnd = !sgNextSeg(nx0, seg) && !sgSkp(nx0).some(z => z.s !== seg);
+    const ok = await uiConfirm(toEnd ? "ما بعدها فقرة، فتروح لنتيجة المواجهة بدونها." : "تقدر ترجع لها بعدين من نفس المكان.", { title: "تخطي فقرة " + SG_SEG_NM[seg] + "؟", ok: "تخطي", cancel: "إلغاء", danger: false });
+    if (!ok) { bcActRelease && bcActRelease(); return; }
+    liveTx(id, (x, now) => {
+        if (x.status !== "live" || x.scene !== "playing" || x.seg !== seg || x.cur !== d0.cur) return null;
+        return sgGoOn(x, seg, now, sgLeave(x), true);
+    }).catch(err => roomToast("تعذّر: " + (err && err.message), "alert"));
+}
+function sgBackSeg(s) {
+    const d0 = sgSegNow();
+    if (!d0 || !sgSkp(d0).some(k => k.s === s)) return;
+    if (d0.sg && d0.sg.wheel && !sgWheelDone(d0.sg.wheel)) return sgToastWait();
+    liveTx(openLiveId, (x, now) => {
+        if (x.status !== "live" || x.scene !== "playing" || x.cur !== d0.cur || x.seg !== d0.seg) return null;
+        const L = sgLeave(x), nx = Object.assign({}, x, L), k = sgSkp(nx).find(z => z.s === s);
+        if (!k) return null;
+        return Object.assign(sgReturnUpd(nx, k, now), { sgd: L.sgd });
+    }).catch(err => roomToast("تعذّر: " + (err && err.message), "alert"));
+}
+/* أزرار المقدم: الرجوع للمتخطاة وتخطي الحالية */
+function sgSegCtlHTML(d) {
+    const back = sgSkp(d).map(k => `<button class="bc-ghost" onclick="sgBackSeg(${k.s})">${ic("undo")} ارجع لفقرة ${SG_SEG_NM[k.s]}</button>`).join("");
+    const L = sgLeave(d), done = L.sgd.indexOf(d.seg) >= 0;
+    if (!back && done) return "";
+    return `<div class="sg-segctl">${back}${done ? "" : `<button class="lv-link" onclick="sgSkipSeg()">تخطي الفقرة</button>`}</div>`;
+}
+/* اسم زر الانتقال بعد آخر جولة */
+function sgNextLabel(d) {
+    const L = sgLeave(d), n = sgNextSeg(Object.assign({}, d, L), d.seg);
+    return n ? sgSegLabel(n) : "نتيجة المواجهة";
 }
 /* عدد جولات الفقرة (الرابعة "ضد وند" جولة وحدة) */
-function sgRounds(seg, d) { return seg === 4 ? DU_ROUNDS : (d && d.mini ? 1 : SG_ROUNDS); }   /* البث التجريبي المصغر: جولة وحدة */
+function sgRounds(seg, d) { return seg === 4 ? DU_ROUNDS : (d && d.mini ? 1 : (SG_ROUNDS[seg] || 1)); }   /* البث التجريبي المصغر: جولة وحدة */
 function sgNextUpd(x, now) {
     const sg = x.sg;
     if (sg.r + 1 < sgRounds(x.seg, x)) return { phase: "s" + x.seg, sg: x.seg === 4 ? duNewRound(x, now) : sgNewRound(x.seg, sg.r + 1, now, sg) };
-    if (x.seg === 2 || x.seg === 3) return sgEnter(x, x.seg + 1, now);
-    return bcFinishUpd(x, now);
+    return sgGoOn(x, x.seg, now, sgLeave(x), false);
 }
 
 /* ===== أفعال المقدم (كلها transaction على وثيقة البث، والمنظم بس) ===== */
@@ -214,14 +292,16 @@ function sgOk() {
     bcUndoArm("sg");
     sgAct((x, now) => sgUpd(x, { turn: sgOther(x.sg.turn), tEnd: now + SG_TURN2_MS, cnt: (x.sg.cnt || 0) + 1 }, null, now));
 }
-/* غلط (أو انتهى وقته وما جاوب) ← تنتهي الجولة على طول والثاني ياخذ النقطتين (بدون استرايك، طلب محمد 17 ديسمبر 2026) */
+/* غلط (أو انتهى وقته وما جاوب) ← استرايك والدور للثاني، و3 استرايك تخسّر الجولة والثاني ياخذ النقطتين (طلب محمد 17 ديسمبر 2026) */
 function sgBad() {
     const d0 = sgCur();
     if (!d0 || d0.seg !== 2 || d0.sg.st !== "play") return;
     bcUndoArm("sg");
     sgAct((x, now) => {
-        const t = x.sg.turn, gs = (x.sg.gs || []).concat([{ p: t, x: 1 }]).slice(-30);
-        return sgEndRound(x, now, sgOther(t), "wrong", { gs: gs });
+        const t = x.sg.turn, sk = (x.sg.sk || [0, 0]).slice(), gs = (x.sg.gs || []).concat([{ p: t, x: 1 }]).slice(-30);
+        sk[t - 1]++;
+        if (sk[t - 1] >= SG_STRIKES) return sgEndRound(x, now, sgOther(t), "strikes", { gs: gs, sk: sk });
+        return sgUpd(x, { gs: gs, sk: sk, turn: sgOther(t), tEnd: now + SG_TURN2_MS }, null, now);
     });
 }
 function sgSkip() {
@@ -349,10 +429,16 @@ function sgTurnHTML(d, me) {
     const mine = me && me === sg.turn;
     return `<div class="sg-turn ${left <= 0 ? "over" : ""}" id="sgTurn">${ring}<div class="tx"><b>الدور على ${nm}</b><span class="ov">${ic("alarm")} انتهى الوقت</span>${mine ? `<span class="nm">دورك!</span>` : ""}</div></div>`;
 }
+function sgSksHTML(d) {
+    const sg = d.sg, o = bcCur(d) || {}, sk = sg.sk || [0, 0];
+    const box = n => `<div class="sg-sk ${sg.turn === n ? "on" : ""}"><b>${escapeHTML(n === 1 ? o.p1 : o.p2)}</b><div>${Array.from({ length: SG_STRIKES }, (_, k) => `<i class="${k < sk[n - 1] ? "full" : ""}">${k < sk[n - 1] ? ic("x") : ""}</i>`).join("")}</div></div>`;
+    return `<div class="sg-sks">${box(1)}${box(2)}</div>`;
+}
 function sgPlay2HTML(d, me) {
     const sg = d.sg;
     return `<div class="sg-prompt sg-q2"><b>${escapeHTML(sg.q || "")}</b></div>
 ${sgTurnHTML(d, me)}
+${sgSksHTML(d)}
 <div class="sg-cnt">${ic("check-circle")} أجوبة صحيحة: <b>${sg.cnt || 0}</b></div>`;
 }
 const SG_HITS = ["ولا حرف", "حرف صحيح", "حرفين صحيحة", "3 حروف صحيحة"];
@@ -362,11 +448,10 @@ function sgFbHTML(g) {
 }
 function sgPlay3HTML(d, me) {
     const sg = d.sg, o = bcCur(d) || {};
-    const box = n => `<div class="sg-sk ${sg.turn === n ? "on" : ""}"><b>${escapeHTML(n === 1 ? o.p1 : o.p2)}</b><div>${Array.from({ length: SG_STRIKES }, (_, k) => `<i class="${k < sg.sk[n - 1] ? "full" : ""}">${k < sg.sk[n - 1] ? ic("x") : ""}</i>`).join("")}</div></div>`;
     const rows = sg.gs.slice().reverse().slice(0, 4).map(g => `<div class="sg-g p${g.p}"><span class="who">${escapeHTML(g.p === 1 ? o.p1 : o.p2)}</span><span class="fb">${sgFbHTML(g)}</span></div>`).join("");
     return `<div class="sg-prompt"><small>${escapeHTML(sg.cat)}</small><b>من ${sg.len} حروف</b></div>
 ${sgTurnHTML(d, me)}
-<div class="sg-sks">${box(1)}${box(2)}</div>
+${sgSksHTML(d)}
 <div class="sg-gs">${rows}</div>
 `;
 }
@@ -374,7 +459,7 @@ function sgDoneHTML(d) {
     const sg = d.sg, o = bcCur(d) || {}, w = sg.win;
     const q2 = d.seg === 2 && sg.q ? `<div class="sg-prompt sg-q2 sm"><b>${escapeHTML(sg.q)}</b><small>${sg.cnt || 0} أجوبة صحيحة</small></div>` : "";
     const word = d.seg === 3 && sg.reveal ? `<div class="sg-word"><small>الكلمة كانت</small>${Array.from(String(sg.reveal)).map(c => `<span>${escapeHTML(c)}</span>`).join("")}</div>` : "";
-    return `${w ? `<div class="sg-win"><img src="${safeSrc(bcAv(o, w))}" alt=""><div class="t">${ic("trophy")} ${escapeHTML(livePlayerName(d, w))}</div><div class="s">\u2066+${d.seg === 4 ? DU_PTS : SG_PTS}\u2069 ${(d.seg === 4 ? DU_PTS : SG_PTS) === 1 ? "نقطة" : (d.seg === 4 ? "نقاط" : "نقطتين")}</div></div>` : `<div class="sg-win none"><div class="t">بدون نقطة</div></div>`}${q2}${word}
+    return `${w ? `<div class="sg-win"><img src="${safeSrc(bcAv(o, w))}" alt=""><div class="t">${ic("trophy")} ${escapeHTML(livePlayerName(d, w))}</div><div class="s">\u2066+${sgPts(d.seg)}\u2069 ${sgPtsTxt(sgPts(d.seg))}</div></div>` : `<div class="sg-win none"><div class="t">بدون نقطة</div></div>`}${q2}${word}
 <div class="sg-score">${escapeHTML(o.p1 || "")} <b>${d.s1 || 0}</b> - <b>${d.s2 || 0}</b> ${escapeHTML(o.p2 || "")}</div>`;
 }
 function bcSegHTML(d, me) {
@@ -414,7 +499,7 @@ function sgDockPaint(d) {
         else h = `<div class="${hold(SG_SPIN_MS + 200)}" data-after="${w.at + SG_SPIN_MS + 200}">${wordBox()}<div class="sg-row2"><button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${ic("pencil")} كلمة من عندي</button></div></div>`
             + btn("sgStart", "bc-go", "zap", "ابدأ الجولة (" + first + " يبدأ)", 1);
     } else if (sg.st === "play" && d.seg === 2) {
-        h = `<div class="bc-verdict"><button class="ok" onclick="sgOk()">${ic("check-circle")} صح · الدور للثاني</button><button class="no" onclick="sgBad()">${ic("x-circle")} غلط / خلص وقته · تنتهي الجولة</button></div>`
+        h = `<div class="bc-verdict"><button class="ok" onclick="sgOk()">${ic("check-circle")} صح · الدور للثاني</button><button class="no" onclick="sgBad()">${ic("x-circle")} غلط / خلص وقته · استرايك</button></div>`
           + `<button class="lv-link" onclick="sgSkip()">إنهاء الجولة بدون نقطة</button>`;
     } else if (sg.st === "play" && d.seg === 3) {
         h = wordBox()
@@ -423,12 +508,13 @@ function sgDockPaint(d) {
           + `<div class="sg-row2">${sg.gs.length || sg.sk[0] || sg.sk[1] ? "" : `<button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${ic("pencil")} كلمة من عندي</button>`}<button class="lv-link" onclick="sgSkip()">إنهاء بدون نقطة</button></div>`;
     } else if (sg.st === "done") {
         const last = sg.r + 1 >= sgRounds(d.seg, d);
-        h = btn("sgNext", "bc-go", last ? (d.seg === 2 ? "zap" : "target") : "zap", d.seg === 2 ? (last ? "الفقرة الثالثة: خمّن الكلمة" : "الجولة التالية") : (last ? "الفقرة الرابعة: ضد وند" : "الجولة التالية"));
+        h = btn("sgNext", "bc-go", last ? "target" : "zap", last ? sgNextLabel(d) : "الجولة التالية");
     }
+    if (sg.st !== "play") h += sgSegCtlHTML(d);
     /* البث الخاص التجريبي: تخطي الفقرة الثانية للثالثة */
     if (bcIsReh(openLiveId) && (d.seg === 2 || d.seg === 3)) h += `<button class="lv-link" onclick="bcRehSkip()">تخطي للفقرة ${d.seg === 2 ? "الثالثة" : "الرابعة"} (التجربة)</button>`;
     /* التركيب يتغير بس لو تغيّر المحتوى: الخانة المكتوبة فيها ما تنمسح مع الرسم */
-    const sig = d.seg + "|" + sg.r + "|" + sg.st + "|" + sg.n + "|" + (w ? w.at : 0) + "|" + (word ? 1 : 0) + "|" + (sg.items || []).length + "|" + sg.turn + "|" + (sg.wheel ? 1 : 0) + "|" + (sg.picked ? 1 : 0);
+    const sig = d.seg + "|" + sg.r + "|" + sg.st + "|" + sg.n + "|" + (w ? w.at : 0) + "|" + (word ? 1 : 0) + "|" + (sg.items || []).length + "|" + sg.turn + "|" + (sg.wheel ? 1 : 0) + "|" + (sg.picked ? 1 : 0) + "|" + JSON.stringify(sgSkp(d)) + "|" + sgDoneSegs(d).join();
     if (!dock) {
         dock = document.createElement("div");
         dock.id = "sgDock"; dock.className = "sg-dock";
@@ -541,7 +627,7 @@ function sgFx(d) {
         }
         if (sg.st === "play") { showSound(sg.at, "start_q", 0.8); }
         if (sg.st === "done" && fresh) {
-            if (d.seg === 2 && sg.why === "wrong") SG_SFX.bad();
+            if (d.seg === 2 && (sg.why === "wrong" || sg.why === "strikes")) SG_SFX.bad();
             if (sg.win) setTimeout(SG_SFX.round, d.seg === 3 ? 1500 : 800);
         }
     }

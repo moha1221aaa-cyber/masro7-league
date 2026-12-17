@@ -312,3 +312,8 @@
 .sg-pick small{font-size:12px;color:#cbd5e1;text-align:center;}
 .sg-pick>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
 .sg-pick button{margin:0;padding:8px;font-size:13px;border-radius:10px;}
+/* تخطي الفقرة والرجوع لها (17 ديسمبر 2026) */
+.sg-segctl,.sg-dock>.sg-segctl{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;width:100%;margin-top:2px;padding-top:6px;border-top:1px solid rgba(148,163,184,.2);}
+.sg-segctl .bc-ghost,.sg-dock .sg-segctl .bc-ghost{flex:1 1 130px;width:auto;margin:0;padding:8px;font-size:12px;border-radius:10px;}
+.sg-segctl .lv-link{margin:0;}
+.bc-admin .sg-segctl{margin-top:8px;}

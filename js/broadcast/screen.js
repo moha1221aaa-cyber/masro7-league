@@ -838,7 +838,7 @@ ${(() => {
     /* السؤال الجاي بضغطة المقدم (23 أكتوبر 2026، قرار محمد) */
     const lastQ = d.qIndex + 1 >= (d.questions || []).length;
     return isAdmin
-        ? `${bcLateHTML(d)}<div class="bc-admin"><button class="bc-go bc-nextq" onclick="bcHostNextQ()">${ic(lastQ ? "trophy" : "zap")} ${lastQ ? (d.seg === 1 ? "الفقرة الثانية: اذكر" : "نتيجة المواجهة") : "السؤال التالي"}</button></div>`
+        ? `${bcLateHTML(d)}<div class="bc-admin"><button class="bc-go bc-nextq" onclick="bcHostNextQ()">${ic(lastQ ? "trophy" : "zap")} ${lastQ ? (d.seg === 1 ? sgNextLabel(Object.assign({}, d, { phase: "reveal" })) : "نتيجة المواجهة") : "السؤال التالي"}</button>${d.seg === 1 ? sgSegCtlHTML(d) : ""}</div>`
         : "";
 })()}`;
     }
