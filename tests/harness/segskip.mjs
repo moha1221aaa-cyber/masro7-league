@@ -62,15 +62,15 @@ try {
     const h = await until(() => D().seg === 2 ? D() : null, 8000);
     check("تخطي ضد وند وما بعدها شي ← رجع لاذكر من أول جولة", h && h.sg.st === "q" && h.sg.r === 0 && h.skp.map(k => k.s).join() === "4", h && h.skp);
     /* نخلّص الجولتين */
-    for (const r of [0, 1]) {
+    for (const r of [0, 1, 2]) {
         await host.evaluate(() => liveTx(openLiveId, (x, n) => sgEndRound(x, n, 2, "strikes", {})));
         await until(() => D().sg.st === "done" && D().sg.r === r, 6000);
-        if (r === 0) { await hostBtn("#sgDock .bc-go", "الجولة التالية"); await until(() => D().sg.r === 1 && D().sg.st === "q", 6000); }
+        if (r < 2) { await hostBtn("#sgDock .bc-go", "الجولة التالية"); await until(() => D().sg.r === r + 1 && D().sg.st === "q", 6000); }
     }
     check("بعد اذكر: الزر نتيجة المواجهة وفيه رجوع لضد وند", !!await hasBtn("#sgDock .bc-go", "نتيجة المواجهة") && !!await hasBtn("#sgDock .sg-segctl button", "ارجع لفقرة ضد وند"));
     await hostBtn("#sgDock .bc-go", "نتيجة المواجهة");
     const res = await until(() => D().scene === "result" ? D() : null, 8000);
-    check("النتيجة بدون ضد وند، والنقاط: الأسئلة 3 + الكلمات 3 + اذكر 4", res && res.s1 === 2 + 3 && res.s2 === 1 + 4 && res.order[0].state === "done", res && { s1: res.s1, s2: res.s2, sp: res.sp });
+    check("النتيجة بدون ضد وند، والنقاط: الأسئلة 3 + الكلمات 3 + اذكر 3", res && res.s1 === 2 + 3 && res.s2 === 1 + 3 && res.order[0].state === "done", res && { s1: res.s1, s2: res.s2, sp: res.sp });
     for (const [n, pg] of [["host", host], ["fan", fan]]) {
         const errs = pg.__logs.filter(l => /PAGEERROR/.test(l));
         check(n + ": no page errors", !errs.length, errs.slice(0, 3));

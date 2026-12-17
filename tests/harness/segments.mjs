@@ -1,4 +1,4 @@
-/* فقرات المواجهة (17 ديسمبر 2026): الفقرة 2 اذكر و الفقرة 3 خمّن الكلمة، اذكر جولتين بنقطتين و3 استرايك، وخمّن الكلمة جولة بـ 3 نقاط. node tests/harness/segments.mjs
+/* فقرات المواجهة (17 ديسمبر 2026): الفقرة 2 اذكر و الفقرة 3 خمّن الكلمة، اذكر 3 جولات بنقطة و3 استرايك، وخمّن الكلمة جولة بـ 3 نقاط. node tests/harness/segments.mjs
    يبدأ من آخر سؤال في الفقرة الأولى، ويمشي: اذكر ← خمّن الكلمة ← ضد وند ← النتيجة، والمقدم هو اللي يقرر دايماً */
 import { serve, FakeDB, seed, launch, device, until, sleep, liveDoc } from "./harness.mjs";
 
@@ -21,8 +21,8 @@ try {
     await fan.evaluate(() => { SG_SPIN_MS = 500; });
 
     /* ===== أدوات صافية ===== */
-    const bank = await host.evaluate(() => SG_CATS3.every(c => (SG_WORDS[c] || []).length >= 15) && Object.values(SG_WORDS).every(l => l.every(w => sgNorm(w).length === 3)) && SG_TURN3_MS === 10000 && SG_LEN === 3 && !SG_WORDS["فعل"] && sgPts(2) === 2 && sgPts(3) === 3 && DU_PTS === 5 && SG_ROUNDS[2] === 2 && SG_ROUNDS[3] === 1);
-    check("أنواع الكلمات 4 (بدون فعل)، كلها 3 حروف، والنقاط: اذكر 2 والكلمات 3 وضد وند 5، واذكر جولتين", bank);
+    const bank = await host.evaluate(() => SG_CATS3.every(c => (SG_WORDS[c] || []).length >= 15) && Object.values(SG_WORDS).every(l => l.every(w => sgNorm(w).length === 3)) && SG_TURN3_MS === 10000 && SG_LEN === 3 && !SG_WORDS["فعل"] && sgPts(2) === 1 && sgPts(3) === 3 && DU_PTS === 5 && SG_ROUNDS[2] === 3 && SG_ROUNDS[3] === 1);
+    check("أنواع الكلمات 4 (بدون فعل)، كلها 3 حروف، والنقاط: اذكر 1 والكلمات 3 وضد وند 5، واذكر 3 جولات", bank);
 
     /* ===== الفقرة 1 ← 2 ===== */
     check("الزر يقول الفقرة الثانية: اذكر", await until(() => host.evaluate(() => /الفقرة الثانية: اذكر/.test(document.querySelector(".bc-nextq")?.textContent || "")), 8000));
@@ -57,8 +57,8 @@ try {
     await until(() => D().sg.turn === 1, 5000);
     await click("#sgDock .bc-verdict .no");
     const dn2 = await until(() => D().sg.st === "done" ? D() : null, 5000);
-    check("ف2: 3 استرايك ← تنتهي الجولة والثاني ياخذ نقطتين", dn2 && dn2.sg.why === "strikes" && dn2.sg.win === 2 && dn2.s2 === before.s2 + 2 && dn2.s1 === before.s1 && dn2.sp.g2[1] === 2, dn2 && { win: dn2.sg.win, s1: dn2.s1, s2: dn2.s2 });
-    check("ف2: الشاشة تقول +2 نقطتين", await until(() => fan.evaluate(() => /\+2/.test(document.querySelector(".sg-win .s")?.textContent || "") && /نقطتين/.test(document.querySelector(".sg-win .s")?.textContent || "")), 5000));
+    check("ف2: 3 استرايك ← تنتهي الجولة والثاني ياخذ نقطة", dn2 && dn2.sg.why === "strikes" && dn2.sg.win === 2 && dn2.s2 === before.s2 + 1 && dn2.s1 === before.s1 && dn2.sp.g2[1] === 1, dn2 && { win: dn2.sg.win, s1: dn2.s1, s2: dn2.s2 });
+    check("ف2: الشاشة تقول +1 نقطة", await until(() => fan.evaluate(() => /\+1/.test(document.querySelector(".sg-win .s")?.textContent || "") && /نقطة/.test(document.querySelector(".sg-win .s")?.textContent || "")), 5000));
     const q1 = dn2.sg.q;
     await waitBtn("الجولة التالية");
     await dockBtn("الجولة التالية");
@@ -68,11 +68,20 @@ try {
     await until(() => D().sg.st === "play", 5000);
     for (let k = 0; k < 3; k++) { await click("#sgDock .bc-verdict .no"); await until(() => D().sg.sk[1] === k + 1 || D().sg.st === "done", 5000); if (D().sg.st === "done") break; await click("#sgDock .bc-verdict .ok"); await until(() => D().sg.turn === 2, 5000); }
     const dn2b = await until(() => D().sg.st === "done" ? D() : null, 5000);
-    check("ف2 الجولة 2: الأول ياخذ نقطتين", dn2b && dn2b.sg.win === 1 && dn2b.sp.g2[0] === 2 && dn2b.sp.g2[1] === 2, dn2b && dn2b.sp);
+    check("ف2 الجولة 2: الأول ياخذ نقطة", dn2b && dn2b.sg.win === 1 && dn2b.sp.g2[0] === 1 && dn2b.sp.g2[1] === 1, dn2b && dn2b.sp);
+    check("بعد الجولة 2: فيه جولة ثالثة", await waitBtn("الجولة التالية"));
+    await dockBtn("الجولة التالية");
+    const r3 = await until(() => D().sg.r === 2 && D().sg.st === "q" ? D().sg : null, 6000);
+    check("ف2: الجولة الثالثة يبدأها الأول", r3 && r3.first === 1 && /^اذكر /.test(r3.q), r3);
+    await dockBtn("ابدأ الجولة");
+    await until(() => D().sg.st === "play", 5000);
+    for (let k = 0; k < 3; k++) { await click("#sgDock .bc-verdict .no"); await until(() => D().sg.sk[0] === k + 1 || D().sg.st === "done", 5000); if (D().sg.st === "done") break; await click("#sgDock .bc-verdict .ok"); await until(() => D().sg.turn === 1, 5000); }
+    const dn2c = await until(() => D().sg.st === "done" ? D() : null, 5000);
+    check("ف2 الجولة 3: الثاني ياخذ نقطة (اذكر 1-2)", dn2c && dn2c.sg.win === 2 && dn2c.sp.g2[0] === 1 && dn2c.sp.g2[1] === 2, dn2c && dn2c.sp);
     await waitBtn("الفقرة الثالثة: خمّن الكلمة");
     await dockBtn("الفقرة الثالثة: خمّن الكلمة");
     const d3 = await until(() => D().seg === 3 ? D() : null, 6000);
-    check("جولتين في اذكر ← الفقرة 3", d3 && d3.phase === "s3" && d3.sg.st === "cat" && d3.sg.items.join() === "اسم إنسان,اسم حيوان,جماد,نبات", d3 && d3.sg);
+    check("3 جولات في اذكر ← الفقرة 3", d3 && d3.phase === "s3" && d3.sg.st === "cat" && d3.sg.items.join() === "اسم إنسان,اسم حيوان,جماد,نبات", d3 && d3.sg);
 
     /* ===== الفقرة 3: جولة وحدة، والمقدم يختار النوع بنفسه ===== */
     const norm = s => s.replace(/[ً-ٟ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
@@ -114,7 +123,7 @@ try {
     await dockBtn("نتيجة المواجهة");
     const res = await until(() => D().scene === "result" ? D() : null, 6000);
     check("بعد الفقرة 4: نتيجة المواجهة", !!res && res.order[0].state === "done" && res.order[0].s1 === res.s1 && res.order[0].s2 === res.s2, res && { s1: res.s1, s2: res.s2, sp: res.sp });
-    check("مجموع النقاط = الأسئلة (4) + اذكر (2+2) + الكلمات (3)", res && res.s1 + res.s2 === 4 + 4 + 3, res && { s1: res.s1, s2: res.s2 });
+    check("مجموع النقاط = الأسئلة (4) + اذكر (3) + الكلمات (3)", res && res.s1 + res.s2 === 4 + 3 + 3, res && { s1: res.s1, s2: res.s2 });
     check("لوحة المقدم اختفت", await until(() => host.evaluate(() => !document.getElementById("sgDock")), 5000));
     check("شاشة النتيجة تفصّل الفقرات", await until(() => host.evaluate(() => /فقرة اذكر/.test(document.getElementById("liveScreen").innerText) && /فقرة الكلمات/.test(document.getElementById("liveScreen").innerText)), 6000));
     for (const [n, pg] of [["host", host], ["fan", fan]]) {
