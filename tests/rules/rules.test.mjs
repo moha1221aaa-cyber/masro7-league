@@ -270,6 +270,14 @@ await ok("users: new account without email", ctx.p1.doc("users/u_p1").set({ name
 await seed("users/u_p2", { name: "فهد", email: "p2@t.local" });
 await ok("users: legacy doc with email, rename", ctx.p2.doc("users/u_p2").set({ name: "فهد 2" }, { merge: true }));
 await ok("users: removing the legacy email", ctx.p2.doc("users/u_p2").update({ email: DEL() }));
+/* 17 ديسمبر 2026: حذف الحساب من الإعدادات: صاحبه يحذف ملفه وإيميله، وغيره لا */
+await seed("users/u_fan", { name: "مشاهد" });
+await seed("contacts/u_fan", { email: "fan@t.local" });
+await no("users: deleting someone else's profile", ctx.p1.doc("users/u_fan").delete());
+await no("contacts: deleting someone else's email", ctx.p1.doc("contacts/u_fan").delete());
+await ok("users: owner deletes own profile", ctx.fan.doc("users/u_fan").delete());
+await ok("contacts: owner deletes own email", ctx.fan.doc("contacts/u_fan").delete());
+await ok("users: bio and favorite category", ctx.p1.doc("users/u_p1").set({ bio: "أحب التاريخ", fav: "تاريخ" }, { merge: true }));
 await no("users: adding email back", ctx.p2.doc("users/u_p2").update({ email: "p2@t.local" }));
 await no("predictions: new with userEmail", ctx.p1.doc("predictions/u_p1_m1").set({ userId: "u_p1", matchId: "m1", s1: 1, s2: 0, userEmail: "p1@t.local" }));
 await ok("predictions: new without email", ctx.p1.doc("predictions/u_p1_m1").set({ userId: "u_p1", matchId: "m1", s1: 1, s2: 0 }));

@@ -203,7 +203,8 @@ service cloud.firestore {
       // المرحلة 2: الإيميل ما ينكتب هنا (الكل يقرا users)، مكانه contacts/<uid>
       allow create: if ((signedIn() && request.auth.uid == uid) || isAdmin()) && !('email' in request.resource.data);
       allow update: if ((signedIn() && request.auth.uid == uid) || isAdmin()) && !('email' in changedKeys() && 'email' in request.resource.data);
-      allow delete: if isAdmin();
+      // 17 ديسمبر 2026: صاحب الحساب يقدر يحذف ملفه (حذف الحساب من الإعدادات)
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
     // التوقعات: كل واحد يكتب توقعاته هو بس (المعرّف يبدأ بـ uid حقه و userId نفسه).
@@ -245,7 +246,7 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['email'])
         && request.resource.data.email == request.auth.token.email;
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
     // التغطيات (الفيديو): المنظم بس يضيف ويحذف

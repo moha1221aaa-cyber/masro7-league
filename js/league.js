@@ -489,6 +489,7 @@ if(headerBranding) headerBranding.style.display = "";
 document.getElementById("mainHeader").classList.toggle("hdr-compact", sectionId !== 'home');
 const ttl = document.getElementById("adminTitle");
 if(ttl) ttl.textContent = TAB_TITLES[sectionId] || "";
+if(sectionId === 'accountTab' && typeof renderFullAccountPage === "function") renderFullAccountPage();
 
 if(tabEl) {
 tabEl.classList.add("active");
