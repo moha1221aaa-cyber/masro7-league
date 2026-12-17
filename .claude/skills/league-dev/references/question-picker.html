@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أسئلة فقرة اذكر</title>
+<meta name="claude:search" content="قائمة أسئلة «اذكر» لفقرة في بث مسابقة، مقسمة حسب المجال. كل سؤال عليه علامة اختيار للإبقاء أو الحذف، وخانة لتعديل النص، ومكان لإضافة أسئلة جديدة. الاختيارات تنحفظ تلقائياً. تشبه قائمة مراجعة أو استبيان اختيار.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4fb,#070a1a);--card:light-dark(#fff,#0f1436);--ink:light-dark(#0b0f2e,#eef0ff);--mute:light-dark(#5a6188,#8590b5);--line:light-dark(#dde0f0,#1e2550);--brand:#4a5cff;--gold:#ffc531;--red:#e3263c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(135deg,#0E1650,#1B2BE0 60%,#E3263C);color:#fff;padding:28px 16px 22px}
+header div,main{max-width:760px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;margin:0 0 8px}
+header p{margin:0;opacity:.9}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar div{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cnt{font-weight:700;font-size:18px}.cnt b{color:var(--brand)}
+.st{margin-inline-start:auto;font-size:14px;color:var(--mute)}
+.bar button{font:inherit;font-size:14px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 12px;min-height:40px}
+main{padding:8px 16px 60px}
+h2{font-size:20px;margin:26px 0 8px;display:flex;gap:8px;align-items:baseline}
+h2 small{font-size:14px;color:var(--mute);font-weight:400}
+.q{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0}
+.q.off{opacity:.5}.q.off input[type=text]{text-decoration:line-through}
+.q label{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;cursor:pointer}
+.q input[type=checkbox]{width:24px;height:24px;accent-color:var(--brand)}
+.n{color:var(--mute);font-size:13px;width:24px;flex:none;text-align:center}
+.q input[type=text]{flex:1;font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink);padding:8px 4px;border-radius:8px}
+.q input[type=text]:focus{outline:2px solid var(--brand)}
+.q.ed{border-color:var(--gold)}
+.del{border:0;background:transparent;color:var(--red);font-size:22px;width:44px;height:44px;flex:none}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.add button,.done{font:inherit;font-weight:600;border:0;border-radius:12px;background:var(--brand);color:#fff;padding:0 18px;min-height:48px}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+</style></head><body>
+<header><div><h1>أسئلة فقرة «اذكر»</h1><p>شيل العلامة عن السؤال اللي ما تبيه، وتقدر تعدّل النص بالضغط عليه، أو تضيف أسئلة جديدة تحت.</p></div></header>
+<div class="bar"><div><span class="cnt">المختارة: <b id="cnt">0</b></span><button id="all">اختر الكل</button><button id="none">شيل الكل</button><span class="st" id="st">جاري التحميل…</span></div></div>
+<main><div id="list"></div>
+<h2>أسئلة جديدة <small>تنضاف للفقرة</small></h2>
+<div id="extra"></div>
+<form class="add" id="addf"><input id="newq" placeholder="اذكر …" maxlength="90"><button>أضف</button></form>
+<p class="note">اختياراتك تنحفظ لحالها. لما تخلص قل لي في الدردشة «خلصت» وأطبّقها على الدوري.</p>
+</main>
+<script>
+{
+const Q=__Q__,G=__G__;
+let S={off:[],ed:{},add:[]},db=null,ready=false,timer=null;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(){
+ $("list").innerHTML=G.map(g=>`<h2>${g.n} <small>${g.b-g.a}</small></h2>`+Q.slice(g.a,g.b).map((q,k)=>{const i=g.a+k,off=S.off.includes(i),t=S.ed[i]??q;
+ return `<div class="q${off?" off":""}${S.ed[i]!=null?" ed":""}" data-i="${i}"><label><input type="checkbox" data-i="${i}" ${off?"":"checked"} aria-label="اختيار السؤال ${i+1}"></label><span class="n">${i+1}</span><input type="text" data-i="${i}" value="${esc(t)}" maxlength="90" aria-label="نص السؤال ${i+1}"></div>`}).join("")).join("");
+ renderExtra();count();
+}
+function renderExtra(){$("extra").innerHTML=S.add.map((t,j)=>`<div class="q ed"><span class="n">+</span><input type="text" data-j="${j}" value="${esc(t)}" maxlength="90" aria-label="سؤال جديد"><button class="del" data-j="${j}" aria-label="احذف">×</button></div>`).join("");}
+function count(){$("cnt").textContent=Q.length-S.off.length+S.add.length;}
+function save(){if(!ready)return;$("st").textContent="يحفظ…";clearTimeout(timer);timer=setTimeout(async()=>{if(!db){$("st").textContent="الحفظ ما يشتغل هنا";return}try{await db.doc("picks/main").set({off:S.off,ed:S.ed,add:S.add,at:Date.now()});$("st").textContent="انحفظ ✓"}catch(e){$("st").textContent="ما انحفظ، جرّب مرة ثانية"}},600);}
+document.addEventListener("change",e=>{const t=e.target;if(t.type==="checkbox"){const i=+t.dataset.i;S.off=S.off.filter(x=>x!==i);if(!t.checked)S.off.push(i);t.closest(".q").classList.toggle("off",!t.checked);count();save();}});
+document.addEventListener("input",e=>{const t=e.target;if(t.type!=="text"||t.id==="newq")return;
+ if(t.dataset.i!=null){const i=+t.dataset.i,v=t.value.trim();if(!v||v===Q[i])delete S.ed[i];else S.ed[i]=v;t.closest(".q").classList.toggle("ed",S.ed[i]!=null);}
+ else if(t.dataset.j!=null){S.add[+t.dataset.j]=t.value;}save();});
+document.addEventListener("click",e=>{const b=e.target.closest(".del");if(b){S.add.splice(+b.dataset.j,1);renderExtra();count();save();}});
+$("addf").addEventListener("submit",e=>{e.preventDefault();const v=$("newq").value.trim();if(!v)return;S.add.push(v);$("newq").value="";renderExtra();count();save();});
+$("all").onclick=()=>{S.off=[];render();save();};
+$("none").onclick=()=>{S.off=Q.map((_,i)=>i);render();save();};
+render();
+const to=setTimeout(()=>{if(!ready){ready=true;$("st").textContent="الحفظ ما يشتغل هنا"}},10000);
+(async()=>{db=await window.claude?.use?.("db")??null;
+ if(!db){clearTimeout(to);ready=true;$("st").textContent="الحفظ ما يشتغل هنا";return}
+ try{const s=await db.doc("picks/main").get();clearTimeout(to);if(s.exists){const d=s.data();S={off:[...(d.off||[])],ed:{...(d.ed||{})},add:[...(d.add||[])]};render();}ready=true;$("st").textContent=s.exists?"انحفظ ✓":"كل الأسئلة مختارة"}
+ catch(e){clearTimeout(to);ready=true;$("st").textContent="ما قدرت أقرا المحفوظ"}})();
+}
+</script></body></html>
