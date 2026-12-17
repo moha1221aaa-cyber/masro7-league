@@ -463,6 +463,7 @@ if (!document.startViewTransition || reduce || !tabEl) return showTabNow(tabEl, 
 document.startViewTransition(() => showTabNow(tabEl, sectionId));
 }
 
+const TAB_TITLES = { home: "", table: "الترتيب", matches: "المواجهات", predictions: "التوقعات", accountTab: "الحساب", room: "الغرفة" };
 function showTabNow(tabEl, sectionId) {
 document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
 document.querySelectorAll(".bottom-nav .tab").forEach(t => t.classList.remove("active"));
@@ -471,14 +472,11 @@ let activeSec = document.getElementById(sectionId);
 if(activeSec) activeSec.classList.add("active");
 
 let headerBranding = document.getElementById("headerBranding");
-if(headerBranding) {
-    if(sectionId === 'home') {
-        headerBranding.style.display = "block";
-    } else {
-        headerBranding.style.display = "none";
-    }
-}
+/* الشعار واسم المنصة يسار الشريط فوق في كل التبويبات (15 ديسمبر 2026) */
+if(headerBranding) headerBranding.style.display = "";
 document.getElementById("mainHeader").classList.toggle("hdr-compact", sectionId !== 'home');
+const ttl = document.getElementById("adminTitle");
+if(ttl) ttl.textContent = TAB_TITLES[sectionId] || "";
 
 if(tabEl) {
 tabEl.classList.add("active");
