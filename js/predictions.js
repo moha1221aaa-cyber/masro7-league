@@ -27,6 +27,7 @@ return prScore(pred, prMatchOf(match)).pts;
 function prTabLocked(m) {
 if(m.s1 !== "" && m.s2 !== "") return true;
 const key = getMatchId(m);
+if(typeof PR !== "undefined" && PR.res && PR.res.k && PR.res.k[key]) return true;   /* النتيجة انسجلت (league/predRes) */
 if(typeof liveMatchesCache === "undefined") return false;
 return Object.keys(liveMatchesCache).some(id => {
 const d = liveMatchesCache[id];
