@@ -720,3 +720,10 @@ body.room-active #mainHeader{ min-height: 46px; padding-top: calc(6px + env(safe
 body.room-active #mainHeader .notif-bell-btn{ top: calc(50% - 15px + env(safe-area-inset-top, 0px) / 2); }
 body.room-active #mainHeader .logo-box{ width: 30px; height: 30px; }
 body.room-active #mainHeader .league-name{ font-size: 16px; }
+
+/* انتظار رجوع تسجيل الدخول (authPending في app.js): بدل ما يطلع نموذج الدخول لحظة */
+.auth-wait { display: flex; justify-content: center; gap: 8px; padding: 80px 0; }
+.auth-wait span { width: 10px; height: 10px; border-radius: 50%; background: var(--brand, #3b6cff); animation: authWait .7s ease-in-out infinite alternate; }
+.auth-wait span:nth-child(2) { animation-delay: .2s; } .auth-wait span:nth-child(3) { animation-delay: .4s; }
+@keyframes authWait { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .auth-wait span { animation: none; } }

@@ -43,6 +43,13 @@ function renderFullAccountPage() {
 let container = document.getElementById("fullAccountView");
 if(!container) return;
 
+/* المسجّل قبل: لين يرجع تسجيل دخوله نعرض انتظار بدل نموذج الدخول (كان يطلع لحظة كأنه طالع من حسابه) */
+if(!currentUser && typeof authPending === "function" && authPending()) {
+if(container.dataset.mode !== "wait") { container.dataset.mode = "wait"; container.innerHTML = `<div class="auth-wait" aria-busy="true"><span></span><span></span><span></span></div>`; }
+return;
+}
+container.dataset.mode = "";
+
 if(!currentUser) {
 container.innerHTML = `
 <div class="account-box">
