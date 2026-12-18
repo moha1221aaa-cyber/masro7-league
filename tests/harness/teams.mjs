@@ -85,6 +85,24 @@ try {
     check("شيل عضو", !!await until(() => { const c = db.data("league/current"); return c.trial.teams["سعد"] && c.trial.teams["سعد"].join() === "u_p1"; }, 5000));
     await host.evaluate(() => trialTeamSet("سعد", "u_p1", false));
     check("آخر عضو انشال: يرجع متسابق فردي", !!await until(() => { const c = db.data("league/current"); return c.trial.teams && !c.trial.teams["سعد"]; }, 5000));
+    /* 18 ديسمبر: «اعتمد الفريق» باسم يختاره المنظم، والاسم يتغيّر في المواجهات، والأعضاء تحت الاسم في البطاقة، وينتقل للي بعده */
+    check("تغيير اسم متسابق في بث شغال ينرفض", await host.evaluate(() => { let msg = ""; const a = window.alert; window.alert = m => { msg = m; }; TRIAL_TEAM_EDIT = "سعد"; openTrialPlayers(); document.getElementById("trialTeamName").value = "X"; return trialTeamApprove("سعد").then(() => { window.alert = a; return /بث شغال/.test(msg) && players.some(p => p.name === "سعد"); }); }));
+    db.write({ op: "update", path: "room/main/liveMatches/round_2", data: { status: "ended" } });
+    await until(() => host.evaluate(() => liveMatchesCache.round_2 && liveMatchesCache.round_2.status === "ended"), 5000);
+    await host.evaluate(() => trialTeamSet("سعد", "u_p1", true));
+    await until(() => { const c = db.data("league/current"); return c.trial.teams["سعد"] && c.trial.teams["سعد"].length === 1; }, 5000);
+    await host.evaluate(() => trialTeamSet("سعد", "u_p3", true));
+    await until(() => { const c = db.data("league/current"); return c.trial.teams["سعد"] && c.trial.teams["سعد"].length === 2; }, 5000);
+    await host.evaluate(() => { TRIAL_TEAM_EDIT = "سعد"; openTrialPlayers(); });
+    await until(() => host.evaluate(() => !!document.getElementById("trialTeamName")), 3000);
+    const nextName = await host.evaluate(() => { const i = players.findIndex(p => p.name === "سعد"); return (players[i + 1] || {}).name || ""; });
+    await host.fill("#trialTeamName", "النمور");
+    await host.click("#trialPlayersModal .trial-team-ok");
+    const rn = await until(() => { const c = db.data("league/current"); return c.playersList.includes("النمور") ? c : null; }, 6000);
+    check("اعتماد الفريق باسم جديد: الاسم والمواجهات والربط والفريق تتحدّث", rn && !rn.playersList.includes("سعد") && rn.matches.some(m => m.p1 === "النمور" || m.p2 === "النمور") && !rn.matches.some(m => m.p1 === "سعد" || m.p2 === "سعد") && rn.playerLinks["النمور"] === "u_p1" && rn.trial.teams["النمور"].join() === "u_p1,u_p3", rn && { p: rn.playersList, l: rn.playerLinks, t: rn.trial.teams });
+    check("بعد الاعتماد ينفتح المتسابق اللي بعده", await until(() => host.evaluate(n => TRIAL_TEAM_EDIT === n, nextName), 4000), nextName);
+    check("أعضاء الفريق تحت اسمه في بطاقة المواجهة", !!await until(() => host.evaluate(() => { renderMatches(); return [...document.querySelectorAll(".match-team")].some(e => /سعد/.test(e.textContent) && /نواف/.test(e.textContent)); }), 5000));
+    check("التوثيق التلقائي: اسم المتسابق نفس اسم حساب واحد ← ينربط", await host.evaluate(() => { const r = trialAutoLinks(["مشاهد"], {}, {}); return r["مشاهد"] === "u_fan"; }));
 
     const errs = [host, p3, p2, fan].flatMap(p => p.__logs.filter(l => /PAGEERROR/.test(l)));
     check("بدون أخطاء في الصفحات", errs.length === 0, errs.slice(0, 5));

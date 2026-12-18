@@ -110,7 +110,7 @@ function koRenderBracket() {
         if (name === null) return `<div class="ko-p tbd">؟</div>`;
         if (name === "") return `<div class="ko-p bye">تأهل مباشر</div>`;
         return `<div class="ko-p${isWin ? " win" : g.win ? " out" : ""}" onclick="openUserProfile(${jsArg(playerLinks[name] || "")}, ${jsArg(name)})">
-<img loading="lazy" decoding="async" src="${safeSrc(getPlayerAvatar(name).url)}" alt=""><span>${escapeHTML(name)}</span></div>`;
+<img loading="lazy" decoding="async" src="${safeSrc(getPlayerAvatar(name).url)}" alt=""><span>${escapeHTML(name)}${trialMembersText(name) ? `<small class="ko-team">${escapeHTML(trialMembersText(name))}</small>` : ""}</span></div>`;
     };
     box.innerHTML = (t.champion ? `<div class="ko-champ">${ic("crown")} البطل: <b>${escapeHTML(t.champion)}</b><small>${escapeHTML(KO_PRIZE)}</small></div>` : "")
         + t.rounds.map((games, i) => {

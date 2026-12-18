@@ -265,6 +265,11 @@ async function shareMatchCard(m) {
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
 }
 
+/* أعضاء الفريق تحت اسمه في بطاقة المواجهة (التجربة، 18 ديسمبر 2026) */
+function matchTeamLine(name) {
+const t = typeof trialMembersText === "function" && leagueTrial ? trialMembersText(name) : "";
+return t ? `<div class="match-team">${escapeHTML(t)}</div>` : "";
+}
 function createMatchCard(m) {
 let div = document.createElement("div");
 div.className = "match";
@@ -277,7 +282,7 @@ player1Div.className = "match-player clickable-profile";
 player1Div.onclick = () => openUserProfile(playerLinks[m.p1.name] || '', m.p1.name);
 player1Div.innerHTML = `
 <img loading="lazy" decoding="async" src="${safeSrc(av1.url)}" class="match-player-img" alt="${escapeHTML(m.p1.name)}">
-<div class="match-player-name">${escapeHTML(m.p1.name)}</div>
+<div class="match-player-name">${escapeHTML(m.p1.name)}</div>${matchTeamLine(m.p1.name)}
 `;
 
 let scoreDiv = document.createElement("div");
@@ -319,7 +324,7 @@ player2Div.className = "match-player clickable-profile";
 player2Div.onclick = () => openUserProfile(playerLinks[m.p2.name] || '', m.p2.name);
 player2Div.innerHTML = `
 <img loading="lazy" decoding="async" src="${safeSrc(av2.url)}" class="match-player-img" alt="${escapeHTML(m.p2.name)}">
-<div class="match-player-name">${escapeHTML(m.p2.name)}</div>
+<div class="match-player-name">${escapeHTML(m.p2.name)}</div>${matchTeamLine(m.p2.name)}
 `;
 
 div.appendChild(player1Div);
