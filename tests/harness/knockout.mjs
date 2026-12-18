@@ -69,6 +69,14 @@ try {
     await host.click(".trial-players-add button");
     const c6 = await until(() => { const c = cur(); return c.playersList.length === 7 ? c : null; }, 8000);
     check("add before play → new draw with 7 (3 first-round matches)", c6 && c6.matches.length === 3 && c6.trial.ko.seeds.filter(Boolean).length === 7, c6 && c6.matches);
+    /* 18 ديسمبر: المنظم يحوّل التجربة لدوري، ويرجعها إقصاء */
+    await host.evaluate(() => trialToLeague());
+    const lg = await until(() => { const c = cur(); return c.trial && !c.trial.ko && c.matches.length > 3 ? c : null; }, 8000);
+    check("تحويل التجربة لدوري: بدون شجرة وكل واحد ضد الكل", lg && lg.playersList.length === 7 && lg.matches.every(m => m.k == null && m.s1 === ""), lg && { n: lg.matches.length, ko: lg.trial.ko });
+    check("زر الدوري يطلع في صفحة المتسابقين والنظام مكتوب دوري", !!await until(() => host.evaluate(() => /النظام: دوري/.test((document.querySelector("#trialPlayersModalBody .trial-sys") || {}).textContent || "")), 5000));
+    check("الترتيب يرجع جدول (بدون الشجرة)", await host.evaluate(() => { showTab(null, "table"); const b = document.getElementById("koBracket"); return (!b || b.offsetParent === null) && document.querySelector("#table table").style.display !== "none"; }));
+    await host.evaluate(() => koNewDraw());
+    check("ويرجع إقصاء", !!await until(() => { const c = cur(); return c.trial.ko && c.matches.length === 3 ? c : null; }, 8000));
     const errs = host.__logs.filter(l => /PAGEERROR/.test(l));
     check("no page errors", !errs.length, errs.slice(0, 3));
 } catch (e) { ok = false; console.log(e); }

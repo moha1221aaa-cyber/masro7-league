@@ -495,10 +495,11 @@ if(!raw) return;
 let names = [];
 raw.split(/[،,\n]+/).map(x => x.trim()).filter(Boolean).forEach(x => { if(!names.includes(x)) names.push(x); });
 if(names.length < 2) return alert("اكتب اسمين على الأقل");
-if(!await uiConfirm(`بنبدأ مسابقة تجريبية بنظام الإقصاء (بدون دوري) بـ ${names.length} متسابقين:\n${names.join("، ")}\n\nالدوري الأصلي (${players.length} متسابق ونتايجهم) ينحفظ ويختفي لين تضغط "إنهاء التجربة وإرجاع الدوري". نكمل؟`)) return;
-/* التجربة بنظام الإقصاء (7 ديسمبر 2026، knockout.js): قرعة الشجرة ومواجهات الدور الأول */
-const ko = koDraw(names);
-const trialMatches = koResolve([], ko);
+/* النظام يختاره المنظم (18 ديسمبر 2026): إقصاء (knockout.js) أو دوري */
+const useKo = await uiConfirm(`نظام المسابقة التجريبية لـ ${names.length} متسابقين؟\n\nإقصاء: شجرة، والخاسر يطلع.\nدوري: كل واحد يلعب ضد الكل وجدول ترتيب.`, { title: "نظام التجربة", ok: "إقصاء", cancel: "دوري", danger: false });
+if(!await uiConfirm(`بنبدأ مسابقة تجريبية بنظام ${useKo ? "الإقصاء" : "الدوري"} بـ ${names.length} متسابقين:\n${names.join("، ")}\n\nالدوري الأصلي (${players.length} متسابق ونتايجهم) ينحفظ ويختفي لين تضغط "إنهاء التجربة وإرجاع الدوري". نكمل؟`)) return;
+const ko = useKo ? koDraw(names) : null;
+const trialMatches = useKo ? koResolve([], ko) : trialLeagueSchedule(names);
 const R = trialRefs();
 firebaseDB.runTransaction(async tx => {
 const cur = await tx.get(R.cur);
@@ -516,11 +517,11 @@ names.forEach(n => { if(links[n]) keepLinks[n] = links[n]; });
 Object.assign(keepLinks, trialAutoLinks(names, keepLinks, {}));
 tx.update(R.cur, {
 playersList: names, matches: trialMatches, playerLinks: keepLinks,
-trial: { startedAt: firebase.firestore.FieldValue.serverTimestamp(), n: names.length, ko: ko },
+trial: Object.assign({ startedAt: firebase.firestore.FieldValue.serverTimestamp(), n: names.length }, ko ? { ko: ko } : {}),
 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
 });
 })
-.then(() => alert(`بدأت المسابقة التجريبية بنظام الإقصاء: ${names.length} متسابقين، ${koRoundName(1, ko)} فيه ${trialMatches.length} مواجهة.\nالدوري الأصلي محفوظ.`))
+.then(() => alert(ko ? `بدأت المسابقة التجريبية بنظام الإقصاء: ${names.length} متسابقين، ${koRoundName(1, ko)} فيه ${trialMatches.length} مواجهة.\nالدوري الأصلي محفوظ.` : `بدأت المسابقة التجريبية بنظام الدوري: ${names.length} متسابقين و ${trialMatches.length} مواجهة.\nالدوري الأصلي محفوظ.`))
 .catch(err => alert("ما بدأت التجربة: " + (err && err.code ? authErrAr(err) : err.message)));
 }
 async function endTrialLeague() {
@@ -552,6 +553,15 @@ tx.update(R.saved, { restoredAt: firebase.firestore.FieldValue.serverTimestamp()
    ما فيه نتايج للحين ← قرعة جديدة كاملة بالأسماء الجديدة. فيه نتايج ← تبقى كلها، والجديد مواجهاته (ذهاب وإياب) تدخل
    أول جولة هو والخصم فاضيين فيها (العدد الفردي فيه راحة لكل واحد)، والباقي جولات جديدة بعدها.
    الحذف: مواجهاته كلها (حتى اللي انلعبت) تنشال وربط حسابه، وأرقام الجولات تنضغط بدون فراغات */
+/* جدول دوري (ذهاب وإياب) بالأسماء، بدون ما يلمس جدول الصفحة */
+function trialLeagueSchedule(names) {
+const keepPlayers = players, keepMatches = matches;
+players = names.map(n => ({ name:n, w:0, d:0, l:0, gf:0, ga:0, pts:0 }));
+generateMatches();
+const out = serializeMatches();
+players = keepPlayers; matches = keepMatches;
+return out;
+}
 function trialPlayed(m) { return m.s1 !== "" && m.s2 !== "" && m.s1 != null && m.s2 != null; }
 function trialAddMatches(list, names, name) {
 const all = names.concat([name]);
@@ -590,7 +600,9 @@ const played = n => matches.filter(m => (m.p1.name === n || m.p2.name === n) && 
 body.innerHTML = `
 <div class="trial-players">
 <p class="trial-players-s">${koIs() ? "نظام الإقصاء: الإضافة والحذف يسوون قرعة جديدة للشجرة، وبس قبل ما تنلعب أي مواجهة." : "التعديل على جدول التجربة بس، والدوري الأصلي ما يتغير. النتايج اللي انلعبت تبقى."}</p>
-<button class="trial-ko-btn" onclick="koNewDraw()"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> ${koIs() ? "قرعة جديدة للإقصاء" : "حوّل التجربة لنظام الإقصاء (بدون دوري)"}</button>
+<div class="trial-sys"><span>النظام: <b>${koIs() ? "إقصاء" : "دوري"}</b></span>
+<button class="trial-ko-btn" onclick="koNewDraw()"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> ${koIs() ? "قرعة جديدة للإقصاء" : "حوّل لنظام الإقصاء"}</button>
+<button class="trial-ko-btn trial-lg-btn" onclick="trialToLeague()"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> ${koIs() ? "حوّل لنظام الدوري" : "قرعة جديدة للدوري"}</button></div>
 <div class="trial-players-add"><input id="trialAddName" type="text" maxlength="40" placeholder="اسم المتسابق الجديد" onkeydown="if(event.key==='Enter')trialAddPlayer()"><button onclick="trialAddPlayer()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> إضافة</button></div>
 <p class="trial-players-s">الأتيام: اضغط «الفريق» جنب الاسم، اختر الأعضاء واسم الفريق، واضغط «اعتمد الفريق» وينتقل للي بعده.</p>
 <div class="trial-players-list">${players.map(p => `<div class="trial-player"><span>${escapeHTML(p.name)}${played(p.name) ? ` <small>${played(p.name)} مواجهة انلعبت</small>` : ""}${trialWhoHTML(p.name)}</span><button class="trial-teambtn ${TRIAL_TEAM_EDIT === p.name ? "on" : ""}" onclick="trialTeamToggle(${jsArg(p.name)})"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> الفريق</button><button class="trial-del" onclick="trialRemovePlayer(${jsArg(p.name)})" aria-label="حذف ${escapeHTML(p.name)}"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> حذف</button></div>${TRIAL_TEAM_EDIT === p.name ? trialTeamEditorHTML(p.name) : ""}`).join("")}</div>
@@ -743,7 +755,7 @@ const u = fn(d.playersList || [], d.matches || [], Object.assign({}, d.playerLin
 tx.update(R.cur, {
 playersList: u.names, matches: u.matches, playerLinks: u.links,
 "trial.n": u.names.length,
-...(u.ko ? { "trial.ko": u.ko } : {}),
+...(u.ko ? { "trial.ko": u.ko } : u.noKo ? { "trial.ko": firebase.firestore.FieldValue.delete() } : {}),
 ...(u.teams ? { "trial.teams": u.teams } : {}),
 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
 });
@@ -795,6 +807,15 @@ trialEditPlayers((names, list, links) => {
 const ko = koDraw(names);
 return { names: names, matches: koResolve([], ko), links: links, ko: ko };
 }).then(u => { if(u && typeof roomToast === "function") roomToast(`قرعة الإقصاء جاهزة: ${koRoundName(1, u.ko)}`, "check-circle"); });
+}
+
+/* دوري بنفس المتسابقين والفرق (تمسح نتايج التجربة)، ويحوّل تجربة إقصاء لدوري (18 ديسمبر 2026) */
+async function trialToLeague() {
+if(!isAdmin || !leagueTrial) return;
+const played = matches.some(trialPlayed);
+if(!await uiConfirm((koIs() ? "نحوّل التجربة لنظام الدوري (كل واحد ضد الكل) بقرعة جديدة؟" : "قرعة جديدة للدوري بنفس المتسابقين؟") + (played ? "\nنتايج التجربة اللي انلعبت بتنمسح." : ""), { danger: played })) return;
+trialEditPlayers((names, list, links) => ({ names: names, matches: trialLeagueSchedule(names), links: links, noKo: true }))
+.then(u => { if(u && typeof roomToast === "function") roomToast(`التجربة صارت دوري: ${u.matches.length} مواجهة`, "check-circle"); });
 }
 
 /* توقعات التجربة (اللي انحفظت بعد بدايتها) تنحذف، عشان ما تنحسب على مواجهات الدوري الأصلي اللي بنفس الأسماء */
