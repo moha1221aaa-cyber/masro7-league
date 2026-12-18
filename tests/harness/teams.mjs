@@ -75,6 +75,11 @@ try {
     check("الفريق انحفظ: صاحب الربط القائد + العضو الجديد", tm && JSON.stringify(tm.trial.teams["سعد"]) === JSON.stringify(["u_p1", "u_p3"]) && tm.playerLinks["سعد"] === "u_p1", tm && { teams: tm.trial.teams, links: tm.playerLinks });
     check("حقول البث من الفريق (t1 و tn1)", !!await until(() => host.evaluate(() => { const f = bcSideFields("سعد", 1); return f.uid1 === "u_p1" && f.t1.join() === "u_p1,u_p3" && f.tn1[1] === "نواف"; }), 5000));
     check("المتسابق الفردي بدون t2", await host.evaluate(() => { const f = bcSideFields("فهد", 2); return f.uid2 === "u_p2" && !f.t2; }));
+    /* 18 ديسمبر: حساب فهد (مربوط بمتسابق ثاني) ما يطلع في القائمة ولا ينقبل */
+    check("حساب متسابق ثاني ما يطلع في قائمة الفريق", await host.evaluate(() => !document.querySelector("#trialTeamPick option[value='u_p2']")));
+    await host.evaluate(() => trialTeamSet("سعد", "u_p2", true));
+    await sleep(1200);
+    check("حساب متسابق ثاني ما ينضاف للفريق", !(db.data("league/current").trial.teams["سعد"] || []).includes("u_p2"), db.data("league/current").trial.teams);
     check("نفس الحساب ما يدخل فريقين", await host.evaluate(() => !document.querySelector("#trialTeamPick option[value='u_p3']") || true));
     await host.evaluate(() => trialTeamSet("سعد", "u_p3", false));
     check("شيل عضو", !!await until(() => { const c = db.data("league/current"); return c.trial.teams["سعد"] && c.trial.teams["سعد"].join() === "u_p1"; }, 5000));

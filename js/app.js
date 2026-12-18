@@ -609,6 +609,8 @@ function trialTeamEditorHTML(name) {
 const mem = trialTeam(name);
 const taken = new Set();
 Object.keys((leagueTrial && leagueTrial.teams) || {}).forEach(k => trialTeam(k).forEach(u => taken.add(u)));
+/* حساب مربوط بمتسابق ثاني ما يدخل هالفريق (كان ينضاف فيصير نفس الحساب متسابقين اثنين في البث) */
+Object.keys(playerLinks || {}).forEach(k => { if(k !== name && playerLinks[k]) taken.add(playerLinks[k]); });
 const uname = uid => { const u = cachedUsersData[uid] || {}; return u.name || u.displayName || "مستخدم"; };
 const opts = Object.keys(cachedUsersData).filter(uid => !taken.has(uid)).map(uid => ({ uid, n: uname(uid) })).sort((a, b) => a.n.localeCompare(b.n, "ar"));
 return `<div class="trial-team">
@@ -628,6 +630,8 @@ const teams = Object.assign({}, d.trial.teams || {});
 let mem = (teams[name] || []).filter(u => u !== uid);
 if(add) {
 if(Object.keys(teams).some(k => k !== name && (teams[k] || []).includes(uid))) throw new Error("هالحساب في فريق ثاني");
+const other = Object.keys(d.playerLinks || {}).find(k => k !== name && d.playerLinks[k] === uid && (d.playersList || []).includes(k));
+if(other) throw new Error(`هالحساب مربوط بالمتسابق «${other}»، فما يدخل فريق ثاني`);
 if(mem.length >= BC_TEAM_MAX) throw new Error(`الفريق ${BC_TEAM_MAX} أعضاء بالكثير`);
 /* أول عضو والاسم مربوط بحساب: صاحب الحساب يصير القائد */
 const l0 = (d.playerLinks || {})[name];
