@@ -642,9 +642,12 @@ tx.update(R.cur, { "trial.teams": teams, playerLinks: links, updatedAt: firebase
 }).catch(err => alert("ما انحفظ الفريق: " + (err && err.code ? authErrAr(err) : err.message)));
 }
 /* التعديل transaction على league/current (لازم التجربة شغالة)، فما يكتب فوق تعديل ثاني أو بعد ما رجع الدوري الأصلي */
+let TRIAL_BUSY = false;
 function trialEditPlayers(fn) {
-if(!isAdmin || !firebaseReady || !firebaseDB || !leagueTrial) return Promise.resolve(null);
+if(!isAdmin || !firebaseReady || !firebaseDB || !leagueTrial || TRIAL_BUSY) return Promise.resolve(null);
 const R = trialRefs();
+TRIAL_BUSY = true;
+document.querySelectorAll("#trialPlayersModalBody button").forEach(b => { b.disabled = true; });
 return firebaseDB.runTransaction(async tx => {
 const cur = await tx.get(R.cur);
 const d = cur.exists ? cur.data() : {};
@@ -658,13 +661,15 @@ playersList: u.names, matches: u.matches, playerLinks: u.links,
 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
 });
 return u;
-}).catch(err => { alert("ما انحفظ التعديل: " + (err && err.code ? authErrAr(err) : err.message)); return null; });
+}).catch(err => { alert("ما انحفظ التعديل: " + (err && err.code ? authErrAr(err) : err.message)); return null; })
+.finally(() => { TRIAL_BUSY = false; if(activeModalId === "trialPlayersModal") openTrialPlayers(); });
 }
 function trialAddPlayer() {
 const inp = document.getElementById("trialAddName");
 const name = ((inp && inp.value) || "").trim().replace(/\s+/g, " ").slice(0, 40);
 if(!name) return;
 if(players.some(p => p.name === name)) return alert("المتسابق موجود بنفس الاسم");
+if(koIs() && matches.some(trialPlayed)) return alert("فيه مواجهات انلعبت في الإقصاء، فما ينفع تضيف متسابق والشجرة شغالة.\nلو تبي تضيفه: اضغط «قرعة جديدة للإقصاء» (تمسح نتايج التجربة) وبعدين ضيفه.");
 trialEditPlayers((names, list, links, trial) => {
 if(names.includes(name)) throw new Error("المتسابق موجود بنفس الاسم");
 if(trial.ko) return koRedrawWith(names.concat([name]), list, links);
@@ -673,8 +678,10 @@ return { names: names.concat([name]), matches: trialAddMatches(list, names, name
 }
 async function trialRemovePlayer(name) {
 const n = matches.filter(m => (m.p1.name === name || m.p2.name === name) && trialPlayed(m)).length;
+if(TRIAL_BUSY) return;
 if(players.length <= 2) return alert("التجربة تحتاج متسابقين اثنين على الأقل");
-if(!await uiConfirm(`حذف ${name} من التجربة؟` + (n ? `\nبتنشال ${n} مواجهة انلعبت له ونتايجها تطلع من الترتيب.` : ""))) return;
+if(koIs() && matches.some(trialPlayed)) return alert("فيه مواجهات انلعبت في الإقصاء، فما ينفع تحذف متسابق والشجرة شغالة.\nلو تبي تحذفه: اضغط «قرعة جديدة للإقصاء» (تمسح نتايج التجربة) وبعدين احذفه.");
+if(!await uiConfirm(`حذف ${name} من التجربة؟` + (koIs() ? "\nالقرعة بتنعاد من جديد بدونه." : n ? `\nبتنشال ${n} مواجهة انلعبت له ونتايجها تطلع من الترتيب.` : ""), { ok: "احذف" })) return;
 trialEditPlayers((names, list, links, trial) => {
 if(!names.includes(name)) throw new Error("المتسابق مو موجود");
 if(names.length <= 2) throw new Error("التجربة تحتاج متسابقين اثنين على الأقل");

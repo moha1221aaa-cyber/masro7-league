@@ -96,6 +96,17 @@ try {
     check("the success message after it is a site dialog too", !!okA && /good/.test(okA.cls), okA);
     await host.click('.ui-b[data-r="1"]').catch(() => {});
     check("no browser-native dialog appeared at all", nativeSeen === 0, nativeSeen);
+    /* 18 ديسمبر: النافذة لازم تطلع فوق أي نافذة مفتوحة (modal-overlay كان 9999999 فيغطي «متأكد؟» في صفحة متسابقين التجربة) */
+    const zz = await host.evaluate(async () => {
+        openModal("trialPlayersModal");
+        const pr = uiConfirm("حذف تجربة؟");
+        await new Promise(r => setTimeout(r, 400));
+        const o = document.querySelector(".ui-dlg-ov"), top = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+        const res = { dlg: o && Number(getComputedStyle(o).zIndex), modal: Number(getComputedStyle(document.getElementById("trialPlayersModal")).zIndex), onTop: !!(top && o && o.contains(top)) };
+        o && o.querySelector('[data-r="0"]').click(); await pr; closeAllModalsDirectly();
+        return res;
+    });
+    check("confirm shows above an open modal", zz.onTop && zz.dlg > zz.modal, zz);
     for (const [n, p] of [["host", host]]) check("no page errors on " + n, errs(p).length === 0, errs(p));
 } finally { await browser.close(); srv.close && srv.close(); }
 console.log(ok ? "ALL PASS" : "SOME FAILED");
