@@ -563,7 +563,7 @@ let text = input.value.trim();
 let myName = currentUserDocData && currentUserDocData.name ? currentUserDocData.name : (currentUser.displayName || "مستخدم");
 let timeNow = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
 
-const msg = { senderUid: currentUser.uid, senderName: String(myName).slice(0, 60), text: text.slice(0, 500), time: timeNow };
+const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), senderUid: currentUser.uid, senderName: String(myName).slice(0, 60), text: text.slice(0, 500), time: timeNow };
 if(!roomState.chat) roomState.chat = [];
 roomState.chat.push(msg);
 if(roomState.chat.length > 50) roomState.chat.shift();
@@ -588,9 +588,66 @@ saveRoomState();
 }
 
 function deleteChatMessage(index) {
-if(!roomState.chat[index]) return;
-roomState.chat.splice(index, 1);
-saveRoomState(["chat"]);
+const m = roomState.chat && roomState.chat[index];
+if (m) roomChatTx(m, "del");
+}
+
+/* خيارات الرسالة (19 ديسمبر 2026): تضغط الرسالة تطلع قائمة. صاحبها يعدّل ويحذف، والمنظم يثبّت ويحذف أي رسالة، والكل ينسخ.
+   الكتابة بـ roomUserTx من آخر نسخة، والرسالة تنعرف بـ id (أو المرسل والوقت والنص للقديمة)، و chatOp {k, t} للقواعد */
+function roomChatKey(m) { return m ? (m.id || (m.senderUid + "|" + m.time + "|" + m.text)) : ""; }
+function roomChatTx(m, t, text) {
+    const key = roomChatKey(m);
+    return roomUserTx(d => {
+        const chat = Array.isArray(d.chat) ? d.chat.slice() : [];
+        const k = chat.findIndex(x => roomChatKey(x) === key);
+        if (k < 0) return null;
+        if (t === "del") chat.splice(k, 1);
+        else chat[k] = Object.assign({}, chat[k], { text: String(text).slice(0, 500), ed: true });
+        return { chat, chatOp: { k, t } };
+    }).catch(() => roomToast(t === "del" ? "ما انحذفت الرسالة، جرّب مرة ثانية" : "ما انحفظ التعديل، جرّب مرة ثانية", "alert"));
+}
+function roomChatMenu(i) {
+    const m = roomState.chat && roomState.chat[i];
+    if (!m) return;
+    const mine = currentUser && m.senderUid === currentUser.uid;
+    const pinned = roomState.pinnedMsg && roomState.pinnedMsg === m.text;
+    let btns = "";
+    if (mine) btns += `<button class="rsm-btn" onclick="roomChatDo('edit', ${i})">${icf("pencil")}<span>عدّل الرسالة</span></button>`;
+    if (isAdmin) btns += `<button class="rsm-btn" onclick="roomChatDo('${pinned ? "unpin" : "pin"}', ${i})">${icf("pin")}<span>${pinned ? "شيل التثبيت" : "ثبّت الرسالة"}</span></button>`;
+    btns += `<button class="rsm-btn" onclick="roomChatDo('copy', ${i})">${icf("clipboard")}<span>انسخ النص</span></button>`;
+    if (mine || isAdmin) btns += `<button class="rsm-btn danger" onclick="roomChatDo('del', ${i})">${icf("trash")}<span>احذف الرسالة</span></button>`;
+    const av = getPlayerAvatar(m.senderName).url;
+    let ov = document.getElementById("roomSeatSheet");
+    if (!ov) {
+        ov = document.createElement("div");
+        ov.id = "roomSeatSheet";
+        ov.className = "rsm-ov";
+        ov.onclick = e => { if (e.target === ov) roomSeatClose(); };
+        document.body.appendChild(ov);
+    }
+    ov.innerHTML = `<div class="rsm" role="dialog" aria-modal="true" aria-label="خيارات الرسالة">
+<div class="rsm-head"><img src="${safeSrc(cdnThumb(av))}" alt=""><div><div class="rsm-name">${escapeHTML(m.senderName)}</div><div class="rsm-sub rsm-msg">${escapeHTML(m.text)}</div></div>
+<button class="rsm-x" onclick="roomSeatClose()" aria-label="إغلاق">${icf("close")}</button></div>
+<div class="rsm-btns">${btns}</div></div>`;
+    ov.dataset.key = roomChatKey(m);
+    ov.classList.add("open");
+}
+async function roomChatDo(what, i) {
+    const m = roomState.chat && roomState.chat[i];
+    roomSeatClose();
+    if (!m) return;
+    if (what === "pin") pinMessage(i);
+    else if (what === "unpin") unpinMessage();
+    else if (what === "copy") {
+        try { await navigator.clipboard.writeText(m.text); roomToast("انسخت الرسالة", "check"); } catch (e) {}
+    } else if (what === "del") {
+        if (!(await uiConfirm("تحذف الرسالة؟", { ok: "احذف", cancel: "لا" }))) return;
+        roomChatTx(m, "del");
+    } else if (what === "edit") {
+        const t = await uiPrompt("عدّل رسالتك وصحّحها", m.text, { title: "تعديل الرسالة", ok: "احفظ" });
+        if (t === null || !String(t).trim() || String(t).trim() === m.text) return;
+        roomChatTx(m, "edit", String(t).trim());
+    }
 }
 
 function openGameStartModal() {

@@ -47,7 +47,27 @@ service cloud.firestore {
         && request.resource.data.game.get('revealText1', '') is string && request.resource.data.game.get('revealText1', '').size() <= 100
         && request.resource.data.game.get('revealText2', '') is string && request.resource.data.game.get('revealText2', '').size() <= 100);
     }
-    function roomUserUpdate() { return changedKeys().hasOnly(['mics', 'chat', 'game']) && micsOk() && chatOk() && gameOk(); }
+    // حذف وتعديل رسالتي (19 ديسمبر 2026): chatOp {k, t} يقول أي رسالة (k) وش صار لها (t)، والباقي ما يتغيّر
+    function chatK() { return request.resource.data.get('chatOp', {}).get('k', -1); }
+    function chatT() { return request.resource.data.get('chatOp', {}).get('t', ''); }
+    function chatMineAt(k) { return k is int && k >= 0 && k < resource.data.get('chat', []).size() && resource.data.chat[k].senderUid == request.auth.uid; }
+    function chatDelOk() {
+      let k = chatK();
+      let old = resource.data.get('chat', []);
+      return chatT() == 'del' && chatMineAt(k) && request.resource.data.chat == old[0:k].concat(old[k + 1:old.size()]);
+    }
+    function chatEditOk() {
+      let k = chatK();
+      let old = resource.data.get('chat', []);
+      let nw = request.resource.data.chat;
+      return chatT() == 'edit' && chatMineAt(k) && nw.size() == old.size()
+        && nw[0:k] == old[0:k] && nw[k + 1:nw.size()] == old[k + 1:old.size()]
+        && nw[k].diff(old[k]).affectedKeys().hasOnly(['text', 'ed'])
+        && nw[k].text is string && nw[k].text.size() > 0 && nw[k].text.size() <= 500 && nw[k].get('ed', true) == true;
+    }
+    function chatAnyOk() { return chatOk() || (('chat' in changedKeys()) && (chatDelOk() || chatEditOk())); }
+    function chatOpOk() { return !('chatOp' in changedKeys()) || ('chat' in changedKeys() && (chatDelOk() || chatEditOk())); }
+    function roomUserUpdate() { return changedKeys().hasOnly(['mics', 'chat', 'chatOp', 'game']) && micsOk() && chatAnyOk() && chatOpOk() && gameOk(); }
     function presenceOwner(pid) {
       return (signedIn() && pid == request.auth.uid) || (!signedIn() && pid.matches('guest_[A-Za-z0-9]{6,64}'));
     }

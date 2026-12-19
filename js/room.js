@@ -299,16 +299,12 @@ if(roomState.chat && roomState.chat.length > 0) {
 roomState.chat.forEach((msg, idx) => {
 let av = getPlayerAvatar(msg.senderName);
 html += `
-<div class="room-chat-msg">
+<div class="room-chat-msg${currentUser && msg.senderUid === currentUser.uid ? " mine" : ""}">
 <img loading="lazy" decoding="async" src="${safeSrc(av.url)}" class="room-chat-msg-avatar" alt="">
 <div class="room-chat-msg-main">
 <div class="room-chat-msg-name">${escapeHTML(msg.senderName)}</div>
-<div class="room-chat-msg-body">${escapeHTML(msg.text)}</div>
+<div class="room-chat-msg-body" role="button" tabindex="0" onclick="roomChatMenu(${idx})" aria-label="خيارات الرسالة">${escapeHTML(msg.text)}${msg.ed ? '<span class="room-chat-ed">معدّلة</span>' : ""}</div>
 </div>
-${isHostOrAdmin ? `<div class="room-chat-msg-actions">
-<button onclick="pinMessage(${idx})" title="تثبيت" aria-label="تثبيت">${icf('pin')}</button>
-<button class="del" onclick="deleteChatMessage(${idx})" title="حذف" aria-label="حذف">${icf('trash')}</button>
-</div>` : ''}
 </div>`;
 });
 } else {

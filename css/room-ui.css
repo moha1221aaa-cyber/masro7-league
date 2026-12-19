@@ -221,3 +221,10 @@
 /* دخول الغرفة بالـ ID */
 .room-modal .rid-box p{color:#c7cdf0;}
 .room-modal .rid-box button{background:linear-gradient(180deg,#FFC531,#e0a400) !important;color:#1c1403 !important;border:0;border-radius:16px;font-weight:800;}
+
+/* خيارات الرسالة (19 ديسمبر 2026): الرسالة نفسها زر يفتح القائمة */
+#roomScreen .room-chat-msg-body{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s;}
+#roomScreen .room-chat-msg-body:active{transform:scale(.97);}
+#roomScreen .room-chat-msg.mine .room-chat-msg-body{background:linear-gradient(180deg,rgba(74,92,255,.75),rgba(42,58,208,.75));border-color:rgba(255,255,255,.22);}
+#roomScreen .room-chat-ed{display:inline-block;margin-inline-start:6px;font-size:10.5px;color:#c7cdf0;opacity:.85;}
+.rsm-msg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;max-width:220px;}

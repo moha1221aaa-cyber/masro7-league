@@ -72,6 +72,29 @@ try {
             await pg.screenshot({ path: out + "/seat-menu.png" });
             await pg.click("#roomSeatSheet .rsm-btn.danger");
             check("نزل من المايك", !!await until(() => !db.data("room/main").mics.some(m => m && m.uid === "u_p2"), 4000));
+            /* خيارات الرسالة: يرسل رسالة ويضغطها: عدّل واحذف وانسخ، بدون تثبيت */
+            await pg.fill("#roomChatInput", "السلام عليكم يا جماعه"); await pg.evaluate(() => sendRoomChat());
+            check("رسالته وصلت ومعها id", !!await until(() => (db.data("room/main").chat || []).some(m => m.senderUid === "u_p2" && m.id), 4000));
+            await sleep(300);
+            const myBody = async () => (await pg.$$(".room-chat-msg.mine .room-chat-msg-body")).pop();
+            await (await myBody()).click();
+            const btns = () => pg.evaluate(() => [...document.querySelectorAll("#roomSeatSheet.open .rsm-btn")].map(b => b.textContent.trim()));
+            const b1 = await until(async () => { const b = await btns(); return b.length ? b : null; }, 3000);
+            check("رسالتي: عدّل وانسخ واحذف بدون تثبيت", b1 && b1.includes("عدّل الرسالة") && b1.includes("احذف الرسالة") && b1.includes("انسخ النص") && !b1.some(x => x.includes("ثبّت")), b1);
+            await sleep(250); await pg.screenshot({ path: out + "/msg-menu-mine.png" });
+            await pg.evaluate(() => { window.uiPrompt = async () => "السلام عليكم يا جماعة"; });
+            await pg.click("#roomSeatSheet .rsm-btn:first-child");
+            check("التعديل انحفظ ومعه معدّلة", !!await until(() => (db.data("room/main").chat || []).some(m => m.senderUid === "u_p2" && m.text === "السلام عليكم يا جماعة" && m.ed === true), 4000), db.data("room/main").chat);
+            check("كلمة معدّلة تطلع", !!await until(() => pg.evaluate(() => !!document.querySelector(".room-chat-msg.mine .room-chat-ed")), 3000));
+            await sleep(250); await pg.screenshot({ path: out + "/msg-edited.png" });
+            const before = (db.data("room/main").chat || []).length;
+            await (await myBody()).click(); await sleep(300);
+            await pg.click("#roomSeatSheet .rsm-btn.danger");
+            check("حذف رسالته بس", !!await until(() => { const c = db.data("room/main").chat || []; return c.length === before - 1 && !c.some(m => m.senderUid === "u_p2" && m.id); }, 4000));
+            await sleep(500); await pg.evaluate(() => document.querySelector(".room-chat-msg:not(.mine) .room-chat-msg-body").click());
+            const b2 = await until(async () => { const b = await btns(); return b.length ? b : null; }, 3000);
+            check("رسالة غيري: انسخ بس", b2 && b2.length === 1 && b2[0] === "انسخ النص", b2);
+            await pg.evaluate(() => roomSeatClose()); await sleep(200);
             await pg.evaluate(() => openRoomGamesModal()); await sleep(500);
             await pg.screenshot({ path: out + "/m-games.png" });
             await pg.evaluate(() => goBackModal()); await sleep(300);
@@ -88,6 +111,14 @@ try {
             await sleep(300);
             await pg.screenshot({ path: out + "/seat-menu-admin.png" });
             await pg.evaluate(() => roomSeatClose());
+            /* المنظم يضغط رسالة سعد: ثبّت واحذف */
+            await (await pg.$$(".room-chat-msg-body"))[0].click();
+            const hb = await until(() => pg.evaluate(() => { const b = [...document.querySelectorAll("#roomSeatSheet.open .rsm-btn")].map(x => x.textContent.trim()); return b.length ? b : null; }), 3000);
+            check("المنظم على رسالة غيره: ثبّت وانسخ واحذف بدون تعديل", hb && hb.includes("ثبّت الرسالة") && hb.includes("احذف الرسالة") && !hb.includes("عدّل الرسالة"), hb);
+            await sleep(250); await pg.screenshot({ path: out + "/msg-menu-admin.png" });
+            const n0 = (db.data("room/main").chat || []).length;
+            await pg.click("#roomSeatSheet .rsm-btn.danger");
+            check("المنظم حذف رسالة سعد والباقي ما تغيّر", !!await until(() => { const c = db.data("room/main").chat || []; return c.length === n0 - 1 && c[0].senderName === "محمد"; }, 4000), db.data("room/main").chat);
         }
         await pg.context().close();
     }
