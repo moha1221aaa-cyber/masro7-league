@@ -247,19 +247,6 @@ body.room-typing #roomScreen.open{bottom:calc(var(--kb,0px) + env(safe-area-inse
   body.room-typing .mic-stage{display:none;}
   body.room-typing .agora-status{display:none !important;}
 }
-.fx-note{font-size:11.5px;color:#94a3b8;line-height:1.7;margin:0 0 10px;text-align:right;}
-.fx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;}
-.fx-btn{margin:0;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;background:#0f172a;border:1px solid #334155;border-radius:12px;font-size:12px;}
-.fx-btn:active{background:#1e3a8a;border-color:#2563eb;}
-.fx-ico{font-size:24px;line-height:1;}
-.fx-switch{display:flex;align-items:center;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:10px;margin-top:8px;text-align:right;}
-.fx-switch-txt{flex:1;min-width:0;}
-.fx-sw-title{font-weight:bold;font-size:13px;color:#fff;}
-.fx-sw-desc{font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.6;}
-.fx-toggle{margin:0;flex-shrink:0;width:46px;height:26px;padding:0;border-radius:13px;background:#475569;position:relative;}
-.fx-toggle::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;}
-.fx-toggle.on{background:#16a34a;}
-.fx-toggle.on::after{transform:translateX(-20px);}
 
 
 /* ===================== بطاقة الغرفة + شاشة الغرفة الكاملة ===================== */

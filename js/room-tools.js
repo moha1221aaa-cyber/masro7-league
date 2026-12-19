@@ -1,239 +1,7 @@
-/* أدوات الغرفة: المؤثرات، شريط الكتابة، أدوات المسؤول، الألعاب، بنك الأسئلة */
+/* أدوات الغرفة: شريط الكتابة، أدوات المسؤول، الألعاب، بنك الأسئلة */
 /* ====== شريط الكتابة والأزرار الدائرية (مايك / سبيكر / ألعاب / أدوات المسؤول) ====== */
-/* ===== المؤثرات الصوتية =====
-   تُولَّد داخل الصفحة وتُرسل لأجورا كمسار صوتي مستقل عن المايك،
-   فلا تمر على معالجات المتصفح (إلغاء الصدى / تقليل الضوضاء / التحكم التلقائي بالمستوى). */
-let fxCtx = null, fxDest = null, fxMaster = null, fxComp = null, fxLocal = null;
-let fxTrack = null, fxPublishPromise = null;
-let rawMic = false;
-try { rawMic = localStorage.getItem("rawMic") === "1"; } catch (e) {}
-
-function micOptions() {
-    return rawMic ? { AEC: false, ANS: false, AGC: false, encoderConfig: "music_standard" } : {};
-}
-
-function fxSyncLocal() { if (fxLocal) fxLocal.gain.value = speakerMuted ? 0 : 1; }
-
-function fxBuildGraph() {
-    if (fxComp) { try { fxComp.disconnect(); } catch (e) {} }
-    if (fxMaster) { try { fxMaster.disconnect(); } catch (e) {} }
-    fxComp = fxCtx.createDynamicsCompressor();
-    fxComp.threshold.value = -14; fxComp.ratio.value = 6; fxComp.attack.value = 0.003; fxComp.release.value = 0.2;
-    fxMaster = fxCtx.createGain();
-    fxMaster.gain.value = 0.85;
-    fxMaster.connect(fxComp);
-    fxComp.connect(fxDest);
-    fxLocal = fxCtx.createGain();
-    fxComp.connect(fxLocal);
-    fxLocal.connect(fxCtx.destination);
-    fxSyncLocal();
-}
-
-function fxInit() {
-    if (fxCtx) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    fxCtx = new AC();
-    fxDest = fxCtx.createMediaStreamDestination();
-    fxBuildGraph();
-}
-
-function fxNoiseBuf(c) {
-    if (!c.__noiseBuf) {
-        const len = Math.floor(c.sampleRate * 3);
-        const b = c.createBuffer(1, len, c.sampleRate);
-        const d = b.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-        c.__noiseBuf = b;
-    }
-    return c.__noiseBuf;
-}
-
-function fxEnv(c, out, t, a, d, peak) {
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + a);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
-    g.connect(out);
-    return g;
-}
-
-function fxTone(c, out, type, f0, t, dur, peak, f1, lp) {
-    const o = c.createOscillator();
-    o.type = type;
-    o.frequency.setValueAtTime(f0, t);
-    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = fxEnv(c, out, t, 0.012, dur, peak);
-    if (lp) {
-        const f = c.createBiquadFilter();
-        f.type = "lowpass"; f.frequency.value = lp;
-        o.connect(f); f.connect(g);
-    } else {
-        o.connect(g);
-    }
-    o.start(t);
-    o.stop(t + dur + 0.05);
-}
-
-function fxNoiseHit(c, out, t, dur, peak, ftype, freq, q) {
-    const src = c.createBufferSource();
-    src.buffer = fxNoiseBuf(c);
-    const f = c.createBiquadFilter();
-    f.type = ftype; f.frequency.value = freq; f.Q.value = q || 0.7;
-    const g = fxEnv(c, out, t, 0.003, dur, peak);
-    src.connect(f); f.connect(g);
-    src.start(t, Math.random() * 1.5, dur + 0.08);
-}
-
-const ROOM_FX = [
-    { id: "applause", icon: ic("hand"), name: "تصفيق", play(c, o, t) {
-        for (let i = 0; i < 110; i++) {
-            const tt = t + Math.pow(Math.random(), 0.85) * 2.6;
-            fxNoiseHit(c, o, tt, 0.06, 0.1 + Math.random() * 0.12, "bandpass", 1200 + Math.random() * 1800, 0.9);
-        }
-    } },
-    { id: "correct", icon: ic("check-circle"), name: "إجابة صحيحة", play(c, o, t) {
-        fxTone(c, o, "sine", 784, t, 0.35, 0.5);
-        fxTone(c, o, "sine", 1175, t + 0.12, 0.6, 0.45);
-        fxTone(c, o, "triangle", 1568, t + 0.12, 0.5, 0.15);
-    } },
-    { id: "wrong", icon: ic("x-circle"), name: "إجابة خاطئة", play(c, o, t) {
-        fxTone(c, o, "sawtooth", 165, t, 0.28, 0.35, null, 1600);
-        fxTone(c, o, "sawtooth", 123, t + 0.32, 0.55, 0.4, null, 1400);
-    } },
-    { id: "drum", icon: ic("drum"), name: "طبول", play(c, o, t) {
-        let tt = t;
-        while (tt < t + 1.8) {
-            const k = (tt - t) / 1.8;
-            fxNoiseHit(c, o, tt, 0.05, 0.12 + 0.35 * k, "highpass", 900, 0.7);
-            fxTone(c, o, "sine", 180, tt, 0.06, 0.08 + 0.15 * k, 110);
-            tt += 1 / (7 + 18 * k);
-        }
-        fxNoiseHit(c, o, t + 1.85, 1.2, 0.5, "highpass", 4000, 0.5);
-        fxTone(c, o, "sine", 140, t + 1.85, 0.3, 0.7, 45);
-    } },
-    { id: "fanfare", icon: ic("megaphone"), name: "فوز", play(c, o, t) {
-        [[523, 0], [659, 0.16], [784, 0.32]].forEach(([f, d]) => {
-            fxTone(c, o, "sawtooth", f, t + d, 0.2, 0.2, null, 3000);
-            fxTone(c, o, "square", f, t + d, 0.2, 0.07, null, 2500);
-        });
-        [523, 659, 784, 1047].forEach(f => {
-            fxTone(c, o, "sawtooth", f, t + 0.5, 0.9, 0.14, null, 3000);
-            fxTone(c, o, "triangle", f * 2, t + 0.5, 0.9, 0.05);
-        });
-    } },
-    { id: "sad", icon: ic("frown"), name: "خسارة", play(c, o, t) {
-        [[196, 0, 0.3], [185, 0.34, 0.3], [175, 0.68, 0.3], [165, 1.02, 0.9]].forEach(([f, d, dur]) =>
-            fxTone(c, o, "sawtooth", f, t + d, dur, 0.3, f * 0.94, 1200));
-    } },
-    { id: "bell", icon: ic("bell"), name: "جرس", play(c, o, t) {
-        fxTone(c, o, "sine", 880, t, 1.6, 0.4);
-        fxTone(c, o, "sine", 2217, t, 1.0, 0.18);
-        fxTone(c, o, "sine", 3520, t, 0.6, 0.08);
-    } },
-    { id: "alarm", icon: ic("alarm"), name: "انتهى الوقت", play(c, o, t) {
-        for (let i = 0; i < 4; i++) fxTone(c, o, "square", 880, t + i * 0.22, 0.12, 0.2, null, 4000);
-        fxTone(c, o, "square", 1175, t + 0.95, 0.5, 0.22, null, 4000);
-    } }
-];
-
-async function fxEnsurePublished() {
-    if (fxTrack) return;
-    if (!fxPublishPromise) {
-        fxPublishPromise = (async () => {
-            fxInit();
-            await ensureAgoraJoined();
-            await agoraUpgradeToken(agoraClient);
-            const track = AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: fxDest.stream.getAudioTracks()[0] });
-            try { await agoraClient.publish([track]); }
-            catch (e) { track.close(); throw e; }
-            fxTrack = track;
-        })().finally(() => { fxPublishPromise = null; });
-    }
-    await fxPublishPromise;
-}
-
-async function fxTeardown() {
-    if (!fxTrack) return;
-    const t = fxTrack;
-    fxTrack = null;
-    try { await agoraClient.unpublish([t]); } catch (e) {}
-    try { t.close(); } catch (e) {}
-}
-
-async function fxPlay(id) {
-    const fx = ROOM_FX.find(e => e.id === id);
-    if (!fx) return;
-    fxInit();
-    try { if (fxCtx.state === "suspended") await fxCtx.resume(); } catch (e) {}
-    if (!fxTrack) {
-        /* أول مرة: ننتظر اكتمال الإرسال للغرفة حتى لا يفوت الحاضرين بداية المؤثر */
-        try { await fxEnsurePublished(); }
-        catch (e) {
-            console.error("تعذّر إرسال المؤثر للغرفة:", e);
-            roomToast("المؤثر يعمل عندك فقط: " + (e.message || e.code || e), "alert");
-        }
-    }
-    fxSyncLocal();
-    fx.play(fxCtx, fxMaster, fxCtx.currentTime + 0.03);
-}
-
-function fxPlayQuiet(id) { try { fxPlay(id).catch(() => {}); } catch (e) {} }
-
-function fxStopAll() {
-    if (!fxCtx) return;
-    fxBuildGraph();
-    roomToast("أوقفت المؤثرات", "square");
-}
-
-function canUseFx() {
-    if (!currentUser) return false;
-    if (isAdmin || roomState.hostUid === currentUser.uid) return true;
-    return !!(roomState.mics && roomState.mics.some(m => m && m.uid === currentUser.uid));
-}
-
-function renderFxModal() {
-    const body = document.getElementById("roomFxBody");
-    if (!body) return;
-    let html = `<div class="fx-note">تُرسل المؤثرات مباشرة للغرفة كمسار صوتي مستقل، فلا تمر عبر المايك ولا يعالجها المتصفح (إلغاء الصدى وتقليل الضوضاء).</div><div class="fx-grid">`;
-    ROOM_FX.forEach(fx => {
-        html += `<button class="fx-btn" onclick="fxPlay('${fx.id}')"><span class="fx-ico">${fx.icon}</span><span>${escapeHTML(fx.name)}</span></button>`;
-    });
-    html += `</div>
-<button class="tool-row" onclick="fxStopAll()">${ic("square")} إيقاف كل المؤثرات</button>
-<div class="fx-switch">
-<div class="fx-switch-txt">
-<div class="fx-sw-title">${ic("sliders")} مايك بدون معالجة المتصفح</div>
-<div class="fx-sw-desc">يوقف إلغاء الصدى وتقليل الضوضاء والتحكم التلقائي بمستوى الصوت لتحصل على صوت أنقى. استخدم سماعات حتى لا يرجع الصدى.</div>
-</div>
-<button class="fx-toggle ${rawMic ? "on" : ""}" onclick="setRawMic(!rawMic)" aria-label="مايك بدون معالجة"></button>
-</div>`;
-    body.innerHTML = html;
-}
-
-function openFxModal() {
-    if (!canUseFx()) { roomToast("اجلس على مقعد لتستخدم المؤثرات", "music"); return; }
-    renderFxModal();
-    openModal("roomFxModal");
-}
-
-async function setRawMic(on) {
-    rawMic = !!on;
-    try { localStorage.setItem("rawMic", rawMic ? "1" : "0"); } catch (e) {}
-    renderFxModal();
-    if (localAudioTrack) {
-        /* نعيد تشغيل المايك بالإعداد الجديد */
-        try {
-            await unpublishMyMic();
-            await publishMyMic();
-            syncMyMicWithState();
-        } catch (e) {
-            console.error(e);
-            roomToast("تعذّر إعادة تشغيل المايك: " + (e.message || e.code || e), "alert");
-            return;
-        }
-    }
-    roomToast(rawMic ? "المايك الآن بدون معالجة المتصفح" : "رجع المايك للمعالجة العادية", "sliders");
-}
+/* المايك بإعدادات المتصفح العادية (المؤثرات الصوتية وزر «مايك بدون معالجة» انشالوا 19 ديسمبر 2026 بطلب محمد) */
+function micOptions() { return {}; }
 
 function roomToast(msg, icon) {
     const old = document.getElementById("roomToastEl");
@@ -259,8 +27,6 @@ function updateComposerState() {
     const admin = document.getElementById("rcAdminBtn");
     if (admin) admin.style.display = isAdmin ? "flex" : "none";
 
-    const fxBtn = document.getElementById("rcFxBtn");
-    if (fxBtn) fxBtn.style.display = canUseFx() ? "flex" : "none";
 
     const games = document.getElementById("rcGamesBtn");
     if (games) games.className = "rc-tile" + (roomGameActive() ? " on" : "");
@@ -339,7 +105,6 @@ function applySpeakerState() {
 function toggleSpeaker() {
     speakerMuted = !speakerMuted;
     applySpeakerState();
-    fxSyncLocal();
     if (!speakerMuted) enableRoomAudio();
     updateComposerState();
     refreshAgoraStatus();
@@ -806,7 +571,6 @@ g.reveal2 = isCorrect;
 if(isCorrect) g.s2++;
 }
 
-fxPlayQuiet(isCorrect ? "correct" : "wrong");
 saveRoomState();
 }
 
@@ -814,7 +578,6 @@ function endActiveGame() {
 if(!isAdmin) return;
 roomState.game.status = "ended";
 roomState.game.active = false;
-fxPlayQuiet("fanfare");
 saveRoomState();
 alert("تم إنهاء المسابقة بنجاح!");
 }

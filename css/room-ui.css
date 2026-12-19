@@ -106,9 +106,6 @@
 #roomScreen .rc-send{width:36px;height:36px;background:linear-gradient(180deg,#4a5cff,#1B2BE0);color:#fff;border:0;}
 #roomScreen .rc-send .icf{width:19px;height:19px;transform:scaleX(-1);}
 #roomScreen .rc-tools{gap:8px;}
-#roomScreen .room-composer:has(#rcFxBtn[style*="flex"]) .rc-tile{width:46px;height:46px;}
-#roomScreen .room-composer:has(#rcFxBtn[style*="flex"]) .rc-btn{width:42px;height:42px;}
-#roomScreen .room-composer:has(#rcFxBtn[style*="flex"]){gap:6px;}
 #roomScreen .rc-btn{width:46px;height:46px;border-radius:50%;color:#fff;background:rgba(4,8,30,.78);border:1px solid rgba(255,255,255,.12);box-shadow:none;}
 #roomScreen .rc-btn .icf{width:25px;height:25px;}
 #roomScreen .rc-btn.dim{opacity:1;color:#7c86a3;}
@@ -119,8 +116,6 @@
   box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.35);}
 #roomScreen .rc-tile .icf{width:26px;height:26px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));}
 #roomScreen .rc-tile span{font-size:10px;font-weight:800;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.4);}
-#roomScreen .rc-tile.fx{background:linear-gradient(160deg,#8a95ff 0%,#4a5cff 50%,#1B2BE0 100%);}
-#roomScreen .rc-tile.fx + .rc-input{padding-inline-start:10px;}
 #roomScreen .rc-tile.on{box-shadow:0 0 0 3px rgba(74,222,128,.75),0 4px 10px rgba(0,0,0,.35);}
 #roomScreen .room-composer.typing .rc-tile{display:none;}
 #roomScreen .room-composer .rc-send{display:none;}
@@ -197,10 +192,6 @@
 .room-modal .game-row-btn{background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;border:0;border-radius:14px;padding:9px 16px;font-weight:800;}
 .room-modal .game-row-btn:disabled{background:rgba(255,255,255,.14);color:#94a3b8;}
 .room-modal .game-note{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#c7cdf0;border-radius:14px;}
-.room-modal .fx-note{color:#c7cdf0;}
-.room-modal .fx-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:16px;color:#fff;font-weight:700;}
-.room-modal .fx-switch{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);border-radius:16px;}
-.room-modal .fx-sw-desc{color:#c7cdf0;}
 .room-modal .qbank-item{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);border-radius:12px;color:#fff;}
 .room-modal input[type=text],.room-modal input:not([type]){background:rgba(4,8,30,.7) !important;border:1px solid rgba(255,255,255,.18) !important;color:#fff;border-radius:14px !important;}
 /* الحاضرون */

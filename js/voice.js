@@ -187,7 +187,6 @@ async function joinVoiceChannel(channelName, userId) {
 
 async function leaveVoiceChannel() {
     await unpublishMyMic();
-    await fxTeardown();
     if (agoraClient && agoraJoined) {
         await agoraClient.leave();
         agoraJoined = false;

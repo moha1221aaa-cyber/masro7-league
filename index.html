@@ -231,7 +231,6 @@
 </div>
 <div id="roomComposer" class="room-composer" style="display:none;">
 <button id="rcGamesBtn" class="rc-tile" onclick="openRoomGamesModal()" title="الألعاب" aria-label="الألعاب"><svg class="icf" aria-hidden="true"><use href="#i-f-gamepad"/></svg><span>ألعاب</span></button>
-<button id="rcFxBtn" class="rc-tile fx" onclick="openFxModal()" title="المؤثرات الصوتية" aria-label="المؤثرات الصوتية" style="display:none;"><svg class="icf" aria-hidden="true"><use href="#i-f-music"/></svg><span>مؤثرات</span></button>
 <div class="rc-input">
 <input type="text" id="roomChatInput" placeholder="اضغط هنا للكتابة..." autocomplete="off" onfocus="composerTyping(true)" onblur="composerBlurSoon()" onkeydown="if(event.key==='Enter'){event.preventDefault();sendRoomChat();}">
 <button id="rcSendBtn" class="rc-send" onpointerdown="event.preventDefault()" onclick="sendRoomChat()" title="إرسال" aria-label="إرسال"><svg class="icf" aria-hidden="true"><use href="#i-f-send"/></svg></button>
@@ -372,17 +371,6 @@
 <button class="modal-back-btn rm-back" onclick="goBackModal()" title="رجوع" aria-label="رجوع"><svg class="icf" aria-hidden="true"><use href="#i-f-back"/></svg></button>
 </div>
 <div id="roomAdminToolsBody"></div>
-</div>
-</div>
-
-<!-- مودال المؤثرات الصوتية -->
-<div id="roomFxModal" class="modal-overlay room-modal">
-<div class="modal-content">
-<div class="modal-header">
-<h3><svg class="icf" aria-hidden="true"><use href="#i-f-music"/></svg> المؤثرات الصوتية</h3>
-<button class="modal-back-btn rm-back" onclick="goBackModal()" title="رجوع" aria-label="رجوع"><svg class="icf" aria-hidden="true"><use href="#i-f-back"/></svg></button>
-</div>
-<div id="roomFxBody"></div>
 </div>
 </div>
 
