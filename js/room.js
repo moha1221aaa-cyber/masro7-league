@@ -314,6 +314,7 @@ html += renderGameWidgetHTML();
 }
 if (typeof somRoomPill === "function") html += somRoomPill();
 if (typeof baraRoomPill === "function") html += baraRoomPill();
+if (typeof sabqRoomPill === "function") html += sabqRoomPill();
 
 if (roomState.pinnedMsg) html += `
 <div class="room-notice pinned">
@@ -361,6 +362,7 @@ container.innerHTML = html;
 updateComposerState();
 if (typeof somRender === "function") somRender();
 if (typeof baraRender === "function") baraRender();
+if (typeof sabqRender === "function") sabqRender();
 
 let chatBox = document.getElementById("roomChatMessagesBox");
 if(chatBox) chatBox.scrollTop = chatBox.scrollHeight;

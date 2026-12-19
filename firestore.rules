@@ -210,6 +210,52 @@ service cloud.firestore {
               && n.get('target', null) == (sameRound ? resource.data.get('target', null) : null)));
     }
 
+    // ===== من سبق لبق (19 ديسمبر 2026، js/sabq.js) =====
+    // الردهة: نفس برا السالفة (حقه بس في pids و players). الكتابة: كلمته المختومة في subs.<uid> بس.
+    // التخمين: وقت دوره بس، وما فيه تخمين معلّق، كلمة ما انكشفت ولاعب باقي غيره. الحكم والمرحلة والنقاط للمنظم بس.
+    function sabqEntryOk() {
+      let e = request.resource.data.players[request.auth.uid];
+      return e is map && e.keys().hasOnly(['name', 'av', 'score']) && e.get('score', -1) == 0
+        && e.get('name', '') is string && e.get('name', '').size() > 0 && e.get('name', '').size() <= 40
+        && e.get('av', '') is string && e.get('av', '').size() <= 500;
+    }
+    function sabqLobby() {
+      let me = request.auth.uid;
+      let oldP = resource.data.get('pids', []);
+      let newP = request.resource.data.get('pids', []);
+      let newM = request.resource.data.get('players', {});
+      return resource.data.get('phase', '') == 'lobby'
+        && changedKeys().hasOnly(['pids', 'players'])
+        && newM.diff(resource.data.get('players', {})).affectedKeys().hasOnly([me])
+        && newP.size() <= 10 && newM.size() == newP.size()
+        && ((!(me in oldP) && newP == oldP.concat([me]) && sabqEntryOk())
+          || (me in oldP && newP == oldP.removeAll([me]) && !(me in newM)));
+    }
+    function sabqSub() {
+      let me = request.auth.uid;
+      let ns = request.resource.data.get('subs', {});
+      return resource.data.get('phase', '') == 'write' && me in resource.data.get('pids', [])
+        && changedKeys().hasOnly(['subs'])
+        && ns.diff(resource.data.get('subs', {})).affectedKeys().hasOnly([me])
+        && ns[me] is string && ns[me].size() > 0 && ns[me].size() <= 4000;
+    }
+    function sabqGuess() {
+      let me = request.auth.uid;
+      let d = resource.data;
+      let g = request.resource.data.get('g', null);
+      let order = d.get('order', []);
+      let out = d.get('out', []);
+      return d.get('phase', '') == 'guess' && changedKeys().hasOnly(['g']) && d.get('g', null) == null
+        && d.get('turn', -1) is int && d.get('turn', -1) >= 0 && d.get('turn', -1) < order.size() && order[d.get('turn', 0)] == me && !(me in out)
+        && g is map && g.keys().hasOnly(['by', 'i', 't']) && g.get('by', '') == me
+        && g.get('i', -1) is int && g.get('i', -1) >= 0 && g.get('i', -1) < d.get('words', []).size()
+        && !(string(g.get('i', -1)) in d.get('found', {}))
+        && g.get('t', '') is string && g.get('t', '') in d.get('pids', []) && !(g.get('t', '') in out) && g.get('t', '') != me;
+    }
+    function sabqPlayerUpdate() {
+      return resource != null && resource.data.get('active', false) == true && (sabqLobby() || sabqSub() || sabqGuess());
+    }
+
     // جدول الدوري (المتسابقين والمواجهات والنتائج): الكل يقرا، والمنظم بس يكتب.
     // نتيجة البث (bcApplyResults) تنكتب من جهاز المنظم؛ لو كان غايب تنتظر لين يفتح الموقع.
     match /league/{doc} {
@@ -348,6 +394,11 @@ service cloud.firestore {
     match /room/main/games/bara {
       allow read: if true;
       allow write: if isAdmin() || (signedIn() && baraPlayerUpdate());
+    }
+    // من سبق لبق: المنظم كل شي، وغيره الردهة وكلمته المختومة وتخمينه وقت دوره (مين صاحب كل كلمة مختوم في plan، functions/sabq.js)
+    match /room/main/games/sabq {
+      allow read: if true;
+      allow write: if isAdmin() || (signedIn() && sabqPlayerUpdate());
     }
     // أصوات برا السالفة: سرية لين الكشف، يقراها صاحبها والمنظم بس (برا room عشان room/main كلها مقروءة للكل)
     match /baraVotes/{uid} {

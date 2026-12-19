@@ -134,10 +134,11 @@ async function adminToolsAction(action) {
 const ROOM_GAMES = [
     { id: "quiz", icon: icf("gamepad"), name: "مسابقة الأسئلة", desc: "تحدٍّ بين متسابقين بسؤال من قاعدة الأسئلة", start: function () { openGameStartModal(); } },
     { id: "som", icon: icf("cards"), name: "السوم", desc: "أوراق وسوم ومفاوضة: كل واحد معه 10,000، وصاحب أعلى سوم يفاوض، واللي يرفض يداقش (2 لين 8 لاعبين)", start: function () { somCreate(); } },
-    { id: "bara", icon: icf("users"), name: "برا السالفة", desc: "واحد ما يعرف السالفة: اسألوا بعض بالمايك وصوّتوا مين برا السالفة (3 لين 10 لاعبين)", start: function () { baraCreate(); } }
+    { id: "bara", icon: icf("users"), name: "برا السالفة", desc: "واحد ما يعرف السالفة: اسألوا بعض بالمايك وصوّتوا مين برا السالفة (3 لين 10 لاعبين)", start: function () { baraCreate(); } },
+    { id: "sabq", icon: icf("zap"), name: "من سبق لبق", desc: "كل واحد يكتب كلمة سرية، والكمبيوتر يضيف 3 وهمية، وبالدور تخمّنون صاحب كل كلمة، وآخر واحد ما انكشف يفوز (3 لين 10 لاعبين)", start: function () { sabqCreate(); } }
 ];
 function roomGameActive() {
-    return !!(roomState.game && roomState.game.active) || (typeof somActiveGame === "function" && somActiveGame()) || (typeof baraActiveGame === "function" && baraActiveGame());
+    return !!(roomState.game && roomState.game.active) || (typeof somActiveGame === "function" && somActiveGame()) || (typeof baraActiveGame === "function" && baraActiveGame()) || (typeof sabqActiveGame === "function" && sabqActiveGame());
 }
 
 function openRoomGamesModal() {
@@ -202,6 +203,7 @@ roomState.mics = Array(MIC_SLOTS).fill(null);
 roomState.game.active = false;
 if (typeof somActiveGame === "function" && somActiveGame()) somDo({ t: "close" }, true);
 if (typeof baraActiveGame === "function" && baraActiveGame()) baraDo({ t: "close" }, true);
+if (typeof sabqActiveGame === "function" && sabqActiveGame()) sabqDo({ t: "close" }, true);
 saveRoomState(["mics"]);
 alert("تم إنهاء البث المباشر وإغلاق الغرفة.");
 }

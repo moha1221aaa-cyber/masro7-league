@@ -192,6 +192,7 @@ function openRoomScreen(skipPush) {
     joinRoomPresence();
     if (typeof somWatch === "function") somWatch(true);
     if (typeof baraWatch === "function") baraWatch(true);
+    if (typeof sabqWatch === "function") sabqWatch(true);
     if (roomState.isLive && !agoraJoined) ensureAgoraJoined().catch(err => { agoraLastFail = Date.now(); console.error("تعذر الانضمام كمستمع لقناة أجورا:", err); });
     enableRoomAudio();
     renderRoomUI();
@@ -221,6 +222,7 @@ async function closeRoomScreen(fromPop) {
     leaveRoomPresence();
     if (typeof somWatch === "function") somWatch(false);
     if (typeof baraWatch === "function") baraWatch(false);
+    if (typeof sabqWatch === "function") sabqWatch(false);
     renderRoomCard();
     if (typeof screenAwake === "function") screenAwake("room", false);
 }

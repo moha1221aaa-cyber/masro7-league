@@ -399,6 +399,52 @@ await no("bara guess: empty receipt", ctx.p2.doc(V("u_p2")).set(vote(null, { g: 
 await no("bara guess: in someone else's name", ctx.p2.doc(V("u_fan")).set(vote(null, { g: "v1.r" })));
 await no("bara vote: player deletes his vote", ctx.p1.doc(V("u_p1")).delete());
 
+/* ===== من سبق لبق (19 ديسمبر 2026): الردهة، الكلمة المختومة، والتخمين وقت الدور بس ===== */
+const SABQ = "room/main/games/sabq";
+const sabq = extra => Object.assign({ active: true, gid: "sabc12345", phase: "lobby", hostUid: "u_admin", hostName: "محمد", pids: ["u_p1", "u_p2"],
+    players: { u_p1: bp("سعد"), u_p2: bp("فهد") }, subs: {}, words: [], plan: "", order: [], turn: 0, out: [], found: {}, g: null, last: null, owners: null, log: [], v: 3, at: 1 }, extra || {});
+await seed(SABQ, sabq());
+await ok("sabq: fan joins the lobby", ctx.fan.doc(SABQ).set(withP(sabq(), "u_fan", bp("مشاهد"))));
+await seed(SABQ, sabq());
+await no("sabq: fan joins with points", ctx.fan.doc(SABQ).set(withP(sabq(), "u_fan", bp("مشاهد", 3))));
+await no("sabq: fan joins as someone else", ctx.fan.doc(SABQ).set(withP(sabq(), "u_p3", bp("مشاهد"))));
+await no("sabq: fan joins and starts", ctx.fan.doc(SABQ).set(Object.assign(withP(sabq(), "u_fan", bp("مشاهد")), { phase: "write" })));
+await ok("sabq: player leaves the lobby", ctx.p2.doc(SABQ).set(sabq({ pids: ["u_p1"], players: { u_p1: bp("سعد") } })));
+await no("sabq: guest joins", ctx.guest.doc(SABQ).set(withP(sabq(), "u_fan", bp("مشاهد"))));
+const sw = extra => sabq(Object.assign({ phase: "write", pids: ["u_p1", "u_p2", "u_fan"], players: { u_p1: bp("سعد"), u_p2: bp("فهد"), u_fan: bp("مشاهد") } }, extra || {}));
+await seed(SABQ, sw());
+await ok("sabq: player writes his sealed word", ctx.p1.doc(SABQ).update({ subs: { u_p1: "v1.word" } }));
+await ok("sabq: player changes his word", ctx.p1.doc(SABQ).update({ subs: { u_p1: "v1.word2" } }));
+await no("sabq: player writes someone else's word", ctx.p1.doc(SABQ).update({ subs: { u_p1: "v1.word2", u_p2: "v1.fake" } }));
+await no("sabq: player wipes the words", ctx.p2.doc(SABQ).update({ subs: {} }));
+await no("sabq: not at the table", p3.doc(SABQ).update({ subs: { u_p1: "v1.word2", u_p3: "v1.x" } }));
+await no("sabq: empty word", ctx.fan.doc(SABQ).update({ subs: { u_p1: "v1.word2", u_p2: "v1.w", u_fan: "" } }));
+await no("sabq: player shows the words", ctx.p1.doc(SABQ).update({ phase: "guess" }));
+await seed(SABQ, sabq({ pids: ["u_p1", "u_p2"], phase: "lobby" }));
+await no("sabq: word before writing starts", ctx.p1.doc(SABQ).update({ subs: { u_p1: "v1.word" } }));
+const sg = extra => sw(Object.assign({ phase: "guess", words: ["أسد", "نمر", "غابة", "فهد", "قفص", "محمية"], plan: "v1.plan", order: ["u_p2", "u_p1", "u_fan"], turn: 1, out: [], found: {} }, extra || {}));
+await seed(SABQ, sg());
+await ok("sabq: player guesses on his turn", ctx.p1.doc(SABQ).update({ g: { by: "u_p1", i: 2, t: "u_fan" } }));
+await seed(SABQ, sg());
+await no("sabq: guess when it's not his turn", ctx.p2.doc(SABQ).update({ g: { by: "u_p2", i: 2, t: "u_fan" } }));
+await no("sabq: guess in someone else's name", ctx.p1.doc(SABQ).update({ g: { by: "u_p2", i: 2, t: "u_fan" } }));
+await no("sabq: guess himself", ctx.p1.doc(SABQ).update({ g: { by: "u_p1", i: 2, t: "u_p1" } }));
+await no("sabq: guess someone not at the table", ctx.p1.doc(SABQ).update({ g: { by: "u_p1", i: 2, t: "u_p3" } }));
+await no("sabq: guess a word out of range", ctx.p1.doc(SABQ).update({ g: { by: "u_p1", i: 9, t: "u_fan" } }));
+await no("sabq: guess with extra field", ctx.p1.doc(SABQ).update({ g: { by: "u_p1", i: 2, t: "u_fan", ok: true } }));
+await no("sabq: guess and score himself", ctx.p1.doc(SABQ).update({ g: { by: "u_p1", i: 2, t: "u_fan" }, players: { u_p1: bp("سعد", 5), u_p2: bp("فهد"), u_fan: bp("مشاهد") } }));
+await no("sabq: player judges", ctx.p1.doc(SABQ).update({ found: { "2": "u_fan" }, out: ["u_fan"] }));
+await no("sabq: player moves the turn", ctx.p1.doc(SABQ).update({ turn: 2 }));
+await seed(SABQ, sg({ found: { "2": "u_fan" }, out: ["u_fan"] }));
+await no("sabq: guess a found word", ctx.p1.doc(SABQ).update({ g: { by: "u_p1", i: 2, t: "u_p2" } }));
+await no("sabq: guess someone who's out", ctx.p1.doc(SABQ).update({ g: { by: "u_p1", i: 3, t: "u_fan" } }));
+await seed(SABQ, sg({ g: { by: "u_p1", i: 2, t: "u_fan" } }));
+await no("sabq: second guess while one is pending", ctx.p1.doc(SABQ).update({ g: { by: "u_p1", i: 3, t: "u_fan" } }));
+await ok("sabq: admin judges", ctx.admin.doc(SABQ).update({ g: null, turn: 2, v: 4 }));
+await seed(SABQ, sg({ turn: 2, out: ["u_fan"] }));
+await no("sabq: player who's out guesses", ctx.fan.doc(SABQ).update({ g: { by: "u_fan", i: 2, t: "u_p1" } }));
+await ok("sabq: everyone reads the table", ctx.guest.doc(SABQ).get());
+
 /* ===== الفقرة الرابعة "ضد وند": اللي في بال المتسابق (10 نوفمبر 2026) ===== */
 const DP = u => "duelPicks/" + u;
 const pk = extra => Object.assign({ bid: "round_2", cur: 0, cat: "دول", pick: "اليابان", at: Date.now() }, extra || {});
