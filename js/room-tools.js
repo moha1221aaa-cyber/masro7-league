@@ -130,10 +130,11 @@ async function adminToolsAction(action) {
     else if (action === "end") { if (await uiConfirm("إنهاء البث وإغلاق الغرفة للجميع؟")) endRoomBroadcast(); }
 }
 
-/* قائمة الألعاب: لإضافة لعبة جديدة مستقبلاً أضف عنصراً هنا بنفس الشكل { id, icon, name, desc, start } */
+/* قائمة الألعاب: لإضافة لعبة جديدة مستقبلاً أضف عنصراً هنا بنفس الشكل { id, icon, name, desc, start }.
+   hidden: true تخفيها من القائمة مؤقتاً والكود باقي (مسابقة الأسئلة والسوم، 19 ديسمبر 2026، طلب محمد) */
 const ROOM_GAMES = [
-    { id: "quiz", icon: icf("gamepad"), name: "مسابقة الأسئلة", desc: "تحدٍّ بين متسابقين بسؤال من قاعدة الأسئلة", start: function () { openGameStartModal(); } },
-    { id: "som", icon: icf("cards"), name: "السوم", desc: "أوراق وسوم ومفاوضة: كل واحد معه 10,000، وصاحب أعلى سوم يفاوض، واللي يرفض يداقش (2 لين 8 لاعبين)", start: function () { somCreate(); } },
+    { id: "quiz", hidden: true, icon: icf("gamepad"), name: "مسابقة الأسئلة", desc: "تحدٍّ بين متسابقين بسؤال من قاعدة الأسئلة", start: function () { openGameStartModal(); } },
+    { id: "som", hidden: true, icon: icf("cards"), name: "السوم", desc: "أوراق وسوم ومفاوضة: كل واحد معه 10,000، وصاحب أعلى سوم يفاوض، واللي يرفض يداقش (2 لين 8 لاعبين)", start: function () { somCreate(); } },
     { id: "bara", icon: icf("users"), name: "برا السالفة", desc: "واحد ما يعرف السالفة: اسألوا بعض بالمايك وصوّتوا مين برا السالفة (3 لين 10 لاعبين)", start: function () { baraCreate(); } },
     { id: "sabq", icon: icf("zap"), name: "من سبق لبق", desc: "كل واحد يكتب كلمة سرية، والكمبيوتر يضيف 3 وهمية، وبالدور تخمّنون صاحب كل كلمة، وآخر واحد ما انكشف يفوز (3 لين 10 لاعبين)", start: function () { sabqCreate(); } },
     { id: "najin", icon: icf("shield"), name: "آخر الناجين", desc: "كل جولة تختار بالسر: تعاون أو انفراد أو مخاطرة، وتتفاوضون بالمايك والوعد مو ملزم، واللي يوصل صفر يطلع (4 لين 12 لاعب)", start: function () { najinCreate(); } }
@@ -151,6 +152,7 @@ function openRoomGamesModal() {
     if (active) html += `<div class="game-note live">${ic("dot")} توجد لعبة جارية الآن</div>`;
     else if (!manage) html += `<div class="game-note">يختار المضيف اللعبة ويبدأها</div>`;
     ROOM_GAMES.forEach((g, i) => {
+        if (g.hidden) return;
         html += `
 <div class="game-row">
 <div class="game-row-ico">${g.icon}</div>

@@ -57,7 +57,8 @@ try {
     const sfx = pg => pg.evaluate(() => window.__sfx.slice());
     /* المنظم يفتح الطاولة من قائمة الألعاب */
     await host.evaluate(() => openRoomGamesModal());
-    await host.click("#roomGamesBody .game-row:nth-child(2) .game-row-btn");
+    check("السوم مخفية من قائمة الألعاب", await host.evaluate(() => ![...document.querySelectorAll("#roomGamesBody .game-row-name")].some(e => e.textContent === "السوم")));
+    await host.evaluate(() => startRoomGame(ROOM_GAMES.findIndex(g => g.id === "som")));
     check("الطاولة انفتحت (lobby)", !!await until(() => game() && game().phase === "lobby", 5000));
     check("شاشة الطاولة طلعت للمنظم", await until(() => host.evaluate(() => !!document.querySelector("#somScreen.open")), 3000));
     check("الشريط طلع في غرفة سعد", !!await until(() => p1.evaluate(() => !!document.querySelector(".som-pill")), 3000));
