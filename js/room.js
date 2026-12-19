@@ -149,12 +149,43 @@ function startPresenceListener() {
     if (!firebaseDB || presenceListener) return;
     presenceListener = firebaseDB.collection("room").doc("main").collection("presence").onSnapshot(snap => {
         cachedPresence = {};
-        snap.forEach(d => { cachedPresence[d.id] = d.data(); });
+        snap.forEach(d => { cachedPresence[d.id] = d.data({ serverTimestamps: "estimate" }); });
         presenceLoaded = true;
+        roomTrackJoins();
         renderRoomUI();
         if (typeof renderRoomCard === "function") renderRoomCard();
         renderParticipantsModalIfOpen();
     });
+}
+
+/* «فلان انضم للغرفة»: سطر في الشات عند كل جهاز (ما ينكتب في القاعدة).
+   أول قراءة للحاضرين ما تنعلن، وبعدها أي أحد يصير حاضر وما كان حاضر ينعلن. */
+let roomJoinSeen = null;
+let roomJoins = [];
+function presenceActiveIds() {
+    const now = Date.now(), out = new Set();
+    for (const [id, p] of Object.entries(cachedPresence)) {
+        const t = p.lastSeen && p.lastSeen.toMillis ? p.lastSeen.toMillis() : 0;
+        if (now - t < 45000) out.add(id);
+    }
+    return out;
+}
+function roomTrackJoins() {
+    const act = presenceActiveIds();
+    if (roomJoinSeen) {
+        const chat = (roomState && Array.isArray(roomState.chat)) ? roomState.chat : [];
+        const after = chat.length && typeof roomChatKey === "function" ? roomChatKey(chat[chat.length - 1]) : "";
+        act.forEach(id => {
+            if (roomJoinSeen.has(id) || id === myPresenceId()) return;
+            const name = String((cachedPresence[id] || {}).name || "ضيف").slice(0, 60);
+            roomJoins.push({ id, name, after, at: Date.now() });
+        });
+        if (roomJoins.length > 30) roomJoins = roomJoins.slice(-30);
+    }
+    roomJoinSeen = act;
+}
+function roomJoinHTML(j) {
+    return `<div class="room-chat-join"><span>${icf('users')}<b>${escapeHTML(j.name)}</b> انضم للغرفة</span></div>`;
 }
 
 function presentCount() {
@@ -295,6 +326,14 @@ html += `
 <div class="room-chat-messages" id="roomChatMessagesBox">
 `;
 
+const joinsAt = {};
+const joinKeys = new Set((roomState.chat || []).map(m => typeof roomChatKey === "function" ? roomChatKey(m) : ""));
+let joinsTop = "";
+roomJoins.forEach(j => {
+    if (j.after && joinKeys.has(j.after)) joinsAt[j.after] = (joinsAt[j.after] || "") + roomJoinHTML(j);
+    else if (!j.after) joinsTop += roomJoinHTML(j);
+});
+if (joinsTop) html += joinsTop;
 if(roomState.chat && roomState.chat.length > 0) {
 roomState.chat.forEach((msg, idx) => {
 let av = getPlayerAvatar(msg.senderName);
@@ -306,8 +345,10 @@ html += `
 <div class="room-chat-msg-body" role="button" tabindex="0" onclick="roomChatMenu(${idx})" aria-label="خيارات الرسالة">${escapeHTML(msg.text)}${msg.ed ? '<span class="room-chat-ed">معدّلة</span>' : ""}</div>
 </div>
 </div>`;
+const jk = typeof roomChatKey === "function" ? roomChatKey(msg) : "";
+if (joinsAt[jk]) html += joinsAt[jk];
 });
-} else {
+} else if (!joinsTop) {
 html += `<div class="room-chat-empty">ما فيه رسائل للحين، ابدأ السالفة!</div>`;
 }
 

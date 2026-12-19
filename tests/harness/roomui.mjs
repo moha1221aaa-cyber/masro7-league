@@ -122,6 +122,25 @@ try {
         }
         await pg.context().close();
     }
+    /* «فلان انضم للغرفة»: المنظم فاتح الغرفة، ويدخل سعد من جهاز ثاني */
+    {
+        for (const k of [...db.docs.keys()]) if (k.startsWith("room/main/presence/")) db.docs.delete(k);   /* الأجهزة اللي قبل انقفلت */
+        const h = await device(browser, db, "host", { live: "none", viewport: { width: 360, height: 740 } });
+        await until(() => h.evaluate(() => !!currentUser && roomStateLoaded && roomState.isLive), 10000);
+        await h.evaluate(() => { try { localStorage.setItem("masro7RoomAccess", "123456"); } catch (e) {} openRoomScreen(); });
+        await sleep(1500);
+        check("اللي كانوا موجودين قبل ما ينعلنون", await h.evaluate(() => document.querySelectorAll(".room-chat-join").length === 0));
+        const g = await device(browser, db, "p1", { live: "none", viewport: { width: 360, height: 740 } });
+        await until(() => g.evaluate(() => !!currentUser && roomStateLoaded && roomState.isLive), 10000);
+        const gname = await g.evaluate(() => { try { localStorage.setItem("masro7RoomAccess", "123456"); } catch (e) {} openRoomScreen(); return (currentUserDocData && currentUserDocData.name) || ""; });
+        const line = await until(() => h.evaluate(() => { const e = document.querySelector(".room-chat-join"); return e ? e.textContent.trim() : null; }), 6000);
+        check("المنظم يشوف «فلان انضم للغرفة»", !!line && line.includes("انضم للغرفة") && (!gname || line.includes(gname)), line);
+        check("سطر الانضمام آخر الشات", await h.evaluate(() => { const b = document.getElementById("roomChatMessagesBox"); return !!b && b.lastElementChild.classList.contains("room-chat-join"); }));
+        await sleep(1000);
+        check("اللي دخل ما ينعلن عنده نفسه", await g.evaluate(() => ![...document.querySelectorAll(".room-chat-join")].some(e => e.textContent.includes((currentUserDocData && currentUserDocData.name) || "@@"))));
+        await h.screenshot({ path: out + "/join.png" });
+        await g.context().close(); await h.context().close();
+    }
 } finally {
     await browser.close(); srv.close();
 }

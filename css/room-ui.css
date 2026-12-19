@@ -219,3 +219,7 @@
 #roomScreen .room-chat-msg.mine .room-chat-msg-body{background:linear-gradient(180deg,rgba(74,92,255,.75),rgba(42,58,208,.75));border-color:rgba(255,255,255,.22);}
 #roomScreen .room-chat-ed{display:inline-block;margin-inline-start:6px;font-size:10.5px;color:#c7cdf0;opacity:.85;}
 .rsm-msg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;max-width:220px;}
+#roomScreen .room-chat-join{display:flex;justify-content:center;margin:2px 0;}
+#roomScreen .room-chat-join span{display:inline-flex;align-items:center;gap:5px;max-width:92%;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:#c9d0ff;font-size:12px;line-height:1.5;}
+#roomScreen .room-chat-join .icf{width:14px;height:14px;color:#6ee7a0;flex-shrink:0;}
+#roomScreen .room-chat-join b{color:#fff;font-weight:800;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
