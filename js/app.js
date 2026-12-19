@@ -66,6 +66,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 isAdmin = (user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
                 if (isAdmin) setTimeout(() => { if (typeof recResume === "function") recResume(); }, 6000);   /* تسجيل بث باقي في الجهاز (record.js) */
                 listenToUserProfileDoc(user.uid);
+                if (typeof pushAfterLogin === "function") pushAfterLogin();   /* الإشعارات والجوال مقفول (push.js) */
                 loadPredictions();
             } else {
                 isAdmin = false;

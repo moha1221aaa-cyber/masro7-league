@@ -206,6 +206,7 @@ function bcNotifyChanges(prev, next) {
         if (!x || bcIsStale(x)) return;
         const mine = currentUser && x.hostUid === currentUser.uid;
         const url = "/?live=" + encodeURIComponent(id);
+        if (mine && isAdmin && id !== BC_REH && typeof pushSendOnce === "function") bcPushChanges(id, x, p, url);
         if (x.status === "scheduled" && (!p || p.status !== "scheduled") && !mine)
             notify("بث جديد مجدول 📅", `بث الجولة ${x.round} يبدأ الساعة ${bcTimeLabel(x.startAt || 0)}`, "sch_" + id + "_" + x.startAt, url);
         if (x.status === "live" && (!p || p.status !== "live") && !mine)
@@ -215,6 +216,19 @@ function bcNotifyChanges(prev, next) {
         if (currentUser && o && x.status === "live" && (bcSideUids(o, 1).indexOf(currentUser.uid) !== -1 || bcSideUids(o, 2).indexOf(currentUser.uid) !== -1) && x.scene === "intro" && (!p || p.cur !== x.cur || p.scene !== "intro") && openLiveId !== id)
             notify("دورك الحين! 🎯", `مواجهتك ضد ${bcSideUids(o, 1).indexOf(currentUser.uid) !== -1 ? o.p2 : o.p1} بدأت في البث. ادخل واضغط جاهز`, "turn_" + id + "_" + x.cur, url);
     });
+}
+
+/* جهاز المنظم يرسل نفس الإشعارات للجوالات المقفولة (push.js): البث بدأ أو انجدول للكل، ودورك لأصحاب المواجهة */
+function bcPushChanges(id, x, p, url) {
+    if (x.status === "scheduled" && (!p || p.status !== "scheduled"))
+        pushSendOnce({ title: "بث جديد مجدول 📅", body: `بث الجولة ${x.round} يبدأ الساعة ${bcTimeLabel(x.startAt || 0)}`, url, tag: "sch_" + id + "_" + x.startAt }, "all");
+    if (x.status === "live" && (!p || p.status !== "live"))
+        pushSendOnce({ title: "البث بدأ 🔴", body: `بث الجولة ${x.round} من دوري بنو مسروح للنخبة مباشر الحين`, url, tag: "live_" + id + "_" + (x.startedAt || x.sceneAt || "") }, "all");
+    const o = bcCur(x);
+    if (o && x.status === "live" && x.scene === "intro" && (!p || p.cur !== x.cur || p.scene !== "intro")) {
+        const to = bcSideUids(o, 1).concat(bcSideUids(o, 2)).filter(u => u && !/^bot_/.test(u));
+        if (to.length) pushSendOnce({ title: "دورك الحين! 🎯", body: `مواجهة ${o.p1} ضد ${o.p2} بدأت في البث. ادخل واضغط جاهز`, url, tag: "turn_" + id + "_" + x.cur }, to);
+    }
 }
 
 function renderLiveBars() {
@@ -231,6 +245,7 @@ function renderLiveBars() {
 <span class="dot"></span>
 <span class="lb-txt">بث الجولة ${escapeHTML(String(d.round))} · ${info}</span>
 <span class="lb-go">${ic("volume-2")} ${d.status === "scheduled" ? "ادخل" : "استمع"}</span>
+${isAdmin && d.status === "live" ? `<button class="lb-end lb-inv" onclick="event.stopPropagation();pushInvite('live',this.closest('.live-bar').dataset.id)" aria-label="ادعُ الحضور">ادعُ</button>` : ""}
 ${isAdmin ? `<button class="lb-end" onclick="event.stopPropagation();bcEndOther(this.closest('.live-bar').dataset.id)" aria-label="إنهاء البث">إنهاء</button>` : ""}
 </div>`;
     });

@@ -644,6 +644,28 @@ await ok("rx: guest reads the summary", ctx.guest.doc("room/main/liveRx/round_2"
 await no("rx: viewer writes a recording", ctx.fan.doc("liveSecrets/rec_1").set({ x: 1 }));
 await no("rx: viewer reads recordings list", ctx.fan.doc("liveSecrets/_recs").get());
 
+/* ===== أجهزة الإشعارات Web Push (19 ديسمبر 2026) ===== */
+const PS = u => "pushSubs/" + u;
+const dev = extra => Object.assign({ e: "https://fcm.googleapis.com/fcm/send/abc", k: "BKey", a: "auth1", at: Date.now() }, extra || {});
+await ok("push: user saves own device", ctx.fan.doc(PS("u_fan")).set({ subs: [dev()], off: ["res"], at: Date.now() }));
+await ok("push: user reads own devices", ctx.fan.doc(PS("u_fan")).get());
+await ok("push: user saves 5 devices", ctx.fan.doc(PS("u_fan")).set({ subs: [dev(), dev({ a: "2" }), dev({ a: "3" }), dev({ a: "4" }), dev({ a: "5" })], off: [], at: Date.now() }));
+await no("push: 6 devices", ctx.fan.doc(PS("u_fan")).set({ subs: [dev(), dev(), dev(), dev(), dev(), dev()], off: [], at: Date.now() }));
+await no("push: device with extra field", ctx.fan.doc(PS("u_fan")).set({ subs: [dev({ x: 1 })], off: [], at: Date.now() }));
+await no("push: endpoint not https", ctx.fan.doc(PS("u_fan")).set({ subs: [dev({ e: "http://evil.test/x" })], off: [], at: Date.now() }));
+await no("push: extra top field", ctx.fan.doc(PS("u_fan")).set({ subs: [], off: [], at: Date.now(), admin: true }));
+await no("push: writes someone else's devices", ctx.p1.doc(PS("u_fan")).set({ subs: [dev()], off: [], at: Date.now() }));
+await no("push: reads someone else's devices", ctx.p1.doc(PS("u_fan")).get());
+await no("push: guest writes", ctx.guest.doc(PS("u_guest")).set({ subs: [dev()], off: [], at: Date.now() }));
+await no("push: user lists all devices", ctx.fan.collection("pushSubs").get());
+await ok("push: admin lists all devices", ctx.admin.collection("pushSubs").get());
+await ok("push: admin removes a dead device", ctx.admin.doc(PS("u_fan")).update({ subs: [] }));
+await ok("push: user deletes own doc", ctx.fan.doc(PS("u_fan")).delete());
+await ok("push: guest reads public key", ctx.guest.doc("room/main/pushKey/vapid").get());
+await no("push: user writes public key", ctx.fan.doc("room/main/pushKey/vapid").set({ pub: "x" }));
+await no("push: user reads private key", ctx.fan.doc("liveSecrets/_vapid").get());
+await ok("push: admin writes private key", ctx.admin.doc("liveSecrets/_vapid").set({ jwk: "{}", pub: "x", at: 1 }));
+
 await env.cleanup();
 if (failed) { console.log(failed + " failed"); process.exit(1); }
 console.log("all passed");

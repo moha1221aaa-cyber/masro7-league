@@ -124,6 +124,7 @@ function openAdminToolsModal() {
     const body = document.getElementById("roomAdminToolsBody");
     if (!body) return;
     body.innerHTML = `
+<button class="tool-row" onclick="adminToolsAction('invite')"><span class="tr-ico">${icf("bell")}</span> ادعُ الحضور</button>
 <button class="tool-row" onclick="adminToolsAction('settings')"><span class="tr-ico">${icf("sliders")}</span> إعدادات الغرفة</button>
 <button class="tool-row" onclick="adminToolsAction('qbank')"><span class="tr-ico">${icf("book")}</span> إدارة قاعدة الأسئلة</button>
 <button class="tool-row" onclick="adminToolsAction('clear')"><span class="tr-ico">${icf("mic-off")}</span> تفريغ كل المايكات</button>
@@ -134,7 +135,8 @@ function openAdminToolsModal() {
 async function adminToolsAction(action) {
     if (!isAdmin) return;
     closeAllModalsDirectly();
-    if (action === "settings") openRoomSettings();
+    if (action === "invite") pushInvite("room");
+    else if (action === "settings") openRoomSettings();
     else if (action === "qbank") openQBankModal();
     else if (action === "clear") clearAllMics();
     else if (action === "end") { if (await uiConfirm("إنهاء البث وإغلاق الغرفة للجميع؟")) endRoomBroadcast(); }
@@ -240,7 +242,6 @@ function openRoomGamesModal() {
     const manage = canManageRoom() && roomState.isLive;
     let html = "";
     if (active) html += `<div class="game-note live">${ic("dot")} توجد لعبة جارية الآن</div>`;
-    else if (!manage) html += `<div class="game-note">يختار المضيف اللعبة ويبدأها</div>`;
     ROOM_GAMES.forEach((g, i) => {
         if (g.hidden) return;
         html += `
@@ -248,7 +249,6 @@ function openRoomGamesModal() {
 <div class="game-row-ico">${g.icon}</div>
 <div class="game-row-info">
 <div class="game-row-name">${escapeHTML(g.name)}</div>
-<div class="game-row-desc">${escapeHTML(g.desc)}</div>
 </div>
 <button class="game-row-btn" ${(manage && !active) ? `onclick="startRoomGame(${i})"` : "disabled"}>ابدأ</button>
 </div>
@@ -283,6 +283,7 @@ joinVoiceChannel("masro7_main_room", currentUser.uid).catch(() => {
     }
 });
 saveRoomState(["mics"]);
+if (typeof pushSendOnce === "function") pushSendOnce({ title: "الغرفة الصوتية مباشرة 🎙️", body: roomState.hostName + " فتح " + (typeof roomName === "function" ? roomName() : "الغرفة") + "، ادخل وشارك", url: "/", tag: "room_" + Date.now() }, "all");
 alert("تم بدء البث الصوتي المباشر بنجاح!");
 }
 

@@ -2,12 +2,12 @@
    - يخزن الصفحة الرئيسية والشعار مؤقتاً ليفتح الموقع بسرعة حتى مع نت ضعيف.
    - لا يخزن بيانات الدوري نفسها (النتائج، الشات، الغرفة)، فهذي دائماً تجي محدثة من الإنترنت.
    - رقم الإصدار CACHE_NAME: لازم يتغيّر مع كل تحديث كبير للموقع حتى يحمّل الأجهزة النسخة الجديدة. */
-const CACHE_NAME = "masro7-shell-v105";
+const CACHE_NAME = "masro7-shell-v106";
 /* أصوات البث (audio/*.mp3) في مخزن لحالها، تنقرا منه أول (بدون نت)، وما ينمسح مع تحديث الموقع.
    لو تغيّر ملف صوت بنفس الاسم: غيّر الرقم هنا وفي AUDIO_CACHE حق cinema.js */
 const AUDIO_CACHE = "masro7-audio-v1";
 /* ملفات الموقع الأساسية (الشكل في css/ والكود في js/) */
-const SHELL_FILES = ["/", "/index.html", "/logo.png", "/icon-192.png", "/manifest.json", "/css/main.css", "/css/room.css", "/css/design.css", "/css/room-ui.css", "/css/som.css", "/css/bara.css", "/css/sabq.css", "/css/najin.css", "/css/jabha.css", "/css/shifra.css", "/css/dialogs.css", "/css/spages.css", "/css/vivid.css", "/css/broadcast.css", "/css/segments.css", "/js/core.js", "/js/prefs.js", "/js/pwa.js", "/js/wake.js", "/js/dialogs.js", "/js/spages.js", "/js/config.js", "/js/voice.js", "/js/app.js", "/js/notifications.js", "/js/predictions.js", "/js/league.js", "/js/knockout.js", "/js/account.js", "/js/videos.js", "/js/room.js", "/js/room-tools.js", "/js/room-screen.js", "/js/som.js", "/js/bara.js", "/js/sabq.js", "/js/najin.js", "/js/jabha.js", "/js/shifra.js", "/js/broadcast/engine.js", "/js/broadcast/presenter.js", "/js/broadcast/studio.js", "/js/broadcast/predict.js", "/js/broadcast/cinema.js", "/js/broadcast/tv.js", "/js/broadcast/show.js", "/js/broadcast/segments.js", "/js/broadcast/bots.js", "/js/broadcast/duel.js", "/js/sfx-catalog.js", "/js/sfx.js", "/js/broadcast/voice.js", "/js/broadcast/screen.js", "/js/broadcast/react.js", "/js/broadcast/record.js", "/js/broadcast/var.js", "/js/broadcast/amic.js", "/js/ai.js", "/js/mstats.js", "/js/menu.js"];
+const SHELL_FILES = ["/", "/index.html", "/logo.png", "/icon-192.png", "/manifest.json", "/css/main.css", "/css/room.css", "/css/design.css", "/css/room-ui.css", "/css/som.css", "/css/bara.css", "/css/sabq.css", "/css/najin.css", "/css/jabha.css", "/css/shifra.css", "/css/dialogs.css", "/css/spages.css", "/css/vivid.css", "/css/broadcast.css", "/css/segments.css", "/js/core.js", "/js/prefs.js", "/js/pwa.js", "/js/wake.js", "/js/dialogs.js", "/js/spages.js", "/js/config.js", "/js/voice.js", "/js/app.js", "/js/notifications.js", "/js/push.js", "/js/predictions.js", "/js/league.js", "/js/knockout.js", "/js/account.js", "/js/videos.js", "/js/room.js", "/js/room-tools.js", "/js/room-screen.js", "/js/som.js", "/js/bara.js", "/js/sabq.js", "/js/najin.js", "/js/jabha.js", "/js/shifra.js", "/js/broadcast/engine.js", "/js/broadcast/presenter.js", "/js/broadcast/studio.js", "/js/broadcast/predict.js", "/js/broadcast/cinema.js", "/js/broadcast/tv.js", "/js/broadcast/show.js", "/js/broadcast/segments.js", "/js/broadcast/bots.js", "/js/broadcast/duel.js", "/js/sfx-catalog.js", "/js/sfx.js", "/js/broadcast/voice.js", "/js/broadcast/screen.js", "/js/broadcast/react.js", "/js/broadcast/record.js", "/js/broadcast/var.js", "/js/broadcast/amic.js", "/js/ai.js", "/js/mstats.js", "/js/menu.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -38,6 +38,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/agora-token") ||
     url.pathname.startsWith("/tts") ||
     url.pathname.startsWith("/time") ||
+    url.pathname.startsWith("/push") ||
     url.pathname.startsWith("/media/") ||
     req.headers.get("accept")?.includes("text/event-stream")
   ) {
@@ -98,6 +99,16 @@ self.addEventListener("fetch", (event) => {
       })
       .catch(() => caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("/index.html") : undefined)))
   );
+});
+
+/* 19 ديسمبر 2026: إشعار من السيرفر (functions/push.js) يوصل والجوال مقفول.
+   لازم يطلع إشعار مع كل رسالة (الآيفون يوقف الإشعارات لو ما طلع). نفس tag يبدّل القديم بدل ما يتكرر */
+self.addEventListener("push", (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : "" }; }
+  const opt = { body: d.body || "", icon: "/logo.png", badge: "/icon-192.png", lang: "ar", dir: "rtl", data: { url: d.url || "/" }, vibrate: [120, 60, 120] };
+  if (d.tag) { opt.tag = d.tag; opt.renotify = /_inv_/.test(d.tag); }
+  event.waitUntil(self.registration.showNotification(d.title || "دوري بنو مسروح للنخبة", opt));
 });
 
 /* الضغط على الإشعار: يفتح الموقع (أو البث) ويرجع للتبويب المفتوح لو موجود */

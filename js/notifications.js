@@ -14,9 +14,12 @@ function renderNotifBell() {
     b.title = on ? "الإشعارات مفعّلة (اضغط للإيقاف)" : "تفعيل الإشعارات";
 }
 async function enableNotifications() {
+    /* الآيفون من سفاري: الإشعارات تحتاج الموقع على الشاشة الرئيسية (push.js) */
+    if (typeof pushIsIOS === "function" && pushIsIOS() && !pushStandalone()) return pushIOSGuide();
+    if (typeof pushIsIOS === "function" && pushIsIOS() && !("PushManager" in window)) return alert("الإشعارات تحتاج iOS 16.4 أو أحدث. حدّث جوالك من الإعدادات ← عام ← تحديث البرنامج.");
     if (!("Notification" in window) || !("serviceWorker" in navigator)) return alert("المتصفح هذا ما يدعم الإشعارات. جرّب من متصفح Chrome، أو ثبّت الموقع كتطبيق.");
     if (notifOn()) {
-        if (await uiConfirm("الإشعارات مفعّلة. تبي توقفها؟")) { try { localStorage.setItem("notifOff", "1"); } catch (e) {} renderNotifBell(); }
+        if (await uiConfirm("الإشعارات مفعّلة. تبي توقفها؟")) { try { localStorage.setItem("notifOff", "1"); } catch (e) {} renderNotifBell(); if (typeof pushDrop === "function") pushDrop(); }
         return;
     }
     if (Notification.permission === "denied") {
@@ -26,7 +29,8 @@ async function enableNotifications() {
         if (permission === "granted") {
             try { localStorage.removeItem("notifOff"); } catch (e) {}
             renderNotifBell();
-            notify("تم تفعيل الإشعارات ✅", "بيوصلك إشعار لما تنسجل نتيجة، أو يبدأ بث، أو يجي دورك.", "welcome", "/", true);
+            if (typeof pushSync === "function") pushSync(true);
+            notify("تم تفعيل الإشعارات ✅", "بيوصلك إشعار لما تنفتح الغرفة، أو يبدأ بث، أو يجي دورك، أو توصلك دعوة، حتى لو جوالك مقفول.", "welcome", "/", true);
         } else {
             alert("ما تم تفعيل الإشعارات.");
         }

@@ -1185,3 +1185,5 @@ body.live-open #mainHeader *,body.live-open .section *,body.room-open #mainHeade
 .amic-p button{width:auto;}
 .amic-head .var-x{margin:0;width:30px;height:30px;padding:0;flex:none;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;display:inline-flex;align-items:center;justify-content:center;}
 .amic-head .var-x .ic{width:16px;height:16px;}
+/* زر «ادعُ» في شريط البث للمنظم (push.js) */
+.live-bar .lb-inv{background:#14532d;color:#bbf7d0;border-color:#16a34a;}

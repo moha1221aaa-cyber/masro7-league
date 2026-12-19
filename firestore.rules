@@ -425,6 +425,28 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // أجهزة الإشعارات (Web Push، 19 ديسمبر 2026): كل حساب أجهزته (لين 5) والأنواع اللي قفلها.
+    // صاحبها يقرا ويكتب ويحذف، والمنظم يقرا (عشان /push يرسل بتوكنه) ويشيل الأجهزة المنتهية.
+    function pushDevOk(x) {
+      return x is map && x.keys().hasOnly(['e', 'k', 'a', 'at'])
+        && x.e is string && x.e.size() <= 800 && x.e.matches('https://.*')
+        && x.k is string && x.k.size() <= 200 && x.a is string && x.a.size() <= 64
+        && (!('at' in x) || x.at is number);
+    }
+    function pushSubOk(d) {
+      return d.keys().hasOnly(['subs', 'off', 'at']) && d.subs is list && d.subs.size() <= 5
+        && (d.subs.size() < 1 || pushDevOk(d.subs[0])) && (d.subs.size() < 2 || pushDevOk(d.subs[1]))
+        && (d.subs.size() < 3 || pushDevOk(d.subs[2])) && (d.subs.size() < 4 || pushDevOk(d.subs[3]))
+        && (d.subs.size() < 5 || pushDevOk(d.subs[4]))
+        && (!('off' in d) || (d.off is list && d.off.size() <= 4))
+        && (!('at' in d) || d.at is number);
+    }
+    match /pushSubs/{uid} {
+      allow read, delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if (signedIn() && request.auth.uid == uid && pushSubOk(request.resource.data))
+        || (isAdmin() && request.resource.data.keys().hasOnly(['subs', 'off', 'at']));
+    }
+
     // أجوبة البث الأصلية وبنك أسئلة الغرفة (_roombank) والأسئلة: للمنظم بس
     match /liveSecrets/{id} {
       allow read, write: if isAdmin();

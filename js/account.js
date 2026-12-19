@@ -504,6 +504,7 @@ async function acDeleteAccount() {
         const pr = await db.collection("predictions").where("userId", "==", uid).get();
         await Promise.all(pr.docs.map(d => d.ref.delete().catch(() => {})));
         await db.collection("contacts").doc(uid).delete().catch(() => {});
+        await db.collection("pushSubs").doc(uid).delete().catch(() => {});   /* أجهزة الإشعارات (push.js) */
         await db.collection("users").doc(uid).delete();
         await currentUser.delete();
         closeAllModalsDirectly();
@@ -613,7 +614,8 @@ firebaseAuth.sendPasswordResetEmail(email, { url: location.origin + "/" })
 .finally(() => { if(btn) btn.disabled = false; });
 }
 
-function handleLogout() {
+async function handleLogout() {
+if (typeof pushDrop === "function") await Promise.race([pushDrop(), new Promise(r => setTimeout(r, 2000))]);   /* إشعارات الحساب ما توصل هالجهاز بعد الخروج */
 firebaseAuth.signOut().then(() => {
 alert("تم تسجيل الخروج بنجاح");
 closeAllModalsDirectly();

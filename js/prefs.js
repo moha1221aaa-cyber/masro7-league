@@ -24,6 +24,7 @@ function prefSet(k, v) {
     PREFS[k] = v;
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch (e) {}
     prefsApply();
+    if (/^n_/.test(k) && typeof pushSync === "function") pushSync(true);   /* الأنواع الموقفة توصل للسيرفر (push.js) */
 }
 function prefsReset() {
     PREFS = Object.assign({}, PREFS_DEF);
