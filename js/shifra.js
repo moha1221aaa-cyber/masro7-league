@@ -192,13 +192,13 @@ function shifraMyName() {
 function shifraActiveGame() { return !!(shifraState && shifraState.active); }
 if (typeof ROOM_GATES !== "undefined") ROOM_GATES.push(() => shifraGateFor(shifraState, shifraMe()));
 
-async function shifraDo(a, quiet) {
+async function shifraDo(a, quiet, as) {
     if (!firebaseDB || !currentUser) { roomToast("سجّل دخولك أول", "lock"); return null; }
     const ref = shifraRef();
     try {
         const out = await firebaseDB.runTransaction(async tx => {
             const snap = await tx.get(ref);
-            const r = shifraReduce(snap.exists ? snap.data() : null, a, { uid: currentUser.uid, now: shifraNow(), host: !!isAdmin });
+            const r = shifraReduce(snap.exists ? snap.data() : null, a, { uid: as || currentUser.uid, now: shifraNow(), host: !!isAdmin });
             if (!r.err) tx.set(ref, JSON.parse(JSON.stringify(r.s)));
             return r;
         });
@@ -464,6 +464,7 @@ function shifraActHTML(s) {
     if (s.phase === "clue" && s.lead[s.turn] === me) h += `<button class="som-b gold" onclick="shifraSendClue()" ${shifraBusy ? "disabled" : ""}>${ic("check")} أرسل التلميح</button>`;
     if (shifraCanGuess(s)) h += `<div class="som-btns"><button class="som-b gold" onclick="shifraGuess(shifraPick)" ${shifraPick >= 0 && !shifraBusy ? "" : "disabled"}>${ic("check")} ${shifraPick >= 0 ? "اختر: " + escapeHTML(s.words[shifraPick]) : "اضغط كلمة"}</button><button class="som-b ghost" onclick="shifraGuess(-1)" ${shifraBusy ? "disabled" : ""}>نوقف</button></div>`;
     if (isAdmin) {
+        if (s.phase === "lobby" && typeof gbLobbyHTML === "function") h += gbLobbyHTML("shifra", s);
         const nb = shifraTeam(s, "b").length, nr = shifraTeam(s, "r").length;
         if (s.phase === "lobby") h += `<button class="som-b brand" onclick="shifraHostStart()" ${nb >= SHIFRA.MIN_T && nr >= SHIFRA.MIN_T && !shifraBusy ? "" : "disabled"}>${ic("rocket")} ابدأ (${nb} ضد ${nr})</button>`;
         let b = "";

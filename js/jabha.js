@@ -159,13 +159,13 @@ function jabhaMyName() {
 function jabhaActiveGame() { return !!(jabhaState && jabhaState.active); }
 if (typeof ROOM_GATES !== "undefined") ROOM_GATES.push(() => jabhaGateFor(jabhaState, jabhaMe()));
 
-async function jabhaDo(a, quiet) {
+async function jabhaDo(a, quiet, as) {
     if (!firebaseDB || !currentUser) { roomToast("سجّل دخولك أول", "lock"); return null; }
     const ref = jabhaRef();
     try {
         const out = await firebaseDB.runTransaction(async tx => {
             const snap = await tx.get(ref);
-            const r = jabhaReduce(snap.exists ? snap.data() : null, a, { uid: currentUser.uid, now: jabhaNow(), host: !!isAdmin });
+            const r = jabhaReduce(snap.exists ? snap.data() : null, a, { uid: as || currentUser.uid, now: jabhaNow(), host: !!isAdmin });
             if (!r.err) tx.set(ref, JSON.parse(JSON.stringify(r.s)));
             return r;
         });
@@ -435,6 +435,7 @@ function jabhaActHTML(s) {
         h += `<button class="som-b gold" onclick="jabhaConfirm()" ${ok && !jabhaBusy ? "" : "disabled"}>${ic("check")} ثبّت التوزيع</button>`;
     }
     if (isAdmin) {
+        if (s.phase === "lobby" && typeof gbLobbyHTML === "function") h += gbLobbyHTML("jabha", s);
         const nb = jabhaTeam(s, "b").length, nr = jabhaTeam(s, "r").length;
         if (s.phase === "lobby") h += `<button class="som-b brand" onclick="jabhaHostStart()" ${nb && nr ? "" : "disabled"}>${ic("rocket")} ابدأ (${nb} ضد ${nr})</button>`;
         else if (s.phase === "plan") {

@@ -235,7 +235,7 @@ return { url: userData.photoURL, isVerified: true };
 }
 }
 let cleanName = (playerName || "P").trim();
-let firstChar = cleanName.charAt(0);
+let firstChar = Array.from(cleanName)[0] || "P"; /* Array.from: الإيموجي حرف واحد (charAt يقصه نص ويخرب encodeURIComponent) */
 let encoded = encodeURIComponent(firstChar);
 let defaultUrl = `https://ui-avatars.com/api/?name=${encoded}&length=1&background=2563eb&color=ffffff&bold=true&size=128`;
 return { url: defaultUrl, isVerified: !!linkedUid };

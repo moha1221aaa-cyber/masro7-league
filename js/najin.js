@@ -153,13 +153,13 @@ function najinMyName() {
 }
 function najinActiveGame() { return !!(najinState && najinState.active); }
 
-async function najinDo(a, quiet) {
+async function najinDo(a, quiet, as) {
     if (!firebaseDB || !currentUser) { roomToast("سجّل دخولك أول", "lock"); return null; }
     const ref = najinRef();
     try {
         const out = await firebaseDB.runTransaction(async tx => {
             const snap = await tx.get(ref);
-            const r = najinReduce(snap.exists ? snap.data() : null, a, { uid: currentUser.uid, now: najinNow(), host: !!isAdmin });
+            const r = najinReduce(snap.exists ? snap.data() : null, a, { uid: as || currentUser.uid, now: najinNow(), host: !!isAdmin });
             if (!r.err) tx.set(ref, JSON.parse(JSON.stringify(r.s)));
             return r;
         });
@@ -454,6 +454,7 @@ function najinActHTML(s) {
         h += `<button class="som-b gold" onclick="najinConfirm()" ${najinSel && !najinBusy ? "" : "disabled"}>${ic("check")} ${najinSel ? "أكّد: " + NAJIN_CH[najinSel] + (najinSel === "risk" ? " بـ " + najinBet : "") : "اختار قرارك"}</button>`;
     }
     if (isAdmin) {
+        if (s.phase === "lobby" && typeof gbLobbyHTML === "function") h += gbLobbyHTML("najin", s);
         if (s.phase === "lobby") h += `<button class="som-b brand" onclick="najinHostStart()" ${s.pids.length >= NAJIN.MIN_P ? "" : "disabled"}>${ic("rocket")} ابدأ اللعبة (${s.pids.length} لاعبين)</button>`;
         else if (s.phase === "pick") {
             const all = najinAlive(s).every(u => (s.picked || []).indexOf(u) !== -1);

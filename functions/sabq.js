@@ -28,6 +28,9 @@ const json = (status, obj) => new Response(JSON.stringify(obj), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
 });
 const isAdmin = u => !!u && String(u.email || "").toLowerCase() === ADMIN_EMAIL;
+/* اللاعبين الوهميين (js/gamebots.js): المنظم بس يتصرف باسم bot_<رقم>، عشان يجرّب اللعبة بروحه */
+const BOT_RE = /^bot_\d{1,2}$/;
+const actor = (b, user) => isAdmin(user) && BOT_RE.test(String((b && b.as) || "")) ? String(b.as) : user.uid;
 
 async function overLimit(url, action, who) {
   const slot = Math.floor(Date.now() / 60000);
@@ -100,10 +103,11 @@ async function doWord(env, b, user) {
   if (!word) return json(400, { error: "اكتب كلمة (لين " + SABQ.MAXW + " حرف)" });
   const d = await gameDoc(gid, "write");
   if (!d) return json(409, { error: "مو وقت كتابة الكلمات" });
-  if ((d.pids || []).indexOf(user.uid) === -1) return json(403, { error: "ما أنت في الطاولة" });
+  const who = actor(b, user);
+  if ((d.pids || []).indexOf(who) === -1) return json(403, { error: "ما أنت في الطاولة" });
   const key = await sealKey(env);
   if (!key) return json(503, { error: "الختم مو مضبوط في السيرفر" });
-  return json(200, { seal: await seal(key, sealId(gid), "w", JSON.stringify({ u: user.uid, w: word })) });
+  return json(200, { seal: await seal(key, sealId(gid), "w", JSON.stringify({ u: who, w: word })) });
 }
 
 async function doDeal(env, b, user, ai) {
@@ -131,7 +135,7 @@ async function doMine(env, b, user) {
   if (!d) return json(409, { error: "مو وقت اللعب" });
   const p = await planOf(env, d);
   if (!p) return json(500, { error: "ما قدرت أفتح اللعبة" });
-  return json(200, { i: p.o.indexOf(user.uid) });
+  return json(200, { i: p.o.indexOf(actor(b, user)) });
 }
 
 async function doJudge(env, b, user) {

@@ -134,3 +134,17 @@
 }
 /* زر داخل المحتوى (أرسل التخمين) ما يتمدد طول */
 .bara-body .som-b{flex:0 0 auto;}
+
+/* ===== اللاعبين الوهميين (js/gamebots.js): أزرار الردهة للمنظم، وفقاعة كلامهم على شاشته ===== */
+.gb-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;margin:0 0 8px;padding:8px;border-radius:14px;border:1px dashed rgba(138,149,255,.45);background:rgba(74,92,255,.08);}
+.gb-lbl{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--text-2,#b3bcf2);}
+.gb-lbl .ic{width:14px;height:14px;}
+.gb-b{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(138,149,255,.5);background:rgba(74,92,255,.18);color:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;}
+.gb-b .ic{width:14px;height:14px;}
+.gb-b.off{background:transparent;border-color:rgba(255,255,255,.2);color:var(--text-2,#b3bcf2);}
+.gb-b:disabled{opacity:.45;cursor:default;}
+#gbSay{position:fixed;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:1000005;display:flex;flex-direction:column;gap:4px;width:min(88vw,360px);pointer-events:none;opacity:.96;}
+.gb-bub{padding:7px 12px;border-radius:12px;background:#141b44;border:1px solid rgba(255,197,49,.55);box-shadow:0 6px 18px rgba(0,0,0,.5);color:#fff;font-size:13.5px;line-height:1.4;animation:gbIn .25s ease-out;}
+.gb-bub b{color:#ffc531;font-size:12.5px;}
+@keyframes gbIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){.gb-bub{animation:none;}}

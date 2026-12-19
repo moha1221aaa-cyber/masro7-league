@@ -219,13 +219,13 @@ async function baraApi(body) {
     return j;
 }
 
-async function baraDo(a, quiet) {
+async function baraDo(a, quiet, as) {
     if (!firebaseDB || !currentUser) { roomToast("سجّل دخولك أول", "lock"); return null; }
     const ref = baraRef();
     try {
         const out = await firebaseDB.runTransaction(async tx => {
             const snap = await tx.get(ref);
-            const r = baraReduce(snap.exists ? snap.data() : null, a, { uid: currentUser.uid, now: baraNow(), host: !!isAdmin });
+            const r = baraReduce(snap.exists ? snap.data() : null, a, { uid: as || currentUser.uid, now: baraNow(), host: !!isAdmin });
             /* Firestore يرفض undefined، فالحالة تنكتب نظيفة */
             if (!r.err) tx.set(ref, JSON.parse(JSON.stringify(r.s)));
             return r;
@@ -426,7 +426,9 @@ async function baraHostSettle(skip) {
         }
         const r = await baraApi(Object.assign({ action: "reveal", gid: s.gid, round: s.round }, receipt ? { receipt } : {}));
         const vd = r.verdict;
-        await baraDo({ t: "settle", word: r.word, choice: vd ? vd.choice : null });
+        /* اللاعب الوهمي ما له إيصال: تخمينه من js/gamebots.js */
+        const botC = !skip && !vd && typeof gbBaraChoice === "function" ? gbBaraChoice(s) : null;
+        await baraDo({ t: "settle", word: r.word, choice: vd ? vd.choice : botC });
     } catch (e) {
         roomToast("ما قدرت أطلّع النتيجة: " + e.message, "alert");
     } finally { baraHostBusy = false; baraRender(); }
@@ -671,6 +673,7 @@ function baraActHTML(s) {
         else h = `<button class="som-b gold" onclick="baraJoin()" ${s.pids.length >= BARA.MAX_P ? "disabled" : ""}>${ic("plus")} انضم للطاولة</button>`;
     }
     if (isAdmin) {
+        if (s.phase === "lobby" && typeof gbLobbyHTML === "function") h += gbLobbyHTML("bara", s);
         if (s.phase === "lobby" || (s.phase === "result" && s.round < s.rounds)) {
             if (s.phase === "lobby") h += `<div class="bara-rounds"><span>عدد الجولات</span><button class="som-step sm" onclick="baraSetRounds(-1)" aria-label="أقل">−</button><b>${s.rounds}</b><button class="som-step sm" onclick="baraSetRounds(1)" aria-label="أكثر">+</button></div>`;
             h += `<div class="bara-sec">تصنيف الجولة ${s.round + 1}</div>${baraCatsHTML()}`;

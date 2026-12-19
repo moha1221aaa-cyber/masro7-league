@@ -194,13 +194,13 @@ function qaluMyName() {
 function qaluActiveGame() { return !!(qaluState && qaluState.active); }
 if (typeof ROOM_GATES !== "undefined") ROOM_GATES.push(() => qaluGateFor(qaluState, qaluMe()));
 
-async function qaluDo(a, quiet) {
+async function qaluDo(a, quiet, as) {
     if (!firebaseDB || !currentUser) { roomToast("سجّل دخولك أول", "lock"); return null; }
     const ref = qaluRef();
     try {
         const out = await firebaseDB.runTransaction(async tx => {
             const snap = await tx.get(ref);
-            const r = qaluReduce(snap.exists ? snap.data() : null, a, { uid: currentUser.uid, now: qaluNow(), host: !!isAdmin });
+            const r = qaluReduce(snap.exists ? snap.data() : null, a, { uid: as || currentUser.uid, now: qaluNow(), host: !!isAdmin });
             if (!r.err) tx.set(ref, JSON.parse(JSON.stringify(r.s)));
             return r;
         });
@@ -487,6 +487,7 @@ function qaluActHTML(s) {
         h += `<button class="qalu-buzz${s.bz ? " used" : ""}${s.bz === me ? " mine" : ""}" onclick="qaluBuzz()" ${s.bz ? "disabled" : ""}>${s.bz === me ? "قل جوابك!" : s.bz ? "سبقك " + escapeHTML(qaluName(s, s.bz)) : "الجرس"}</button>`;
     }
     if (isAdmin) {
+        if (s.phase === "lobby" && typeof gbLobbyHTML === "function") h += gbLobbyHTML("qalu", s);
         const nb = qaluTeam(s, "b").length, nr = qaluTeam(s, "r").length;
         if (s.phase === "lobby") {
             h += `<div class="qalu-rounds"><button class="som-ic" onclick="qaluSetRounds(-1)" aria-label="جولات أقل" ${(s.maxRounds || QALU.ROUNDS) <= 1 ? "disabled" : ""}>−</button><span>${s.maxRounds || QALU.ROUNDS} جولات</span><button class="som-ic" onclick="qaluSetRounds(1)" aria-label="جولات أكثر" ${(s.maxRounds || QALU.ROUNDS) >= 10 ? "disabled" : ""}>+</button></div>`;

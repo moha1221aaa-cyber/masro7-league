@@ -155,13 +155,13 @@ async function sabqApi(body) {
     if (!r.ok) throw new Error(j.error || "sabq " + r.status);
     return j;
 }
-async function sabqDo(a, quiet) {
+async function sabqDo(a, quiet, as) {
     if (!firebaseDB || !currentUser) { roomToast("سجّل دخولك أول", "lock"); return null; }
     const ref = sabqRef();
     try {
         const out = await firebaseDB.runTransaction(async tx => {
             const snap = await tx.get(ref);
-            const r = sabqReduce(snap.exists ? snap.data() : null, a, { uid: currentUser.uid, now: sabqNow(), host: !!isAdmin });
+            const r = sabqReduce(snap.exists ? snap.data() : null, a, { uid: as || currentUser.uid, now: sabqNow(), host: !!isAdmin });
             if (!r.err) tx.set(ref, JSON.parse(JSON.stringify(r.s)));
             return r;
         });
@@ -463,6 +463,7 @@ function sabqActHTML(s) {
         h += `<button class="som-b gold" onclick="sabqSendGuess()" ${sabqPickI >= 0 && sabqPickT ? "" : "disabled"}>${ic("check")} ${sabqPickI >= 0 && sabqPickT ? "أكّد: «" + escapeHTML(s.words[sabqPickI]) + "» حق " + escapeHTML(sabqName(s, sabqPickT)) : "اختار كلمة ولاعب"}</button>`;
     }
     if (isAdmin) {
+        if (s.phase === "lobby" && typeof gbLobbyHTML === "function") h += gbLobbyHTML("sabq", s);
         if (s.phase === "lobby") h += `<button class="som-b brand" onclick="sabqHostStart()" ${s.pids.length >= SABQ.MIN_P ? "" : "disabled"}>${ic("rocket")} ابدأ: كل واحد يكتب كلمته (${s.pids.length} لاعبين)</button>`;
         else if (s.phase === "write") {
             const all = s.pids.every(u => (s.subs || {})[u]);
