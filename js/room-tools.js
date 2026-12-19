@@ -228,11 +228,12 @@ const ROOM_GAMES = [
     { id: "imp", icon: icf("users"), name: "مين الإمبوستر", desc: "الكل يعرفون الكلمة إلا الإمبوستر: كل واحد بدوره يقول كلمة وحدة توصفها، وبعدها تصوّتون مين الإمبوستر (3 لين 10 لاعبين)", start: function () { baraCreate("imp"); } },
     { id: "sabq", icon: icf("zap"), name: "من سبق لبق", desc: "كل واحد يكتب كلمة سرية، والكمبيوتر يضيف 3 وهمية، وبالدور تخمّنون صاحب كل كلمة، وآخر واحد ما انكشف يفوز (3 لين 10 لاعبين)", start: function () { sabqCreate(); } },
     { id: "najin", icon: icf("shield"), name: "آخر الناجين", desc: "كل جولة تختار بالسر: تعاون أو انفراد أو مخاطرة، وتتفاوضون بالمايك والوعد مو ملزم، واللي يوصل صفر يطلع (4 لين 12 لاعب)", start: function () { najinCreate(); } },
+    { id: "qalu", icon: icf("message"), name: "وش قالوا؟", desc: "فريقين يخمّنون أكثر الأجوبة اللي قالها 100 شخص", start: function () { qaluCreate(); } },
     { id: "jabha", icon: icf("target"), name: "الجبهات الثلاث", desc: "فريقين، وكل جولة القائد يوزّع 10 جنود بالسر على 3 جبهات بعد شورة فريقه، واللي ياخذ جبهتين يضرب قاعدة الخصم (2 لين 12 لاعب)", start: function () { jabhaCreate(); } },
     { id: "shifra", icon: icf("key"), name: "الشفرة", desc: "فريقين على 16 كلمة: القائد يلمّح بكلمة ورقم، وفريقه يتشاور ويختار كلماته ويتجنب اللغم (4 لين 12 لاعب)", start: function () { shifraCreate(); } }
 ];
 function roomGameActive() {
-    return !!(roomState.game && roomState.game.active) || (typeof somActiveGame === "function" && somActiveGame()) || (typeof baraActiveGame === "function" && baraActiveGame()) || (typeof sabqActiveGame === "function" && sabqActiveGame()) || (typeof najinActiveGame === "function" && najinActiveGame()) || (typeof jabhaActiveGame === "function" && jabhaActiveGame()) || (typeof shifraActiveGame === "function" && shifraActiveGame());
+    return !!(roomState.game && roomState.game.active) || (typeof somActiveGame === "function" && somActiveGame()) || (typeof baraActiveGame === "function" && baraActiveGame()) || (typeof sabqActiveGame === "function" && sabqActiveGame()) || (typeof najinActiveGame === "function" && najinActiveGame()) || (typeof jabhaActiveGame === "function" && jabhaActiveGame()) || (typeof shifraActiveGame === "function" && shifraActiveGame()) || (typeof qaluActiveGame === "function" && qaluActiveGame());
 }
 
 function openRoomGamesModal() {
@@ -300,6 +301,7 @@ if (typeof baraActiveGame === "function" && baraActiveGame()) baraDo({ t: "close
 if (typeof sabqActiveGame === "function" && sabqActiveGame()) sabqDo({ t: "close" }, true);
 if (typeof najinActiveGame === "function" && najinActiveGame()) najinDo({ t: "close" }, true);
 if (typeof jabhaActiveGame === "function" && jabhaActiveGame()) jabhaDo({ t: "close" }, true);
+if (typeof qaluActiveGame === "function" && qaluActiveGame()) qaluDo({ t: "close" }, true);
 if (typeof shifraActiveGame === "function" && shifraActiveGame()) shifraDo({ t: "close" }, true);
 saveRoomState(["mics"]);
 alert("تم إنهاء البث المباشر وإغلاق الغرفة.");

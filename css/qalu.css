@@ -1,0 +1,52 @@
+/* «وش قالوا؟» (js/qalu.js): فوق شكل برا السالفة (css/bara.css) والفرق من الجبهات (css/jabha.css) */
+.qalu-screen .som-title b{color:#fcd34d;}
+.qalu-pill{border-color:rgba(252,211,77,.45);background:linear-gradient(135deg,rgba(252,211,77,.16),rgba(59,130,246,.12));}
+.qalu-pill .som-pill-t b,.qalu-pill .som-pill-go{color:#fde68a;}
+.qalu-pill .som-pill-dot{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.2);}
+
+.qalu-scores{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;flex-shrink:0;}
+.qalu-sc{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px;border-radius:14px;background:var(--glass-strong);border:1px solid var(--line-2);min-width:0;}
+.qalu-sc b{font-size:13px;}
+.qalu-sc span{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;}
+.qalu-sc.b{border-color:rgba(96,165,250,.45);} .qalu-sc.b b{color:#93c5fd;}
+.qalu-sc.r{border-color:rgba(248,113,113,.45);} .qalu-sc.r b{color:#fca5a5;}
+.qalu-sc.on{box-shadow:0 0 0 2px rgba(252,211,77,.55);}
+.qalu-sc.win{border-color:#fcd34d;background:rgba(252,211,77,.12);}
+.qalu-bank{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 14px;border-radius:14px;background:linear-gradient(180deg,#f59e0b,#b45309);color:#1c1003;min-width:72px;position:relative;}
+.qalu-bank small{font-size:11px;font-weight:700;}
+.qalu-bank b{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1;}
+.qalu-bank i{position:absolute;top:-8px;left:-8px;font-style:normal;font-size:11px;font-weight:900;background:#ef4444;color:#fff;border-radius:999px;padding:2px 6px;}
+
+.qalu-q .qalu-qt{font-size:19px;font-weight:800;line-height:1.5;margin-top:4px;}
+.qalu-board{display:grid;grid-template-columns:1fr;gap:6px;flex-shrink:0;}
+.qalu-board.two{grid-template-columns:1fr 1fr;}
+.qalu-ans{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:12px;background:linear-gradient(180deg,#1e3a8a,#172554);border:1px solid rgba(147,197,253,.3);color:#dbeafe;min-width:0;font:inherit;text-align:start;}
+.qalu-ans .qalu-i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);font-size:13px;font-weight:800;flex-shrink:0;}
+.qalu-ans b{flex:1;min-width:0;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qalu-ans .qalu-n{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:#fde68a;flex-shrink:0;}
+.qalu-ans.on{background:linear-gradient(180deg,#fbbf24,#d97706);color:#1c1003;border-color:#fcd34d;animation:qaluFlip .45s ease both;}
+.qalu-ans.on .qalu-n{color:#1c1003;}
+.qalu-ans.on .qalu-i{background:rgba(0,0,0,.15);}
+.qalu-ans.on.late{background:linear-gradient(180deg,#475569,#334155);color:#e2e8f0;border-color:#64748b;}
+.qalu-ans.on.late .qalu-n{color:#fde68a;}
+.qalu-ans.host{opacity:.55;border-style:dashed;cursor:pointer;}
+.qalu-ans.host:not(:disabled):active{transform:scale(.97);}
+@keyframes qaluFlip{from{transform:rotateX(90deg);opacity:.2;}to{transform:none;opacity:1;}}
+
+.qalu-strikes{display:flex;justify-content:center;gap:10px;flex-shrink:0;}
+.qalu-strikes span{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.14);}
+.qalu-strikes span.on{color:#fff;background:#dc2626;border-color:#ef4444;}
+.qalu-bigx{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:4px;font-size:120px;font-weight:900;color:#ef4444;text-shadow:0 6px 30px rgba(0,0,0,.6);pointer-events:none;z-index:5;animation:qaluX 1.4s ease forwards;}
+@keyframes qaluX{0%{transform:scale(.4);opacity:0;}15%{transform:scale(1.1);opacity:1;}70%{opacity:1;}100%{transform:scale(1);opacity:0;}}
+.qalu-say{color:#fde68a;}
+.qalu-tag{font-style:normal;white-space:nowrap;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(252,211,77,.2);color:#fde68a;flex-shrink:0;}
+.jabha-mem.qalu-cur{box-shadow:0 0 0 2px rgba(252,211,77,.6);}
+
+.qalu-buzz{width:100%;min-height:74px;border-radius:20px;border:0;font:inherit;font-size:22px;font-weight:900;color:#fff;background:radial-gradient(circle at 50% 30%,#f87171,#b91c1c);box-shadow:0 6px 0 #7f1d1d;cursor:pointer;}
+.qalu-buzz:active{transform:translateY(4px);box-shadow:0 2px 0 #7f1d1d;}
+.qalu-buzz:disabled{opacity:1;cursor:default;}
+.qalu-buzz.used{background:#334155;box-shadow:none;color:#cbd5e1;}
+.qalu-buzz.mine{background:radial-gradient(circle at 50% 30%,#4ade80,#15803d);box-shadow:none;color:#fff;}
+.som-b.qalu-xb{background:#b91c1c;color:#fff;border-color:transparent;}
+.qalu-rounds{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800;}
+@media (prefers-reduced-motion:reduce){.qalu-ans.on,.qalu-bigx{animation:none;}}

@@ -327,6 +327,7 @@ if (typeof baraRoomPill === "function") html += baraRoomPill();
 if (typeof sabqRoomPill === "function") html += sabqRoomPill();
 if (typeof najinRoomPill === "function") html += najinRoomPill();
 if (typeof jabhaRoomPill === "function") html += jabhaRoomPill();
+if (typeof qaluRoomPill === "function") html += qaluRoomPill();
 if (typeof shifraRoomPill === "function") html += shifraRoomPill();
 
 if (roomState.pinnedMsg) html += `
@@ -378,6 +379,7 @@ if (typeof baraRender === "function") baraRender();
 if (typeof sabqRender === "function") sabqRender();
 if (typeof najinRender === "function") najinRender();
 if (typeof jabhaRender === "function") jabhaRender();
+if (typeof qaluRender === "function") qaluRender();
 if (typeof shifraRender === "function") shifraRender();
 
 let chatBox = document.getElementById("roomChatMessagesBox");

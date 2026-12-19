@@ -4,13 +4,16 @@
    - grade:     يحكم هل إجابة المتسابق صحيحة         { q, answer, given }
    (voice و hear انشالوا: الجواب الصوتي انشال 23 أكتوبر، وكانوا يشغّلون ElevenLabs Scribe من رصيد المذيع لأي حساب، فحص 25 أكتوبر البند 20)
    - host:      جمل جديدة للمقدم في بداية الجولة     { round, matches: [{ p1, p2, ctx }] }
+   - survey:    أسئلة لعبة «وش قالوا؟» بأجوبتها ونسبها (المنظم بس) { count, avoid }
    - chat:      مساعد الموقع                         { messages: [{ role, content }], context }
    الحماية: بس صفحات موقع الدوري، وحد للطلبات لكل جهاز بالدقيقة، وكل المدخلات مقصوصة */
 
 import { verifyFirebaseToken, bearer, jwksCount } from "../lib/firebase-auth.js";
 import { MODEL, clip, run, runSmart, pickJSON, taskGrade } from "../lib/grading.js";
+import { isAdminUser } from "../lib/admin.js";
+import { QALU_BANK } from "../lib/qalu-bank.js";
 
-const LIMIT_PER_MIN = { questions: 4, grade: 40, host: 4, chat: 12 };
+const LIMIT_PER_MIN = { questions: 4, grade: 40, host: 4, chat: 12, survey: 4 };
 const CATEGORIES = ["علوم", "ثقافة عامة", "دين", "تاريخ", "رياضة", "جغرافيا"];
 
 const json = (status, obj) => new Response(JSON.stringify(obj), {
@@ -132,7 +135,53 @@ async function taskChat(env, b) {
   return { reply: plain.slice(0, 1500) };
 }
 
-const TASKS = { questions: taskQuestions, grade: taskGrade, host: taskHost, chat: taskChat };
+/* «وش قالوا؟» (js/qalu.js): سؤال عام يجاوبه 100 شخص، وأجوبة بنسبها. الأجوبة سرية فالمنظم بس يطلبها.
+   لو الذكاء الاصطناعي ما رد أو رجّع ناقص، يكمّل من الاحتياط lib/qalu-bank.js */
+export function surveyClean(list, avoid) {
+  const seen = new Set((avoid || []).map(t => String(t).trim()));
+  const out = [];
+  for (const x of Array.isArray(list) ? list : []) {
+    const q = clip(x && x.q, 120).replace(/[؟?]+$/, "");
+    if (q.length < 6 || seen.has(q)) continue;
+    const used = new Set();
+    let a = (Array.isArray(x.a) ? x.a : []).map(y => ({ t: clip(y && y.t, 30), n: Math.round(Number(y && y.n) || 0) }))
+      .filter(y => y.t && y.n > 0 && !used.has(y.t) && used.add(y.t));
+    a.sort((p, q2) => q2.n - p.n);
+    a = a.slice(0, 8);
+    if (a.length < 4) continue;
+    let sum = a.reduce((m, y) => m + y.n, 0);
+    if (sum > 100) { a = a.map(y => ({ t: y.t, n: Math.max(1, Math.floor(y.n * 100 / sum)) })); }
+    seen.add(q);
+    out.push({ q, a });
+  }
+  return out;
+}
+async function taskSurvey(env, b, user) {
+  if (!isAdminUser(user)) return { error: "المنظم بس", qs: [] };
+  const count = Math.max(1, Math.min(12, Number(b.count) || 6));
+  const avoid = (Array.isArray(b.avoid) ? b.avoid : []).slice(-120).map(t => clip(t, 120)).filter(Boolean);
+  const system = [
+    "أنت معدّ أسئلة لعبة استبيان: سألنا 100 شخص سعودي سؤال عام عن الحياة اليومية، وجمعنا أكثر أجوبتهم.",
+    "اكتب أسئلة باللهجة السعودية البسيطة تبدأ بـ «اذكر...» عن أشياء يعرفها الكل: البيت، الأكل، البر، الدوام، المدرسة، الزواجات، رمضان والعيد، السيارات، السفر، العادات.",
+    "ما فيها جواب صح وغلط: المطلوب الأجوبة اللي يقولها أكثر الناس. لا تكتب أسئلة ثقافية أو معلومات، ولا شي ديني أو سياسي أو محرج.",
+    "لكل سؤال من 5 إلى 7 أجوبة، كل جواب كلمة أو كلمتين، وجنبه كم شخص من 100 قاله (n)، مرتبة من الأكثر للأقل، ومجموعها بين 85 و 100.",
+    "خل النسب واقعية: أول جواب واضح ومشهور، والأخير أقل شي.",
+    "رد بـ JSON بس: {\"qs\":[{\"q\":\"اذكر ...\",\"a\":[{\"t\":\"...\",\"n\":30}]}]}"
+  ].join("\n");
+  const ask = `اكتب ${count + 2} أسئلة جديدة ومتنوعة.` + (avoid.length ? `\nلا تكرر هذي:\n- ${avoid.slice(-60).join("\n- ")}` : "");
+  let qs = [];
+  try { qs = surveyClean(pickJSON(await runSmart(env, system, ask, 3500, 0.8), "{").qs, avoid); } catch (e) {}
+  let ai = qs.length;
+  if (qs.length < count) {
+    const have = new Set(avoid.concat(qs.map(x => x.q)));
+    const spare = QALU_BANK.filter(x => !have.has(x.q)).sort(() => Math.random() - 0.5);
+    const pool = spare.length >= count - qs.length ? spare : QALU_BANK.slice().sort(() => Math.random() - 0.5);
+    qs = qs.concat(pool.slice(0, count - qs.length));
+  }
+  return { qs: qs.slice(0, count), ai: Math.min(ai, count) };
+}
+
+const TASKS = { questions: taskQuestions, grade: taskGrade, host: taskHost, chat: taskChat, survey: taskSurvey };
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -141,7 +190,8 @@ export async function onRequestPost(context) {
   try { if (!from || new URL(from).host !== url.host) return json(403, { error: "forbidden" }); } catch (e) { return json(403, { error: "forbidden" }); }
   if (!env.AI) return json(503, { error: "AI not configured" });
   /* بس المستخدمين المسجلين (توكن Firebase)، لأن فحص Origin ينتجاوز ويخلص الحصة المجانية */
-  if (!(await verifyFirebaseToken(bearer(request)))) return json(401, { error: "سجّل دخول عشان تستخدم الذكاء الاصطناعي" });
+  const user = await verifyFirebaseToken(bearer(request));
+  if (!user) return json(401, { error: "سجّل دخول عشان تستخدم الذكاء الاصطناعي" });
 
   let b;
   try { b = await request.json(); } catch (e) { return json(400, { error: "bad body" }); }
@@ -150,7 +200,9 @@ export async function onRequestPost(context) {
   if (await overLimit(request, url, b.task)) return json(429, { error: "كثرت الطلبات، جرّب بعد دقيقة" });
 
   try {
-    return json(200, await fn(env, b));
+    const out = await fn(env, b, user);
+    if (out && out.error === "المنظم بس") return json(403, out);
+    return json(200, out);
   } catch (e) {
     return json(502, { error: String((e && e.message) || e).slice(0, 200) });
   }

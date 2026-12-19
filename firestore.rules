@@ -270,6 +270,14 @@ service cloud.firestore {
           || (me in oldP && newP == oldP && teamEntryOk())
           || (me in oldP && newP == oldP.removeAll([me]) && !(me in newM)));
     }
+    function qaluBuzz() {
+      let me = request.auth.uid;
+      let f = resource.data.get('face', {});
+      return resource != null && resource.data.get('active', false) == true && resource.data.get('phase', '') == 'face'
+        && resource.data.get('bz', 'x') == '' && request.resource.data.get('bz', '') == me
+        && (f.get('b', '') == me || f.get('r', '') == me)
+        && changedKeys().hasOnly(['bz']);
+    }
     // توزيع الجنود: قائد فريقه بس، وقت الشورة، 3 أرقام مجموعها 10، ومرة وحدة بالجولة
     function jabhaPickOk(uid) {
       let s = get(/databases/$(database)/documents/room/main/games/jabha).data;
@@ -536,6 +544,11 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow create, update: if signedIn() && request.auth.uid == uid && jabhaPickOk(uid);
       allow delete: if isAdmin();
+    }
+    // «وش قالوا؟»: اللاعبين الردهة، ولاعب المواجهة يضغط الجرس (bz) بس لو محد سبقه. الأجوبة في liveSecrets (المنظم)
+    match /room/main/games/qalu {
+      allow read: if true;
+      allow write: if isAdmin() || (signedIn() && (teamLobbyUpdate() || qaluBuzz()));
     }
     match /room/main/games/shifra {
       allow read: if true;

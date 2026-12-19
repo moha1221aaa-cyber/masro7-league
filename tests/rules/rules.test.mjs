@@ -644,6 +644,27 @@ await ok("rx: guest reads the summary", ctx.guest.doc("room/main/liveRx/round_2"
 await no("rx: viewer writes a recording", ctx.fan.doc("liveSecrets/rec_1").set({ x: 1 }));
 await no("rx: viewer reads recordings list", ctx.fan.doc("liveSecrets/_recs").get());
 
+/* ===== «وش قالوا؟» (19 ديسمبر 2026) ===== */
+const QAL = "room/main/games/qalu";
+const qal = extra => jab(Object.assign({ gid: "qabc12345", q: "", n: 0, shown: {}, score: { b: 0, r: 0 }, bank: 0, face: { b: "", r: "" }, bz: "", ctrl: "", strikes: 0 }, extra || {}));
+await seed(QAL, qal());
+await ok("qalu: fan joins blue", ctx.fan.doc(QAL).set(withP(qal(), "u_fan", tp("مشاهد", "b"))));
+await no("qalu: guest joins", ctx.guest.doc(QAL).set(withP(qal(), "u_p3", tp("ضيف", "r"))));
+const qface = extra => qal(Object.assign({ phase: "face", q: "اذكر شي", n: 5, pids: ["u_p1", "u_fan", "u_p2"], players: { u_p1: tp("سعد", "b"), u_fan: tp("مشاهد", "b"), u_p2: tp("فهد", "r") }, face: { b: "u_p1", r: "u_p2" } }, extra || {}));
+await seed(QAL, qface());
+await no("qalu buzz: not a face player", ctx.fan.doc(QAL).update({ bz: "u_fan" }));
+await no("qalu buzz: in someone else's name", ctx.p1.doc(QAL).update({ bz: "u_p2" }));
+await no("qalu buzz: also adds points", ctx.p1.doc(QAL).update({ bz: "u_p1", score: { b: 50, r: 0 } }));
+await no("qalu buzz: reveals an answer", ctx.p1.doc(QAL).update({ bz: "u_p1", shown: { 0: { t: "x", n: 40 } } }));
+await ok("qalu buzz: face player buzzes", ctx.p1.doc(QAL).update({ bz: "u_p1" }));
+await no("qalu buzz: second buzz after first", ctx.p2.doc(QAL).update({ bz: "u_p2" }));
+await seed(QAL, qface({ phase: "play" }));
+await no("qalu buzz: not in face phase", ctx.p1.doc(QAL).update({ bz: "u_p1" }));
+await no("qalu: player changes the score", ctx.p1.doc(QAL).update({ score: { b: 99, r: 0 } }));
+await ok("qalu: admin reveals", ctx.admin.doc(QAL).update({ shown: { 0: { t: "x", n: 40 } }, bank: 40 }));
+await no("qalu: player reads the answers", ctx.p1.doc("liveSecrets/qalu_qabc12345").get());
+await ok("qalu: admin saves the answers", ctx.admin.doc("liveSecrets/qalu_qabc12345").set({ qs: [{ q: "x", a: [{ t: "y", n: 3 }] }], at: 1 }));
+
 /* ===== أجهزة الإشعارات Web Push (19 ديسمبر 2026) ===== */
 const PS = u => "pushSubs/" + u;
 const dev = extra => Object.assign({ e: "https://fcm.googleapis.com/fcm/send/abc", k: "BKey", a: "auth1", at: Date.now() }, extra || {});
