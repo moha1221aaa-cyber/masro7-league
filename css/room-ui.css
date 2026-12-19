@@ -84,12 +84,13 @@
 /* ===== الشات ===== */
 #roomScreen #roomContent > .room-chat-box{background:none;border:0;border-radius:0;margin:0 auto 4px;max-width:480px;min-height:70px;}
 #roomScreen .room-chat-messages{padding:2px 0 4px;gap:6px;}
-#roomScreen .room-chat-msg{align-items:center;gap:6px;}
-#roomScreen .room-chat-msg-avatar{width:30px;height:30px;border:2px solid rgba(255,255,255,.5);}
-#roomScreen .room-chat-msg-body{flex:0 1 auto;max-width:calc(100% - 100px);background:rgba(4,8,30,.55);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:5px 11px;font-size:13px;line-height:1.55;color:#fff;word-break:break-word;}
-#roomScreen .room-chat-msg-name{font-size:12px;color:#FFC531;font-weight:800;margin-inline-end:6px;}
-#roomScreen .room-chat-msg-text{color:#fff;}
-#roomScreen .room-chat-msg-actions{display:flex;gap:4px;margin:0;flex-shrink:0;}
+#roomScreen .room-chat-msg{align-items:flex-start;gap:7px;}
+#roomScreen .room-chat-msg-avatar{width:32px;height:32px;border:2px solid rgba(255,255,255,.5);margin-top:2px;}
+#roomScreen .room-chat-msg-main{flex:0 1 auto;min-width:0;max-width:calc(100% - 104px);display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
+#roomScreen .room-chat-msg-name{font-size:12px;color:#FFC531;font-weight:800;line-height:1.3;padding-inline-start:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#roomScreen .room-chat-msg-body{max-width:100%;background:rgba(4,8,30,.55);border:1px solid rgba(255,255,255,.1);border-radius:4px 16px 16px 16px;padding:6px 12px;font-size:13.5px;line-height:1.55;color:#fff;word-break:break-word;}
+#roomScreen .room-chat-msg-actions{align-self:center;}
+#roomScreen .room-chat-msg-actions{display:flex;gap:4px;margin:0;flex-shrink:0;margin-top:18px;}
 #roomScreen .room-chat-msg-actions button{margin:0;padding:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:#fff;border:0;}
 #roomScreen .room-chat-msg-actions button.del{background:rgba(227,38,60,.85);}
 #roomScreen .room-chat-msg-actions .icf{width:15px;height:15px;}
@@ -145,3 +146,78 @@
 @media (prefers-reduced-motion: reduce){
   #roomScreen .mic-slot-avatar-wrap.speaking .mic-slot-avatar{animation:none;}
 }
+
+/* ===== 19 ديسمبر (الدفعة الثانية): بدون شريط «متصل»، قائمة المقعد، ونفس الشكل لنوافذ الغرفة ===== */
+#roomScreen .agora-status.ok{display:none !important;}
+#roomScreen .room-toolbar{justify-content:space-between;}
+#roomScreen .mic-slot-avatar-wrap:focus-visible{outline:2px solid #FFC531;outline-offset:3px;}
+
+/* قائمة المقعد (تطلع من تحت لما تضغط على صورة أحد على المايك) */
+.rsm-ov{position:fixed;inset:0;z-index:10000000;background:rgba(2,4,18,.55);display:none;align-items:flex-end;justify-content:center;}
+.rsm-ov.open{display:flex;}
+.rsm{width:100%;max-width:480px;box-sizing:border-box;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;
+  background:linear-gradient(180deg,#1b2790 0%,#0e1650 100%);border:1px solid rgba(255,255,255,.12);border-bottom:0;color:#fff;animation:rsmUp .22s ease;}
+@keyframes rsmUp{from{transform:translateY(40px);opacity:0;}to{transform:none;opacity:1;}}
+.rsm-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;text-align:right;}
+.rsm-head img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2.5px solid #FFC531;background:#0e1650;}
+.rsm-head > div{flex:1;min-width:0;}
+.rsm-name{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rsm-sub{font-size:12px;color:#c7cdf0;margin-top:2px;}
+.rsm-x{margin:0;padding:0;width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:#fff;border:0;}
+.rsm-x .icf{width:20px;height:20px;}
+.rsm-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;}
+.rsm-btn{margin:0;padding:12px 6px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#fff;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);}
+.rsm-btn .icf{width:28px;height:28px;}
+.rsm-btn.danger{background:linear-gradient(180deg,#f04458,#b3142a);border-color:#ff8a98;}
+@media (prefers-reduced-motion: reduce){.rsm{animation:none;}}
+
+/* نوافذ الغرفة (الألعاب، الحاضرون، المؤثرات، أدوات المسؤول، الأسئلة، دخول الغرفة) */
+.room-modal .modal-content{background:linear-gradient(180deg,#1b2790 0%,#0e1650 60%,#0a1040 100%) !important;border:1px solid rgba(255,255,255,.12) !important;color:#fff;}
+.room-modal .modal-header{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:10px;margin-bottom:12px;}
+.room-modal .modal-header h3{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;font-weight:800;color:#fff;}
+.room-modal .modal-header h3 .icf{width:24px;height:24px;color:#FFC531;}
+.room-modal .rm-back{margin:0 !important;padding:0 !important;width:40px;height:40px;border-radius:50% !important;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;background:radial-gradient(circle at 35% 30%, #5b6478, #2b3142 70%) !important;border:1px solid rgba(255,255,255,.2) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25);font-size:0;}
+.room-modal .rm-back .icf{width:26px;height:26px;}
+.room-modal .tool-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:16px;color:#fff;font-weight:800;}
+.room-modal .tool-row .tr-ico,.room-modal .tool-row > .ic{width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#4a5cff,#1B2BE0);flex-shrink:0;}
+.room-modal .tool-row > .ic{padding:8px;box-sizing:border-box;}
+.room-modal .tool-row .tr-ico .icf{width:22px;height:22px;}
+.room-modal .tool-row.danger{background:rgba(227,38,60,.16);border-color:rgba(255,138,152,.4);color:#fecaca;}
+.room-modal .tool-row.danger .tr-ico{background:linear-gradient(180deg,#f04458,#b3142a);color:#fff;}
+.room-modal .game-row{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:12px;}
+.room-modal .game-row-ico{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;
+  background:linear-gradient(160deg,#ffcf4d 0%,#ff8a1f 55%,#e3263c 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.4);}
+.room-modal .game-row:nth-child(3n+2) .game-row-ico{background:linear-gradient(160deg,#8a95ff,#1B2BE0);}
+.room-modal .game-row:nth-child(3n) .game-row-ico{background:linear-gradient(160deg,#5eead4,#0f766e);}
+.room-modal .game-row-ico .icf,.room-modal .game-row-ico .ic{width:30px;height:30px;}
+.room-modal .game-row-name{font-size:15px;}
+.room-modal .game-row-desc{color:#c7cdf0;line-height:1.6;}
+.room-modal .game-row-btn{background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;border:0;border-radius:14px;padding:9px 16px;font-weight:800;}
+.room-modal .game-row-btn:disabled{background:rgba(255,255,255,.14);color:#94a3b8;}
+.room-modal .game-note{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#c7cdf0;border-radius:14px;}
+.room-modal .fx-note{color:#c7cdf0;}
+.room-modal .fx-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:16px;color:#fff;font-weight:700;}
+.room-modal .fx-switch{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);border-radius:16px;}
+.room-modal .fx-sw-desc{color:#c7cdf0;}
+.room-modal .qbank-item{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);border-radius:12px;color:#fff;}
+.room-modal input[type=text],.room-modal input:not([type]){background:rgba(4,8,30,.7) !important;border:1px solid rgba(255,255,255,.18) !important;color:#fff;border-radius:14px !important;}
+/* الحاضرون */
+.room-modal .rm-count{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#c7cdf0;margin-bottom:10px;}
+.room-modal .rm-count .icf{width:18px;height:18px;color:#FFC531;}
+.room-modal .rm-list{display:flex;flex-direction:column;gap:8px;}
+.room-modal .rm-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);}
+.room-modal .rm-row.me{border-color:rgba(255,197,49,.5);}
+.room-modal .rm-av{width:42px;height:42px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(255,255,255,.5);background:linear-gradient(180deg,#4a5cff,#1B2BE0);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;}
+.room-modal .rm-av img{width:100%;height:100%;object-fit:cover;}
+.room-modal .rm-name{flex:1;min-width:0;font-size:14px;font-weight:800;color:#fff;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.room-modal .rm-name .icf{width:17px;height:17px;}
+.room-modal .icf.gold{color:#FFC531;}
+.room-modal .rm-tag{font-size:11px;font-weight:800;color:#1c1403;background:#FFC531;border-radius:10px;padding:2px 8px;}
+.room-modal .rm-mic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;}
+.room-modal .rm-mic .icf{width:16px;height:16px;}
+.room-modal .rm-empty{text-align:center;color:#c7cdf0;padding:24px 8px;}
+/* دخول الغرفة بالـ ID */
+.room-modal .rid-box p{color:#c7cdf0;}
+.room-modal .rid-box button{background:linear-gradient(180deg,#FFC531,#e0a400) !important;color:#1c1403 !important;border:0;border-radius:16px;font-weight:800;}

@@ -43,11 +43,51 @@ try {
         check(name + ": أرقام المقاعد الفاضية", r.nums.length >= 11 && r.nums.includes("4"), r.nums);
         check(name + ": ما فيه شي برا الشاشة", r.bad.length === 0, r.bad);
         check(name + ": الشات له مكان", r.chat >= 70, r.chat);
+        const ui = await pg.evaluate(() => {
+            const vis = el => !!el && el.getBoundingClientRect().height > 0 && getComputedStyle(el).display !== "none";
+            const n = document.querySelector(".room-chat-msg-name"), b = document.querySelector(".room-chat-msg-body");
+            return { live: vis(document.querySelector("#roomScreen .room-live-badge")), status: vis(document.getElementById("agoraStatusBar")) && document.getElementById("agoraStatusBar").classList.contains("ok"),
+                notice: [...document.querySelectorAll(".room-notice")].map(e => e.textContent.trim()),
+                nameAbove: !!(n && b && n.getBoundingClientRect().bottom <= b.getBoundingClientRect().top + 1),
+                backText: [...document.querySelectorAll(".room-modal .modal-back-btn")].map(e => e.textContent.trim()).filter(Boolean) };
+        });
+        check(name + ": بدون كلمة مباشر", !ui.live);
+        check(name + ": بدون شريط متصل", !ui.status);
+        check(name + ": بدون إعلان (الرسالة المثبّتة بس)", ui.notice.length === 1 && ui.notice[0].includes("رسالة مثبّتة"), ui.notice);
+        check(name + ": اسم صاحب الرسالة فوقها", ui.nameAbove);
+        check(name + ": أزرار الرجوع في نوافذ الغرفة سهم بدون كتابة", ui.backText.length === 0, ui.backText);
         if (name === "guest-740") {
             await pg.click(".mic-slot:nth-child(1) .mic-slot-empty");
-            check("الضيف ضغط مقعد 1 وجلس", !!await until(() => (db.data("room/main").mics || [])[0], 4000));
+            check("الضيف ضغط مقعد 1 وجلس", !!await until(() => ((db.data("room/main").mics || [])[0] || {}).uid === "u_p2", 4000));
             await sleep(400);
             await pg.screenshot({ path: out + "/guest-seated.png" });
+            /* يتنقل بين المايكات: يضغط مقعد 8 وهو جالس على 1 */
+            await pg.click(".mic-slot:nth-child(8) .mic-slot-empty");
+            check("انتقل من مقعد 1 لمقعد 8", !!await until(() => { const m = db.data("room/main").mics; return !m[0] && m[7] && m[7].uid === "u_p2"; }, 4000), db.data("room/main").mics.map(x => x && x.uid));
+            await sleep(300);
+            /* الضغط على صورته يفتح قائمة الخيارات، ومنها النزول من المايك */
+            await pg.click(".mic-slot:nth-child(8) .mic-slot-avatar-wrap");
+            check("قائمة الخيارات طلعت", !!await until(() => pg.evaluate(() => !!document.querySelector("#roomSeatSheet.open .rsm-btn.danger")), 3000));
+            await sleep(300);
+            await pg.screenshot({ path: out + "/seat-menu.png" });
+            await pg.click("#roomSeatSheet .rsm-btn.danger");
+            check("نزل من المايك", !!await until(() => !db.data("room/main").mics.some(m => m && m.uid === "u_p2"), 4000));
+            await pg.evaluate(() => openRoomGamesModal()); await sleep(500);
+            await pg.screenshot({ path: out + "/m-games.png" });
+            await pg.evaluate(() => goBackModal()); await sleep(300);
+            await pg.evaluate(() => openParticipantsModal()); await sleep(500);
+            await pg.screenshot({ path: out + "/m-people.png" });
+            await pg.evaluate(() => goBackModal()); await sleep(300);
+        }
+        if (name === "host-740") {
+            await pg.evaluate(() => openAdminToolsModal()); await sleep(500);
+            await pg.screenshot({ path: out + "/m-admin.png" });
+            await pg.evaluate(() => goBackModal()); await sleep(300);
+            await pg.click(".mic-slot:nth-child(2) .mic-slot-avatar-wrap");
+            check("المنظم يضغط صورة سعد: قائمة فيها إخراج", !!await until(() => pg.evaluate(() => [...document.querySelectorAll("#roomSeatSheet.open .rsm-btn")].some(b => b.textContent.includes("أخرجه"))), 3000));
+            await sleep(300);
+            await pg.screenshot({ path: out + "/seat-menu-admin.png" });
+            await pg.evaluate(() => roomSeatClose());
         }
         await pg.context().close();
     }

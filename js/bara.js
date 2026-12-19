@@ -716,9 +716,9 @@ function baraRender() {
     const sub = s.phase === "lobby" ? "قبل البداية" : s.phase === "over" ? "النتيجة النهائية" : "الجولة " + s.round + " من " + s.rounds + " · " + s.catName;
     const html = `
 <div class="som-top">
-<button class="som-ic" onclick="baraClose()" aria-label="رجوع للغرفة">${ic("chevron-right")}</button>
+<button class="som-ic" onclick="baraClose()" aria-label="رجوع للغرفة">${icf("back")}</button>
 <div class="som-title"><b>برا السالفة</b><span>${escapeHTML(sub)}</span></div>
-<div class="som-top-btns">${baraMicBtn()}<button class="som-ic" onclick="baraToggleRules()" aria-label="طريقة اللعب">${ic("book")}</button></div>
+<div class="som-top-btns">${baraMicBtn()}<button class="som-ic" onclick="baraToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
 </div>
 <div class="bara-body">${baraBodyHTML(s)}</div>
 <div class="bara-act">${baraActHTML(s)}</div>

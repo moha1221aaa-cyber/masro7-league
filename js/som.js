@@ -807,9 +807,9 @@ function somRender() {
     if (!s || !s.active) { somClose(true); return; }
     const html = `
 <div class="som-top">
-<button class="som-ic" onclick="somClose()" aria-label="رجوع للغرفة">${ic("chevron-right")}</button>
+<button class="som-ic" onclick="somClose()" aria-label="رجوع للغرفة">${icf("back")}</button>
 <div class="som-title"><b>السوم</b><span>${s.phase === "lobby" ? "قبل البداية" : s.phase === "over" ? "النتيجة النهائية" : "الجولة " + s.round + " من " + s.maxRounds}</span></div>
-<div class="som-top-btns">${somMicBtn()}<button class="som-ic" onclick="somToggleRules()" aria-label="طريقة اللعب">${ic("book")}</button></div>
+<div class="som-top-btns">${somMicBtn()}<button class="som-ic" onclick="somToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
 </div>
 ${somTableHTML(s)}
 <div class="som-bottom">${somHandHTML(s)}<div class="som-act">${somActHTML(s)}</div></div>

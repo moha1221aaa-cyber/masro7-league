@@ -137,18 +137,18 @@ function openRoomIdModal() {
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "roomIdModal";
-        modal.className = "modal-overlay";
+        modal.className = "modal-overlay room-modal";
         modal.innerHTML = `
 <div class="modal-content">
 <div class="modal-header">
-<h3>${ic("lock")} دخول الغرفة</h3>
-<button class="modal-back-btn" onclick="goBackModal()">${ic("chevron-right")} رجوع</button>
+<h3>${icf("lock")} دخول الغرفة</h3>
+<button class="modal-back-btn rm-back" onclick="goBackModal()" title="رجوع" aria-label="رجوع">${icf("back")}</button>
 </div>
 <div class="rid-box">
 <p>أول مرة تدخل الغرفة؟ اكتب الـ ID اللي أعطاك إياه المسؤول.<br>بعدها تدخل على طول بدون ما تكتبه مرة ثانية.</p>
 <input type="text" id="roomIdInput" placeholder="ID الغرفة" autocomplete="off" inputmode="text" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRoomId();}">
 <div class="rid-err" id="roomIdErr"></div>
-<button onclick="submitRoomId()">دخول ${ic("chevron-right")}</button>
+<button onclick="submitRoomId()">دخول</button>
 </div>
 </div>`;
         document.body.appendChild(modal);

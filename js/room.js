@@ -183,21 +183,20 @@ function renderParticipantsModal() {
         .filter(([id, p]) => now - ((p.lastSeen && p.lastSeen.toMillis) ? p.lastSeen.toMillis() : 0) < 45000)
         .sort((a, b) => (b[1].isAdmin ? 1 : 0) - (a[1].isAdmin ? 1 : 0));
     if (list.length === 0) {
-        body.innerHTML = `<div class="empty-ranking">لا يوجد أحد في الغرفة حالياً</div>`;
+        body.innerHTML = `<div class="rm-empty">ما فيه أحد في الغرفة حالياً</div>`;
         return;
     }
-    let html = `<div class="ranking-cards-container">`;
+    let html = `<div class="rm-count">${icf("users")} ${list.length} في الغرفة</div><div class="rm-list">`;
     list.forEach(([id, p]) => {
         let isMe = id === myPresenceId();
-        let avatar = cdnThumb(p.photoURL) || `https://ui-avatars.com/api/?name=${encodeURIComponent((p.name || "ض").charAt(0))}&background=2563eb&color=fff&bold=true`;
+        const nm = p.name || "ضيف";
+        const onMic = (roomState.mics || []).some(m => m && m.uid === id);
+        const av = p.photoURL ? `<img loading="lazy" decoding="async" src="${safeSrc(cdnThumb(p.photoURL))}" alt="">` : `<span>${escapeHTML(nm.charAt(0))}</span>`;
         html += `
-<div class="user-card ${isMe ? "is-me" : ""}">
-<div class="user-card-profile">
-<div class="user-card-avatar"><img loading="lazy" decoding="async" src="${safeSrc(avatar)}" alt=""></div>
-<div class="user-card-info">
-<div class="user-card-name">${escapeHTML(p.name || "ضيف")} ${isMe ? '<span class="user-me-badge">أنت</span>' : ""} ${p.isAdmin ? ic("crown","gold") : ""}</div>
-</div>
-</div>
+<div class="rm-row${isMe ? " me" : ""}">
+<div class="rm-av">${av}</div>
+<div class="rm-name">${escapeHTML(nm)}${p.isAdmin ? icf("crown", "gold") : ""}</div>
+${isMe ? '<span class="rm-tag">أنت</span>' : ""}${onMic ? `<span class="rm-mic">${icf("mic")}</span>` : ""}
 </div>`;
     });
     html += `</div>`;
@@ -246,7 +245,6 @@ html += `
 let seatedCount = (roomState.mics || []).filter(m => m).length;
 html += `
 <div class="room-toolbar">
-<div class="room-live-badge ${roomState.isLive ? 'is-live' : ''}"><div class="room-live-dot"></div><span>${roomState.isLive ? 'مباشر' : 'مغلق'}</span></div>
 <div class="room-status-pill">${icf('mic')} ${seatedCount} / ${MIC_SLOTS}</div>
 <button class="room-presence-btn" onclick="openParticipantsModal()" title="الحاضرون" aria-label="الحاضرون">${icf('users')} <b>${presentCount()}</b></button>
 </div>
@@ -259,14 +257,13 @@ const host = i === HOST_SEAT;
 if(m) {
 let avatarUrl = m.avatar || getPlayerAvatar(m.name).url;
 let isMine = currentUser && m.uid === currentUser.uid;
-let clickAttr = isMine ? `onclick="toggleMyMic(${i})"` : (isAdmin ? `onclick="adminKickMic(${i})"` : '');
+let clickAttr = `onclick="roomSeatMenu(${i})"`;
 html += `
 <div class="mic-slot taken${host ? ' host-seat' : ''}${isMine ? ' mine' : ''}">
-<div class="mic-slot-avatar-wrap ${m.muted ? 'muted' : 'speaking'}" ${clickAttr}>
+<div class="mic-slot-avatar-wrap ${m.muted ? 'muted' : 'speaking'}" role="button" tabindex="0" aria-label="${escapeHTML(m.name)}" ${clickAttr}>
 <img loading="lazy" decoding="async" src="${safeSrc(cdnThumb(avatarUrl))}" class="mic-slot-avatar" alt="">
 ${host ? `<span class="mic-slot-crown">${icf('crown')}</span>` : ''}
 ${m.muted ? `<span class="mic-slot-muted-icon">${icf('mic-off')}</span>` : ''}
-${isMine ? `<button class="mic-slot-leave" onclick="event.stopPropagation();releaseMicSlot(${i})" title="انزل من المايك" aria-label="انزل من المايك">${icf('close')}</button>` : ''}
 </div>
 <div class="mic-slot-name">${escapeHTML(m.name)}</div>
 </div>`;
@@ -274,7 +271,7 @@ ${isMine ? `<button class="mic-slot-leave" onclick="event.stopPropagation();rele
 let canTakeMic = currentUser && roomState.isLive;
 html += `
 <div class="mic-slot${host ? ' host-seat' : ''}">
-<button class="mic-slot-empty" ${canTakeMic ? `onclick="takeMicSlot(${i})"` : 'disabled'} aria-label="مقعد ${i + 1}">${host ? icf('crown') : icf('mic')}</button>
+<button class="mic-slot-empty" ${canTakeMic && (!host || isAdmin) ? `onclick="takeMicSlot(${i})"` : 'disabled'} aria-label="مقعد ${i + 1}">${host ? icf('crown') : icf('mic')}</button>
 <div class="mic-slot-num">${host ? 'المضيف' : (i + 1)}</div>
 </div>`;
 }
@@ -287,13 +284,13 @@ html += renderGameWidgetHTML();
 if (typeof somRoomPill === "function") html += somRoomPill();
 if (typeof baraRoomPill === "function") html += baraRoomPill();
 
+if (roomState.pinnedMsg) html += `
+<div class="room-notice pinned">
+<span class="rn-ico">${icf('pin')}</span>
+<div class="rn-body"><div class="rn-label">رسالة مثبّتة</div><div class="rn-text">${escapeHTML(roomState.pinnedMsg)}</div></div>
+${isHostOrAdmin ? `<button class="rn-x" onclick="unpinMessage()" title="إلغاء التثبيت" aria-label="إلغاء التثبيت">${icf('close')}</button>` : ''}
+</div>`;
 html += `
-<div class="room-notice${roomState.pinnedMsg ? ' pinned' : ''}">
-<span class="rn-ico">${icf(roomState.pinnedMsg ? 'pin' : 'megaphone')}</span>
-<div class="rn-body"><div class="rn-label">${roomState.pinnedMsg ? 'رسالة مثبّتة' : 'إعلان'}</div>
-<div class="rn-text">${roomState.pinnedMsg ? escapeHTML(roomState.pinnedMsg) : 'حياك الله في غرفة دوري مسروح! احترم الكل، والمايك بالدور.'}</div></div>
-${roomState.pinnedMsg && isHostOrAdmin ? `<button class="rn-x" onclick="unpinMessage()" title="إلغاء التثبيت" aria-label="إلغاء التثبيت">${icf('close')}</button>` : ''}
-</div>
 <div class="room-chat-box">
 <div class="room-chat-messages" id="roomChatMessagesBox">
 `;
@@ -304,9 +301,9 @@ let av = getPlayerAvatar(msg.senderName);
 html += `
 <div class="room-chat-msg">
 <img loading="lazy" decoding="async" src="${safeSrc(av.url)}" class="room-chat-msg-avatar" alt="">
-<div class="room-chat-msg-body">
-<span class="room-chat-msg-name">${escapeHTML(msg.senderName)}</span>
-<span class="room-chat-msg-text">${escapeHTML(msg.text)}</span>
+<div class="room-chat-msg-main">
+<div class="room-chat-msg-name">${escapeHTML(msg.senderName)}</div>
+<div class="room-chat-msg-body">${escapeHTML(msg.text)}</div>
 </div>
 ${isHostOrAdmin ? `<div class="room-chat-msg-actions">
 <button onclick="pinMessage(${idx})" title="تثبيت" aria-label="تثبيت">${icf('pin')}</button>

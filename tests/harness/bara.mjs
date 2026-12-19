@@ -50,7 +50,7 @@ const srv = await serve(8787);
 const browser = await launch({});
 const shot = (pg, name) => pg.screenshot({ path: out + "/" + name + ".png" });
 try {
-    const devs = {};
+    var devs = {};
     for (const who of ["host", "p1", "p2", "fan"]) devs[who] = await device(browser, db, who, { api, live: "none", viewport: who === "p2" ? { width: 360, height: 640 } : undefined });
     const { host, p1, p2, fan } = devs;
     for (const pg of Object.values(devs)) {
@@ -124,6 +124,8 @@ try {
     await until(() => host.evaluate(() => document.querySelectorAll(".bara-act .som-btns .som-b").length === 2), 3000);
     await host.click(".bara-act .som-btns .som-b.ghost");     /* دورة ثانية */
     check("المنظم زاد دورة ثانية", !!await until(() => game().laps === 2 && game().asks.length === 8, 3000));
+    /* ننتظر الدورة الثانية توصل جهاز المنظم (القاعدة الوهمية فيها تأخير) قبل ما يضغط التالي */
+    await until(() => host.evaluate(() => !document.querySelector(".bara-act .som-btns")), 3000);
     for (let i = 4; i < 8; i++) { await host.click(".bara-act .som-b.brand"); await until(() => game().turn === i + 1, 3000); }
     await until(() => host.evaluate(() => !!document.querySelector(".bara-act .som-btns .som-b.brand")), 3000);
     await host.click(".bara-act .som-btns .som-b.brand");     /* ابدأ التصويت */
@@ -182,8 +184,10 @@ try {
     await host.click(".bara-act .som-b.gold");
     check("ما أحد صوّت ← ما انكشف", !!await until(() => game().phase === "guess", 5000) && game().res.caught === false);
     const out2 = game().res.out, before2 = game().players[out2].score;
+    await until(() => host.evaluate(() => !!baraState && baraState.phase === "guess"), 4000);   /* الحالة وصلت جهاز المنظم */
     await host.click(".som-host button:first-child");           /* تخطّى */
     check("المنظم تخطى التخمين ← ما انكشف +200 بس", !!await until(() => game().phase === "result", 5000) && game().players[out2].score === before2 + 200 && game().res.choice === null);
+    await until(() => host.evaluate(() => !!baraState && baraState.phase === "result"), 4000);
     await host.click(".bara-act .som-b.brand");                /* الترتيب النهائي */
     check("انتهت اللعبة بعد جولتين", !!await until(() => game().phase === "over", 4000));
     await sleep(400); await shot(p1, "7-over");
@@ -220,7 +224,7 @@ try {
     const errs = Object.entries(devs).flatMap(([w, pg]) => pg.__logs.filter(l => /PAGEERROR/.test(l)).map(l => w + ": " + l));
     check("ما فيه أخطاء JS", errs.length === 0, errs);
 } catch (e) {
-    console.log("FAIL exception " + (e && e.stack || e)); ok = false;
+    console.log("FAIL exception " + (e && e.stack || e)); ok = false; try { await devs.host.screenshot({ path: out + "/fail-host.png" }); for (const [w, pg] of Object.entries(devs)) console.log("LOGS " + w, pg.__logs.filter(l => !/ERR_FAILED/.test(l)).slice(-6)); } catch (x) {}
 } finally {
     await browser.close(); srv.close(); auth.restore();
 }

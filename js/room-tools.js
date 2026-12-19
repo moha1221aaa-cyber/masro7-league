@@ -351,9 +351,9 @@ function openAdminToolsModal() {
     const body = document.getElementById("roomAdminToolsBody");
     if (!body) return;
     body.innerHTML = `
-<button class="tool-row" onclick="adminToolsAction('qbank')"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg> إدارة قاعدة الأسئلة</button>
-<button class="tool-row" onclick="adminToolsAction('clear')"><svg class="ic" aria-hidden="true"><use href="#i-mic-off"/></svg> تفريغ كل المايكات</button>
-<button class="tool-row danger" onclick="adminToolsAction('end')"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg> إنهاء البث وإغلاق الغرفة</button>
+<button class="tool-row" onclick="adminToolsAction('qbank')"><span class="tr-ico">${icf("book")}</span> إدارة قاعدة الأسئلة</button>
+<button class="tool-row" onclick="adminToolsAction('clear')"><span class="tr-ico">${icf("mic-off")}</span> تفريغ كل المايكات</button>
+<button class="tool-row danger" onclick="adminToolsAction('end')"><span class="tr-ico">${icf("power")}</span> إنهاء البث وإغلاق الغرفة</button>
 `;
     openModal("roomAdminToolsModal");
 }
@@ -367,9 +367,9 @@ async function adminToolsAction(action) {
 
 /* قائمة الألعاب: لإضافة لعبة جديدة مستقبلاً أضف عنصراً هنا بنفس الشكل { id, icon, name, desc, start } */
 const ROOM_GAMES = [
-    { id: "quiz", icon: ic("gamepad"), name: "مسابقة الأسئلة", desc: "تحدٍّ بين متسابقين بسؤال من قاعدة الأسئلة", start: function () { openGameStartModal(); } },
-    { id: "som", icon: ic("dice"), name: "السوم", desc: "أوراق وسوم ومفاوضة: كل واحد معه 10,000، وصاحب أعلى سوم يفاوض، واللي يرفض يداقش (2 لين 8 لاعبين)", start: function () { somCreate(); } },
-    { id: "bara", icon: ic("users"), name: "برا السالفة", desc: "واحد ما يعرف السالفة: اسألوا بعض بالمايك وصوّتوا مين برا السالفة (3 لين 10 لاعبين)", start: function () { baraCreate(); } }
+    { id: "quiz", icon: icf("gamepad"), name: "مسابقة الأسئلة", desc: "تحدٍّ بين متسابقين بسؤال من قاعدة الأسئلة", start: function () { openGameStartModal(); } },
+    { id: "som", icon: icf("cards"), name: "السوم", desc: "أوراق وسوم ومفاوضة: كل واحد معه 10,000، وصاحب أعلى سوم يفاوض، واللي يرفض يداقش (2 لين 8 لاعبين)", start: function () { somCreate(); } },
+    { id: "bara", icon: icf("users"), name: "برا السالفة", desc: "واحد ما يعرف السالفة: اسألوا بعض بالمايك وصوّتوا مين برا السالفة (3 لين 10 لاعبين)", start: function () { baraCreate(); } }
 ];
 function roomGameActive() {
     return !!(roomState.game && roomState.game.active) || (typeof somActiveGame === "function" && somActiveGame()) || (typeof baraActiveGame === "function" && baraActiveGame());
@@ -444,9 +444,9 @@ alert("تم إنهاء البث المباشر وإغلاق الغرفة.");
 async function takeMicSlot(index) {
 if(!currentUser || !roomState.isLive) return;
 if(roomState.mics[index]) return;
-if(roomState.mics.some(m => m && m.uid === currentUser.uid)) {
-    return alert('أنت على مايك بالفعل، اضغط "مغادرة المايك" أولاً.');
-}
+/* جالس على مقعد ثاني: ينتقل للمقعد الجديد (نفس الكتابة، والمايك يبقى منشور) */
+const from = roomState.mics.findIndex(m => m && m.uid === currentUser.uid);
+if (from !== -1) return moveMicSlot(from, index);
 let myName = currentUserDocData && currentUserDocData.name ? currentUserDocData.name : (currentUser.displayName || "مستخدم");
 let myPhoto = currentUserDocData && currentUserDocData.photoURL ? currentUserDocData.photoURL : "";
 
@@ -471,6 +471,70 @@ try {
     // فشل تشغيل المايك: نحرر المقعد حتى لا يبقى محجوزاً بدون صوت
     roomReleaseMySeat(index);
 }
+}
+
+async function moveMicSlot(from, to) {
+    if (!currentUser || from === to || roomState.mics[to]) return;
+    const uid = currentUser.uid;
+    let got = null;
+    try {
+        got = await roomUserTx(d => {
+            const m = roomMicsOf(d);
+            if (!d.isLive || m[to] || !m[from] || m[from].uid !== uid) return null;
+            m[to] = m[from];
+            m[from] = null;
+            return { mics: m };
+        });
+    } catch (e) { got = null; }
+    if (!got) return roomToast("المقعد انحجز أو الغرفة تغيّرت، جرّب مقعد ثاني", "alert");
+    roomState.mics[to] = roomState.mics[from];
+    roomState.mics[from] = null;
+    myMicIndex = to;
+    renderRoomUI();
+}
+
+/* الضغط على صورة أحد على المايك: قائمة خيارات من تحت */
+function roomSeatMenu(i) {
+    const m = roomState.mics[i];
+    if (!m) return;
+    const mine = currentUser && m.uid === currentUser.uid;
+    const av = m.avatar || getPlayerAvatar(m.name).url;
+    let btns = "";
+    if (mine) {
+        btns += `<button class="rsm-btn" onclick="roomSeatDo('mute', ${i})">${icf(m.muted ? "mic" : "mic-off")}<span>${m.muted ? "افتح المايك" : "اكتم المايك"}</span></button>`;
+        btns += `<button class="rsm-btn" onclick="roomSeatDo('profile', ${i})">${icf("users")}<span>ملفي</span></button>`;
+        btns += `<button class="rsm-btn danger" onclick="roomSeatDo('leave', ${i})">${icf("exit")}<span>انزل من المايك</span></button>`;
+    } else {
+        btns += `<button class="rsm-btn" onclick="roomSeatDo('profile', ${i})">${icf("users")}<span>الملف الشخصي</span></button>`;
+        if (isAdmin) btns += `<button class="rsm-btn danger" onclick="roomSeatDo('kick', ${i})">${icf("exit")}<span>أخرجه من المايك</span></button>`;
+    }
+    let ov = document.getElementById("roomSeatSheet");
+    if (!ov) {
+        ov = document.createElement("div");
+        ov.id = "roomSeatSheet";
+        ov.className = "rsm-ov";
+        ov.onclick = e => { if (e.target === ov) roomSeatClose(); };
+        document.body.appendChild(ov);
+    }
+    ov.innerHTML = `<div class="rsm" role="dialog" aria-modal="true" aria-label="${escapeHTML(m.name)}">
+<div class="rsm-head"><img src="${safeSrc(cdnThumb(av))}" alt=""><div><div class="rsm-name">${escapeHTML(m.name)}</div><div class="rsm-sub">${i === HOST_SEAT ? "المضيف" : "مقعد " + (i + 1)}${m.muted ? " · مكتوم" : ""}</div></div>
+<button class="rsm-x" onclick="roomSeatClose()" aria-label="إغلاق">${icf("close")}</button></div>
+<div class="rsm-btns">${btns}</div></div>`;
+    ov.dataset.i = i;
+    ov.classList.add("open");
+}
+function roomSeatClose() {
+    const ov = document.getElementById("roomSeatSheet");
+    if (ov) ov.classList.remove("open");
+}
+function roomSeatDo(what, i) {
+    const m = roomState.mics[i];
+    roomSeatClose();
+    if (!m) return;
+    if (what === "mute") toggleMyMic(i);
+    else if (what === "leave") releaseMicSlot(i);
+    else if (what === "kick") adminKickMic(i);
+    else if (what === "profile" && typeof openUserProfile === "function") openUserProfile(m.uid, m.name);
 }
 
 // تفريغ كل مقاعد المايك (للمسؤول)
