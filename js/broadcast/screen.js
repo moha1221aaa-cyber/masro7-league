@@ -200,7 +200,7 @@ function bcUndoHTML(d) {
     const u = bcUndoLive(d);
     if (!u) return "";
     const left = Math.max(0, BC_UNDO_MS - (Date.now() - u.at));
-    return `<button class="bc-undo" onclick="bcUndo()" aria-label="تراجع عن آخر حكم" style="--ud:${left}ms">${ic("undo")}<span>تراجع</span></button>`;
+    return `<button class="bc-undo" onclick="bcUndo()" aria-label="تراجع عن آخر حكم" style="--ud:${left}ms">${icl("undo")}<span>تراجع</span></button>`;
 }
 /* شريط الزخم: يميل لجهة المتقدم بالنقاط (المتسابق الأول يمين) */
 function bcMomentumHTML(d) {
@@ -351,7 +351,7 @@ function bcTransition(kind, at) {
     const el = document.createElement("div");
     el.className = "st-trans " + kind;
     if (kind === "talk") {
-        el.innerHTML = `<i class="bloom"></i><i class="ring"></i><i class="ring two"></i><div class="lbl">${ic("mic")}<b>الترحيب بالمتسابقين</b><span>المايكات مفتوحة</span></div>`;
+        el.innerHTML = `<i class="bloom"></i><i class="ring"></i><i class="ring two"></i><div class="lbl">${icl("mic")}<b>الترحيب بالمتسابقين</b><span>المايكات مفتوحة</span></div>`;
         showSound(at, "whoosh", 0.35);
         if (late < 350) setTimeout(() => cinePlay("impact", 0.25), 350 - Math.max(0, late));
     } else if (kind === "count") {
@@ -391,7 +391,7 @@ function renderLiveScreenNow() {
     if (!d) {
         body.__bcR = null;
         body.innerHTML = `
-<div class="lv-top"><button class="rs-back" onclick="closeLiveScreen()" aria-label="خروج">${ic("chevron-right")}<span class="lbl"> خروج</span></button></div>
+<div class="lv-top"><button class="rs-back" onclick="closeLiveScreen()" aria-label="خروج">${icl("chevron-right")}<span class="lbl"> خروج</span></button></div>
 <div class="lv-stage"><div class="lv-muted">جاري تحميل البث...</div></div>`;
         return;
     }
@@ -423,11 +423,11 @@ function renderLiveScreenNow() {
     R.wave = sched ? `<div class="bc-wavebg"><svg class="w1" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 C150 0 300 120 450 60 S750 0 900 60 1050 120 1200 60 V120 H0Z"/></svg><svg class="w2" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 C150 120 300 0 450 60 S750 120 900 60 1050 0 1200 60 V120 H0Z"/></svg><svg class="w3" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 70 C200 20 400 110 600 60 S1000 20 1200 70 V120 H0Z"/></svg></div>` : "";
     R.top = `
 <div class="lv-top">
-<button class="rs-back" onclick="closeLiveScreen()" aria-label="خروج">${ic("chevron-right")}<span class="lbl"> خروج</span></button>
+<button class="rs-back" onclick="closeLiveScreen()" aria-label="خروج">${icl("chevron-right")}<span class="lbl"> خروج</span></button>
 <span class="lv-badge ${live ? "" : (sched ? "soon" : "off")}"><span class="dot"></span>${live ? `<span class="lbl">على الهواء </span><b id="bcAirClock" class="st-air">00:00</b>` : (sched ? "قريباً" : "انتهى البث")}</span>
-${live && !(typeof BC_REPLAY !== "undefined" && BC_REPLAY) ? `<span class="lv-eye" title="الحضور">${ic("users")} <b id="bcListeners">…</b></span>` : ""}
+${live && !(typeof BC_REPLAY !== "undefined" && BC_REPLAY) ? `<span class="lv-eye" title="الحضور">${icl("users")} <b id="bcListeners">…</b></span>` : ""}
 <span class="lv-round">الجولة ${escapeHTML(String(d.round || ""))}</span>
-${isAdmin && (live || sched) ? `<button class="bc-endbtn" onclick="bcEnd()" aria-label="${sched ? "إلغاء البث" : "إنهاء البث"}">${ic("power")}<span class="lbl"> ${sched ? "إلغاء" : "إنهاء البث"}</span></button>` : ""}
+${isAdmin && (live || sched) ? `<button class="bc-endbtn" onclick="bcEnd()" aria-label="${sched ? "إلغاء البث" : "إنهاء البث"}">${icl("power")}<span class="lbl"> ${sched ? "إلغاء" : "إنهاء البث"}</span></button>` : ""}
 </div>`;
 
     /* مكان الأزرار ضيق (عمودين)، عشان اسم المقدم ياخذ أكبر مكان بالنص */
@@ -554,7 +554,7 @@ function bcHostHTML(d) {
     const micOn = d.scene === "talk" || d.scene === "countdown" || d.scene === "playing";
     return `
 <div class="st-host" ${d.hostUid ? `data-bcuid="${escapeHTML(d.hostUid)}"` : ""}>
-<div class="ring"><img src="${safeSrc(av)}" alt=""><span class="mi">${ic("mic")}</span></div>
+<div class="ring"><img src="${safeSrc(av)}" alt=""><span class="mi">${icl("mic")}</span></div>
 <div class="tx"><b>${escapeHTML(d.hostName || "المنظم")}</b>${micOn ? "" : `<span>مقدم البرنامج</span>`}</div>
 </div>`;
 }
@@ -571,15 +571,15 @@ function bcAmicHTML(d) {
     /* وقت المواجهة زر مايكي يطلع فوق المنصات (bcMicCtlHTML) لأي أحد مايكه مفتوح، فما نكرره هنا */
     const podsMic = (d.scene === "talk" || d.scene === "countdown" || d.scene === "playing") && !!bcCur(d);
     const mine = bcAmicMine(d) && !myLiveNum(d) && !amBcHost(d) && !podsMic;
-    return `<div class="amic-row">${list.map(a => `<span class="amic-chip" data-bcuid="${escapeHTML(a.uid)}">${ic("mic")}<b>${escapeHTML(a.name)}</b><i class="bc-st"></i>${isAdmin && !window.BC_REPLAY ? `<button onclick="amicSet(${jsArg(a.uid)}, '')" aria-label="اسحب المايك من ${escapeHTML(a.name)}">${ic("x")}</button>` : ""}</span>`).join("")}</div>`
-        + (mine ? `<div class="st-microw">${bcMicCtlHTML(d) || `<div class="bc-note">${ic("mic")} المقدم عطاك المايك</div>`}</div>` : "");
+    return `<div class="amic-row">${list.map(a => `<span class="amic-chip" data-bcuid="${escapeHTML(a.uid)}">${icl("mic")}<b>${escapeHTML(a.name)}</b><i class="bc-st"></i>${isAdmin && !window.BC_REPLAY ? `<button onclick="amicSet(${jsArg(a.uid)}, '')" aria-label="اسحب المايك من ${escapeHTML(a.name)}">${icl("x")}</button>` : ""}</span>`).join("")}</div>`
+        + (mine ? `<div class="st-microw">${bcMicCtlHTML(d) || `<div class="bc-note">${icl("mic")} المقدم عطاك المايك</div>`}</div>` : "");
 }
 function bcSideCtlHTML() {
     return `<div class="st-side">
-<button onclick="bcShare()" aria-label="رابط البث">${ic("share")}</button>
-<button class="${bcVoiceOn ? "" : "off"}" onclick="bcToggleVoice()" aria-label="صوت المقدم">${ic(bcVoiceOn ? "volume-2" : "volume-x")}</button>
-${isAdmin ? `<button class="${bcDiagOpen ? "" : "off"}" onclick="bcToggleDiag()" aria-label="التشخيص">${ic("chart")}</button>` : ""}
-${isAdmin && !window.BC_REPLAY && liveMatchesCache[openLiveId] && liveMatchesCache[openLiveId].status === "live" ? `<button class="amic-btn" onclick="amicOpen()" aria-label="مايك للحضور">${ic("users")}</button>` : ""}
+<button onclick="bcShare()" aria-label="رابط البث">${icl("share")}</button>
+<button class="${bcVoiceOn ? "" : "off"}" onclick="bcToggleVoice()" aria-label="صوت المقدم">${icl(bcVoiceOn ? "volume-2" : "volume-x")}</button>
+${isAdmin ? `<button class="${bcDiagOpen ? "" : "off"}" onclick="bcToggleDiag()" aria-label="التشخيص">${icl("chart")}</button>` : ""}
+${isAdmin && !window.BC_REPLAY && liveMatchesCache[openLiveId] && liveMatchesCache[openLiveId].status === "live" ? `<button class="amic-btn" onclick="amicOpen()" aria-label="مايك للحضور">${icl("users")}</button>` : ""}
 ${isAdmin && !window.BC_REPLAY && liveMatchesCache[openLiveId] && liveMatchesCache[openLiveId].status === "live" ? `<button class="var-btn" onclick="varOpen()" aria-label="الفار: إعادة آخر اللقطات"><b>VAR</b></button>` : ""}
 ${typeof prBtnHTML === "function" ? prBtnHTML(liveMatchesCache[openLiveId]) : ""}
 ${typeof rxBtnHTML === "function" ? rxBtnHTML(liveMatchesCache[openLiveId]) : ""}
@@ -588,15 +588,15 @@ ${typeof rxBtnHTML === "function" ? rxBtnHTML(liveMatchesCache[openLiveId]) : ""
 /* تحكم مايكي: يطلع بس في صفحة بداية المواجهة */
 let BC_PUB_LAST = null;
 function bcMicCtlHTML(d) {
-    const net = bcConnState === "RECONNECTING" ? `<div class="bc-note">${ic("alert")} النت تقطّع، نرجع نوصل الصوت...</div>`
-        : (bcNetQ >= 5 && bcTrack ? `<div class="bc-note">${ic("alert")} النت عندك ضعيف، صوتك ممكن يتقطع</div>` : "");
-    if (bcTrack && bcPolicyMuted) return net + `<div class="bc-note">${ic("mic-off")} مايكك جاهز</div>`;
-    if (bcTrack && !bcSelfMuted && myLiveNum(d) && bcGatedNum(d) === myLiveNum(d)) return net + `<div class="bc-note">${ic("mic-off")} صوتك ما يوصل لين ينتهي دور الثاني</div>`;
-    if (bcTrack) return net + `<button class="bc-mybtn ${bcSelfMuted ? "muted" : ""}" onclick="bcToggleSelfMute()">${ic(bcSelfMuted ? "mic-off" : "mic")} ${bcSelfMuted ? "مايكك مكتوم · اضغط للفتح" : "مايكك مفتوح · اضغط للكتم"}</button>`;
+    const net = bcConnState === "RECONNECTING" ? `<div class="bc-note">${icl("alert")} النت تقطّع، نرجع نوصل الصوت...</div>`
+        : (bcNetQ >= 5 && bcTrack ? `<div class="bc-note">${icl("alert")} النت عندك ضعيف، صوتك ممكن يتقطع</div>` : "");
+    if (bcTrack && bcPolicyMuted) return net + `<div class="bc-note">${icl("mic-off")} مايكك جاهز</div>`;
+    if (bcTrack && !bcSelfMuted && myLiveNum(d) && bcGatedNum(d) === myLiveNum(d)) return net + `<div class="bc-note">${icl("mic-off")} صوتك ما يوصل لين ينتهي دور الثاني</div>`;
+    if (bcTrack) return net + `<button class="bc-mybtn ${bcSelfMuted ? "muted" : ""}" onclick="bcToggleSelfMute()">${icl(bcSelfMuted ? "mic-off" : "mic")} ${bcSelfMuted ? "مايكك مكتوم · اضغط للفتح" : "مايكك مفتوح · اضغط للكتم"}</button>`;
     if (bcShouldPublish(d)) return bcMicErr
-        ? `<button class="bc-mybtn err" onclick="bcToggleSelfMute()">${ic("alert")} ${escapeHTML(bcMicErr)} · اضغط للمحاولة</button>`
-        : `<div class="bc-note">${ic("hourglass")} جاري فتح مايكك...</div>`;
-    return bcAudioErr ? `<div class="bc-note">${ic("alert")} ${escapeHTML(bcAudioErr)}</div>` : net;
+        ? `<button class="bc-mybtn err" onclick="bcToggleSelfMute()">${icl("alert")} ${escapeHTML(bcMicErr)} · اضغط للمحاولة</button>`
+        : `<div class="bc-note">${icl("hourglass")} جاري فتح مايكك...</div>`;
+    return bcAudioErr ? `<div class="bc-note">${icl("alert")} ${escapeHTML(bcAudioErr)}</div>` : net;
 }
 
 function bcFixturesHTML(d, withScores) {
@@ -628,12 +628,12 @@ function bcStageHTML(d, me) {
 <div class="bc-title">بث الجولة ${escapeHTML(String(d.round))}</div>
 <div class="bc-wait-t">يبدأ البث بعد</div>
 <div class="bc-clock" id="bcClock"></div>
-<div class="bc-wait-at">${ic("hourglass")} الساعة ${escapeHTML(bcTimeLabel(d.startAt || 0))}</div>
+<div class="bc-wait-at">${icl("hourglass")} الساعة ${escapeHTML(bcTimeLabel(d.startAt || 0))}</div>
 <div class="lv-muted" id="bcWaitNote"></div>
-<button class="bc-ghost" onclick="bcShare()">${ic("share")} أرسل رابط البث في الواتساب</button>
+<button class="bc-ghost" onclick="bcShare()">${icl("share")} أرسل رابط البث في الواتساب</button>
 </div>
 <div class="bc-fixtures">${bcFixturesHTML(d, false)}</div>
-${isAdmin ? `<div class="bc-admin"><button class="bc-go" onclick="bcGoLive()">${ic("zap")} ابدأ البث الحين</button></div>` : ""}`;
+${isAdmin ? `<div class="bc-admin"><button class="bc-go" onclick="bcGoLive()">${icl("zap")} ابدأ البث الحين</button></div>` : ""}`;
     }
 
     if (d.status !== "live") {
@@ -655,7 +655,7 @@ ${isAdmin ? `<div class="bc-admin"><button class="bc-go" onclick="bcGoLive()">${
 </div>
 <div class="bc-fixtures">${bcFixturesHTML(d, false)}</div>
 
-${adminBar(`<button class="bc-go" onclick="bcNext(false)">${ic("zap")} ابدأ المواجهة الأولى</button>`)}`;
+${adminBar(`<button class="bc-go" onclick="bcNext(false)">${icl("zap")} ابدأ المواجهة الأولى</button>`)}`;
     }
 
     if (d.scene === "intro" && o) {
@@ -668,43 +668,43 @@ ${adminBar(`<button class="bc-go" onclick="bcNext(false)">${ic("zap")} ابدأ 
             const form = inf.last.length ? inf.last.map(r => `<i class="${r}">${r === "w" ? "ف" : (r === "l" ? "خ" : "ت")}</i>`).join("") : `<em>أول مواجهة</em>`;
             return `
 <div class="bc-side ${n === 1 ? "l" : "r"} ${me === n ? "me" : ""}" ${uid ? `data-bcuid="${escapeHTML(uid)}"` : ""}>
-<div class="ring"><img src="${safeSrc(bcAv(o, n))}" alt=""><span class="mi">${ic("mic")}</span></div>
+<div class="ring"><img src="${safeSrc(bcAv(o, n))}" alt=""><span class="mi">${icl("mic")}</span></div>
 <div class="nm">${escapeHTML(n === 1 ? o.p1 : o.p2)}</div>
 ${bcTeamLineHTML(o, n)}
 <div class="st-card"><div><b>${inf.pts > 0 || inf.played ? "#" + inf.rank : "—"}</b><small>الترتيب</small></div><div><b>${inf.w}</b><small>فوز</small></div><div><b>${inf.pts}</b><small>نقاط</small></div></div>
 <div class="st-form" title="آخر 3 نتائج">${form}</div>
 ${uid ? `<div class="bc-st">المايك مقفل</div>` : `<div class="bc-st warn">غير موثّق</div>`}
-<span class="lv-pill ${ok ? "ok" : ""}">${ok ? ic("check") + " جاهز" : ic("hourglass") + " بانتظاره"}</span>
+<span class="lv-pill ${ok ? "ok" : ""}">${ok ? icl("check") + " جاهز" : icl("hourglass") + " بانتظاره"}</span>
 </div>`;
         };
         let action;
-        if (me && !d["ready" + me]) action = `<button class="lv-ready-btn" onclick="liveSetReady()">${ic("check-circle")} جاهز</button>`;
-        else if (me) action = `<div class="lv-muted">${ic("check-circle")} جاهز</div>`;
+        if (me && !d["ready" + me]) action = `<button class="lv-ready-btn" onclick="liveSetReady()">${icl("check-circle")} جاهز</button>`;
+        else if (me) action = `<div class="lv-muted">${icl("check-circle")} جاهز</div>`;
         else action = "";
         return `
 <div class="bc-mlabel big">المواجهة ${d.cur + 1} من ${total}</div>
 <div class="bc-vs">${side(1)}<div class="bc-vsx">VS</div>${side(2)}</div>
-${ctx ? `<div class="st-ctx ${ctx.k}">${ic(ctx.k === "revenge" ? "zap" : "trophy")} ${escapeHTML(ctx.t)}</div>` : ""}
+${ctx ? `<div class="st-ctx ${ctx.k}">${icl(ctx.k === "revenge" ? "zap" : "trophy")} ${escapeHTML(ctx.t)}</div>` : ""}
 ${bcPredHTML(d, o)}
 ${action}
-${adminBar(`<button class="bc-go" onclick="bcToTalk()">${ic("mic")} الترحيب بالمتسابقين الحين</button><button class="bc-ghost" onclick="bcNext(true)">تخطي المواجهة</button>`)}`;
+${adminBar(`<button class="bc-go" onclick="bcToTalk()">${icl("mic")} الترحيب بالمتسابقين الحين</button><button class="bc-ghost" onclick="bcNext(true)">تخطي المواجهة</button>`)}`;
     }
 
     if (d.scene === "talk" && o) {
         return `
 <div class="st-talk">
-<div class="ic-wrap">${ic("mic")}</div>
+<div class="ic-wrap">${icl("mic")}</div>
 <div class="t">الترحيب بالمتسابقين</div>
 </div>
 
-${adminBar(`<button class="bc-go" onclick="bcForceStart()">${ic("rocket")} ابدأ المواجهة</button>${bcIsReh(openLiveId) ? `<button class="bc-ghost" onclick="bcRehSkip()">${ic("rocket")} تخطي الأسئلة للفقرة الثانية (التجربة)</button>` : ""}<button class="bc-ghost" onclick="bcNext(true)">تخطي المواجهة</button>`)}`;
+${adminBar(`<button class="bc-go" onclick="bcForceStart()">${icl("rocket")} ابدأ المواجهة</button>${bcIsReh(openLiveId) ? `<button class="bc-ghost" onclick="bcRehSkip()">${icl("rocket")} تخطي الأسئلة للفقرة الثانية (التجربة)</button>` : ""}<button class="bc-ghost" onclick="bcNext(true)">تخطي المواجهة</button>`)}`;
     }
 
     if (d.scene === "countdown") {
         return `<div class="lv-muted">استعدوا!</div><div class="lv-count" id="lvCount">3</div>`;
     }
 
-    if (d.scene === "playing") return (d.seg > 1 ? bcSegHTML(d, me) : bcQuizHTML(d, me)) + (isAdmin ? `<div class="bc-admin">${bcIsReh(openLiveId) && !(d.seg > 1) ? `<button class="bc-ghost" onclick="bcRehSkip()">${ic("rocket")} تخطي فقرة الأسئلة (التجربة)</button>` : ""}<button class="lv-link" onclick="bcNext(true)">إيقاف المواجهة وتخطيها</button></div>` : "");
+    if (d.scene === "playing") return (d.seg > 1 ? bcSegHTML(d, me) : bcQuizHTML(d, me)) + (isAdmin ? `<div class="bc-admin">${bcIsReh(openLiveId) && !(d.seg > 1) ? `<button class="bc-ghost" onclick="bcRehSkip()">${icl("rocket")} تخطي فقرة الأسئلة (التجربة)</button>` : ""}<button class="lv-link" onclick="bcNext(true)">إيقاف المواجهة وتخطيها</button></div>` : "");
 
     if (d.scene === "result" && o) {
         const s1 = d.s1 || 0, s2 = d.s2 || 0;
@@ -729,10 +729,10 @@ ${adminBar(`<button class="bc-go" onclick="bcForceStart()">${ic("rocket")} اب�
         return `
 <div class="lv-final ${kind}">
 ${kind ? `<div class="st-kind">${kind === "big" ? "فوز ساحق!" : "عودة تاريخية!"}</div>` : ""}
-${wAv ? `<img class="bc-win-av" src="${safeSrc(wAv)}" alt="">` : `<div class="tro">${ic("trophy")}</div>`}
+${wAv ? `<img class="bc-win-av" src="${safeSrc(wAv)}" alt="">` : `<div class="tro">${icl("trophy")}</div>`}
 <div class="w">${winner ? "الفوز لـ " + escapeHTML(winner) : "تعادل!"}</div>
 </div>
-${adminBar(`<button class="bc-go" onclick="bcNext(false)">${ic("zap")} ${nx ? "المواجهة التالية" : "ختام الجولة"}</button>`) /* زر المقدم تحت الفائز على طول (كان آخر الصفحة ويحتاج تمرير طويل، فحص 11 نوفمبر 2026) */}
+${adminBar(`<button class="bc-go" onclick="bcNext(false)">${icl("zap")} ${nx ? "المواجهة التالية" : "ختام الجولة"}</button>`) /* زر المقدم تحت الفائز على طول (كان آخر الصفحة ويحتاج تمرير طويل، فحص 11 نوفمبر 2026) */}
 <div class="st-stats">
 <div class="h"><span>${escapeHTML(o.p1)}</span><span></span><span>${escapeHTML(o.p2)}</span></div>
 <div><b class="${s1 > s2 ? "hi" : ""}">${s1}</b><span>${d.sp ? "مجموع النقاط" : "إجابات صحيحة"}</span><b class="${s2 > s1 ? "hi" : ""}">${s2}</b></div>
@@ -740,7 +740,7 @@ ${d.sp ? `<div><b>${qw1}</b><span>فقرة الأسئلة</span><b>${qw2}</b></d
 <div><b class="${fastest === 1 ? "hi" : ""}">${fb(fb1)}</b><span>أسرع ضغطة جرس</span><b class="${fastest === 2 ? "hi" : ""}">${fb(fb2)}</b></div>
 </div>
 ${prResultLine(d, o)}
-<div class="lv-applied ${it.applied ? "" : "wait"}">${it.applied ? ic("check-circle") + " تم تسجيل النتيجة في جدول الدوري" : ic("hourglass") + " جاري تسجيل النتيجة في الجدول..."}</div>
+<div class="lv-applied ${it.applied ? "" : "wait"}">${it.applied ? icl("check-circle") + " تم تسجيل النتيجة في جدول الدوري" : icl("hourglass") + " جاري تسجيل النتيجة في الجدول..."}</div>
 <div class="lv-sum">${sum}</div>
 ${nx ? `<div class="bc-next">التالي: <b>${escapeHTML(nx.p1)}</b> ضد <b>${escapeHTML(nx.p2)}</b></div>` : `<div class="bc-next">هذي كانت آخر مواجهة في الجولة</div>`}`;
     }
@@ -748,19 +748,19 @@ ${nx ? `<div class="bc-next">التالي: <b>${escapeHTML(nx.p1)}</b> ضد <b>$
     if (d.scene === "closing") {
         return `
 <div class="bc-open">
-<div class="tro" style="color:#facc15;">${ic("trophy")}</div>
+<div class="tro" style="color:#facc15;">${icl("trophy")}</div>
 <div class="bc-title">ختام الجولة ${escapeHTML(String(d.round))}</div>
 <div class="bc-sub">ملخص نتائج الجولة</div>
 </div>
 ${(() => {
     const bm = bcBestMoment(d);
     if (!bm.fast && !bm.big) return "";
-    return `<div class="st-best"><div class="t">${ic("zap")} أفضل لحظات الجولة</div>${bm.fast ? `<div>أسرع ضغطة جرس: <b>${escapeHTML(bm.fast.name)}</b> في ${bcSec(bm.fast.ms)} ثانية</div>` : ""}${bm.big ? `<div>أكبر فوز: <b>${escapeHTML(bm.big.w)}</b> ${bm.big.a} - ${bm.big.b}</div>` : ""}</div>`;
+    return `<div class="st-best"><div class="t">${icl("zap")} أفضل لحظات الجولة</div>${bm.fast ? `<div>أسرع ضغطة جرس: <b>${escapeHTML(bm.fast.name)}</b> في ${bcSec(bm.fast.ms)} ثانية</div>` : ""}${bm.big ? `<div>أكبر فوز: <b>${escapeHTML(bm.big.w)}</b> ${bm.big.a} - ${bm.big.b}</div>` : ""}</div>`;
 })()}
-${(() => { const b = bcPredBoard(d); if (!b.length) return ""; return `<div class="st-best"><div class="t">${ic("target")} أفضل المتفرجين في الموسم</div>${b.map((x, i) => `<div>${i + 1}. <b>${escapeHTML(x.name)}</b> · ${x.p} نقطة</div>`).join("")}</div>`; })()}
+${(() => { const b = bcPredBoard(d); if (!b.length) return ""; return `<div class="st-best"><div class="t">${icl("target")} أفضل المتفرجين في الموسم</div>${b.map((x, i) => `<div>${i + 1}. <b>${escapeHTML(x.name)}</b> · ${x.p} نقطة</div>`).join("")}</div>`; })()}
 <div class="bc-fixtures">${bcFixturesHTML(d, true)}</div>
 
-${adminBar(`<button class="bc-go" onclick="bcEnd()">${ic("power")} إنهاء البث</button>`)}`;
+${adminBar(`<button class="bc-go" onclick="bcEnd()">${icl("power")} إنهاء البث</button>`)}`;
     }
     return `<div class="lv-muted">...</div>`;
 }
@@ -782,40 +782,40 @@ function bcQuizHTML(d, me) {
     const ring = (d.phase !== "buzz" && d.phase !== "answer") || !d.deadline ? "" : `<div class="st-ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" id="lvRing" cx="22" cy="22" r="19"/></svg><b id="lvTimerNum"></b></div>`;
     let html = `
 <div class="lv-dots">${dots}</div>
-${decider ? `<div class="st-decider ${bcIsGolden(d) ? "gold" : ""}">${ic(bcIsGolden(d) ? "crown" : "zap")} ${bcIsGolden(d) ? "السؤال الذهبي · أول إجابة صحيحة تفوز" : "سؤال الحسم"}</div>` : ""}
+${decider ? `<div class="st-decider ${bcIsGolden(d) ? "gold" : ""}">${icl(bcIsGolden(d) ? "crown" : "zap")} ${bcIsGolden(d) ? "السؤال الذهبي · أول إجابة صحيحة تفوز" : "سؤال الحسم"}</div>` : ""}
 <div class="st-qcard ${decider ? "decider" : ""}" data-q="${d.cur}-${d.qIndex}">
 <div class="st-qhead"><span>${d.qIndex >= bcQN(d) ? "السؤال الذهبي" : `السؤال ${d.qIndex + 1} من ${(d.questions || []).length || bcQN(d)}`}${bcQPts(d, d.qIndex) > 1 ? ` <b class="st-x2" dir="ltr">×2</b>` : ""}</span>${ring}</div>
 ${d.phase === "answer" && !d.passed
     /* أحد ضغط الجرس: السؤال يختفي (23 أكتوبر 2026)، فاللي يضغط بدري عشان السرعة يجاوب من اللي سمعه بس، مثل برامج المسابقات.
        ولما ينتقل السؤال للمتسابق الثاني يرجع يطلع كامل (طلب محمد نفس اليوم) */
-    ? `<div class="lv-qtext lv-qhidden">${ic("lock")} السؤال انخفى، جاوب من اللي سمعته</div>`
+    ? `<div class="lv-qtext lv-qhidden">${icl("lock")} السؤال انخفى، جاوب من اللي سمعته</div>`
     : `<div class="lv-qtext tv-words">${showWordsHTML(q.text)}</div>`}
 </div>`;
 
     const last = d.lastAnswer;
     const lastHTML = (last && last.by && !last.correct)
-        ? `<div class="lv-last">${last.timeout ? ic("alarm") + " انتهى وقت " + escapeHTML(livePlayerName(d, last.by)) : ic("x-circle") + " " + escapeHTML(livePlayerName(d, last.by)) + (last.text ? " جاوب: «" + escapeHTML(last.text) + "» غلط" : " جاوب غلط")}</div>`
+        ? `<div class="lv-last">${last.timeout ? icl("alarm") + " انتهى وقت " + escapeHTML(livePlayerName(d, last.by)) : icl("x-circle") + " " + escapeHTML(livePlayerName(d, last.by)) + (last.text ? " جاوب: «" + escapeHTML(last.text) + "» غلط" : " جاوب غلط")}</div>`
         : "";
 
     if (d.phase === "buzz") {
         const canBuzz = !!me;
         html += `
-<button class="lv-bell ${canBuzz ? "" : "idle"}" id="lvBell" ${canBuzz ? `onpointerdown="event.preventDefault();liveBuzz(event)"` : "disabled"}>${ic("bell")}<span>${canBuzz ? "اضغط!" : "الجرس"}</span></button>
+<button class="lv-bell ${canBuzz ? "" : "idle"}" id="lvBell" ${canBuzz ? `onpointerdown="event.preventDefault();liveBuzz(event)"` : "disabled"}>${icl("bell")}<span>${canBuzz ? "اضغط!" : "الجرس"}</span></button>
 `;
     } else if (d.phase === "answer") {
         /* 23 أكتوبر 2026 (قرار محمد): المتسابق يقول جوابه بالمايك، والمقدم يحكم. ما فيه تسجيل ولا كتابة */
         const nm = escapeHTML(livePlayerName(d, d.answerer));
         html += `
 ${lastHTML}
-<div class="lv-turn">${d.passed ? ic("chevron-right") + " انتقل السؤال إلى " + nm : ic("bell") + " " + nm + " ضغط الجرس أول"}</div>`;
-        if (me && me === d.answerer) html += `<div class="bc-sayit">${ic("mic")}<b>قل جوابك الحين بالمايك</b><span>المقدم يسمعك ويحكم</span></div>`;
+<div class="lv-turn">${d.passed ? icl("chevron-right") + " انتقل السؤال إلى " + nm : icl("bell") + " " + nm + " ضغط الجرس أول"}</div>`;
+        if (me && me === d.answerer) html += `<div class="bc-sayit">${icl("mic")}<b>قل جوابك الحين بالمايك</b><span>المقدم يسمعك ويحكم</span></div>`;
         else html += "";
         if (isAdmin) {
             const ans = String(bcAnswerOf(d, d.qIndex) || "").split("|");
             if (!ans[0]) bcLoadSecret(openLiveId);
             html += `<div class="bc-judge">
 <div class="bc-judge-a"><small>الإجابة الصحيحة</small><b>${escapeHTML(ans[0] || "…")}</b>${ans.length > 1 ? `<span>${escapeHTML(ans.slice(1).join("، "))}</span>` : ""}</div>
-<div class="bc-verdict"><button class="ok" onclick="bcHostVerdict(true)">${ic("check-circle")} صح</button><button class="no" onclick="bcHostVerdict(false)">${ic("x-circle")} غلط</button></div>
+<div class="bc-verdict"><button class="ok" onclick="bcHostVerdict(true)">${icl("check-circle")} صح</button><button class="no" onclick="bcHostVerdict(false)">${icl("x-circle")} غلط</button></div>
 ${bcLateHTML(d)}
 </div>`;
         }
@@ -823,12 +823,12 @@ ${bcLateHTML(d)}
         /* لحظة تشويق قبل كشف الإجابة */
         const w = d.outcome;
         const hold = bcNow() < bcRevealAt(d);
-        const okLast = last && last.correct ? (last.text ? `<div class="lv-last ok">${ic("check-circle")} «${escapeHTML(last.text)}»</div>` : "") : lastHTML;
+        const okLast = last && last.correct ? (last.text ? `<div class="lv-last ok">${icl("check-circle")} «${escapeHTML(last.text)}»</div>` : "") : lastHTML;
         html += `
 <div class="st-reveal ${hold ? "hold" : ""}" id="stReveal">
 <div class="st-wait">والإجابة الصحيحة هي<span>.</span><span>.</span><span>.</span><i class="tv-drum" style="animation-delay:${-Math.max(0, BC_SUSPENSE_MS - Math.max(0, bcRevealAt(d) - bcNow()))}ms"></i></div>
 <div class="lv-reveal ${w ? "" : "none"}">
-<div class="t">${w ? ic("check-circle") + " " + escapeHTML(livePlayerName(d, w)) + " جاوب صح! +" + bcQPts(d, d.qIndex) : ic("x-circle") + " محد جاوب صح"}</div>
+<div class="t">${w ? icl("check-circle") + " " + escapeHTML(livePlayerName(d, w)) + " جاوب صح! +" + bcQPts(d, d.qIndex) : icl("x-circle") + " محد جاوب صح"}</div>
 <div class="lv-muted">الإجابة الصحيحة</div>
 <div class="a">${escapeHTML(String(bcAnswerOf(d, d.qIndex) || "…").split("|")[0])}</div>
 </div>
@@ -838,7 +838,7 @@ ${(() => {
     /* السؤال الجاي بضغطة المقدم (23 أكتوبر 2026، قرار محمد) */
     const lastQ = d.qIndex + 1 >= (d.questions || []).length;
     return isAdmin
-        ? `${bcLateHTML(d)}<div class="bc-admin"><button class="bc-go bc-nextq" onclick="bcHostNextQ()">${ic(lastQ ? "trophy" : "zap")} ${lastQ ? (d.seg === 1 ? sgNextLabel(Object.assign({}, d, { phase: "reveal" })) : "نتيجة المواجهة") : "السؤال التالي"}</button>${d.seg === 1 ? sgSegCtlHTML(d) : ""}</div>`
+        ? `${bcLateHTML(d)}<div class="bc-admin"><button class="bc-go bc-nextq" onclick="bcHostNextQ()">${icl(lastQ ? "trophy" : "zap")} ${lastQ ? (d.seg === 1 ? sgNextLabel(Object.assign({}, d, { phase: "reveal" })) : "نتيجة المواجهة") : "السؤال التالي"}</button>${d.seg === 1 ? sgSegCtlHTML(d) : ""}</div>`
         : "";
 })()}`;
     }
@@ -887,7 +887,7 @@ ${bz ? `<table><tr><th>السؤال</th><th>محلي</th><th>السيرفر</th>
 ${va ? `<ul>${va}</ul>` : ""}</div>`;
     }).join("");
     if (!el) { el = document.createElement("div"); el.id = "bcDiag"; el.className = "bc-diag"; document.getElementById("liveScreen").appendChild(el); }
-    const html = `<div class="bd-h">${ic("chart")} التشخيص <button onclick="bcToggleDiag()" aria-label="إغلاق">${ic("x")}</button></div>${rows || `<div class="bd-e">ما فيه متسابقين مربوطين في هالمواجهة</div>`}`;
+    const html = `<div class="bd-h">${icl("chart")} التشخيص <button onclick="bcToggleDiag()" aria-label="إغلاق">${icl("x")}</button></div>${rows || `<div class="bd-e">ما فيه متسابقين مربوطين في هالمواجهة</div>`}`;
     if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; }
 }
 
@@ -897,5 +897,5 @@ function bcLateHTML(d) {
     const list = bcLateList(d);
     if (!list.length) return "";
     return `<div class="bc-late">${list.map(n =>
-        `<button onclick="bcHostLateOk(${n})">${ic("check-circle")} ثبّت جواب ${escapeHTML(livePlayerName(d, n))} صح</button>`).join("")}</div>`;
+        `<button onclick="bcHostLateOk(${n})">${icl("check-circle")} ثبّت جواب ${escapeHTML(livePlayerName(d, n))} صح</button>`).join("")}</div>`;
 }

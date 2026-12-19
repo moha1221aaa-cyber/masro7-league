@@ -221,7 +221,7 @@ tabIcon.style.color = roomState.isLive ? "#4ade80" : "#94a3b8";
 if(!roomState.isLive && !isAdmin) {
 container.innerHTML = `
 <div class="room-offline-box">
-<div class="room-offline-icon"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></div>
+<div class="room-offline-icon">${ic("mic")}</div>
 <h3>غرفة البث الصوتي مغلقة حالياً</h3>
 <p style="font-size:12px; color:#94a3b8; margin-top:6px;">ستفتح الغرفة عند بدء البث المباشر والمسابقات من قبل المسؤول.</p>
 </div>
@@ -237,7 +237,7 @@ let html = "";
 if(isAdmin && !roomState.isLive) {
 html += `
 <div style="text-align:center; margin-bottom:12px;">
-<button onclick="startRoomBroadcast()" style="background:#059669; font-size:15px; padding:12px 24px;"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> بدء البث الصوتي المباشر</button>
+<button onclick="startRoomBroadcast()" style="background:#059669; font-size:15px; padding:12px 24px;">${ic("mic")} بدء البث الصوتي المباشر</button>
 </div>
 `;
 }

@@ -146,18 +146,18 @@ function varPanelPaint() {
     const lastTime = times[times.length - 1];
     p.innerHTML = `
 <div class="var-head"><b class="var-logo">VAR</b><span>آخر ${Math.round(s.dur / 1000)} ثانية</span>
-<button class="var-x" onclick="varClose()" aria-label="سكّر">${ic("x")}</button></div>
+<button class="var-x" onclick="varClose()" aria-label="سكّر">${icl("x")}</button></div>
 <div class="var-tap" onpointerdown="varTapBar(event)">${varBarHTML(s, s.marks)}</div>
-<div class="var-list">${s.marks.slice(-8).reverse().map(m => `<button class="var-ev k-${m.k}" onclick="varPlayFrom(${Math.max(0, m.t - s.t0 - 4000)})">${ic(VAR_KIND_IC[m.k] || "dot")}<span>${escapeHTML(m.n)}</span><small>-${Math.max(0, Math.round((s.t1 - m.t) / 1000))} ث</small></button>`).join("") || `<div class="var-none">ما فيه أحداث في آخر ${Math.round(s.dur / 1000)} ث</div>`}</div>
+<div class="var-list">${s.marks.slice(-8).reverse().map(m => `<button class="var-ev k-${m.k}" onclick="varPlayFrom(${Math.max(0, m.t - s.t0 - 4000)})">${icl(VAR_KIND_IC[m.k] || "dot")}<span>${escapeHTML(m.n)}</span><small>-${Math.max(0, Math.round((s.t1 - m.t) / 1000))} ث</small></button>`).join("") || `<div class="var-none">ما فيه أحداث في آخر ${Math.round(s.dur / 1000)} ث</div>`}</div>
 <div class="var-row">
-${lastTime ? `<button class="bc-go" onclick="varPlayFrom(${Math.max(0, lastTime.t - s.t0 - 5000)})">${ic("alarm")} قبل انتهاء الوقت بـ 5 ث</button>` : ""}
+${lastTime ? `<button class="bc-go" onclick="varPlayFrom(${Math.max(0, lastTime.t - s.t0 - 5000)})">${icl("alarm")} قبل انتهاء الوقت بـ 5 ث</button>` : ""}
 ${back(10)}${back(20)}
-<button class="bc-ghost" id="varStopBtn" onclick="varStop()" ${VAR.playing ? "" : "hidden"}>${ic("square")} وقّف</button>
+<button class="bc-ghost" id="varStopBtn" onclick="varStop()" ${VAR.playing ? "" : "hidden"}>${icl("square")} وقّف</button>
 </div>
 <div class="var-row var-opts">
-<button class="var-tg ${VAR.all ? "on" : ""}" onclick="varOpt('all')" aria-pressed="${VAR.all}">${ic(VAR.all ? "users" : "user")} ${VAR.all ? "يسمعونها الكل" : "أنا بس"}</button>
-<button class="var-tg ${VAR.slow ? "on" : ""}" onclick="varOpt('slow')" aria-pressed="${VAR.slow}">${ic("hourglass")} أبطأ</button>
-<button class="lv-link" onclick="varRefresh()">${ic("undo")} آخر لقطة</button>
+<button class="var-tg ${VAR.all ? "on" : ""}" onclick="varOpt('all')" aria-pressed="${VAR.all}">${icl(VAR.all ? "users" : "user")} ${VAR.all ? "يسمعونها الكل" : "أنا بس"}</button>
+<button class="var-tg ${VAR.slow ? "on" : ""}" onclick="varOpt('slow')" aria-pressed="${VAR.slow}">${icl("hourglass")} أبطأ</button>
+<button class="lv-link" onclick="varRefresh()">${icl("undo")} آخر لقطة</button>
 </div>`;
 }
 function varOpt(k) { VAR[k] = !VAR[k]; varPanelPaint(); }

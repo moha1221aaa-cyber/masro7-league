@@ -214,7 +214,7 @@ function sgBackSeg(s) {
 }
 /* أزرار المقدم: الرجوع للمتخطاة وتخطي الحالية */
 function sgSegCtlHTML(d) {
-    const back = sgSkp(d).map(k => `<button class="bc-ghost" onclick="sgBackSeg(${k.s})">${ic("undo")} ارجع لفقرة ${SG_SEG_NM[k.s]}</button>`).join("");
+    const back = sgSkp(d).map(k => `<button class="bc-ghost" onclick="sgBackSeg(${k.s})">${icl("undo")} ارجع لفقرة ${SG_SEG_NM[k.s]}</button>`).join("");
     const L = sgLeave(d), done = L.sgd.indexOf(d.seg) >= 0;
     if (!back && done) return "";
     return `<div class="sg-segctl">${back}${done ? "" : `<button class="lv-link" onclick="sgSkipSeg()">تخطي الفقرة</button>`}</div>`;
@@ -411,7 +411,7 @@ function sgHold(w, ms) { return bcNow() >= (w ? w.at : 0) + ms ? "" : "sg-hold";
 /* ===== الرسم: شاشة الفقرة (للكل) ===== */
 function sgHeadHTML(d) {
     const sg = d.sg || {}, seg = d.seg;
-    const step = (n, t) => `<span class="${n < seg ? "done" : (n === seg ? "cur" : "")}">${n < seg ? ic("check") : n}<b>${t}</b></span>`;
+    const step = (n, t) => `<span class="${n < seg ? "done" : (n === seg ? "cur" : "")}">${n < seg ? icl("check") : n}<b>${t}</b></span>`;
     const sp = d.sp || {}, o = bcCur(d) || {};
     const pts = k => { const v = sp[k]; return v ? ` <em>${v[0]}-${v[1]}</em>` : ""; };
     return `<div class="sg-steps">${step(1, "الأسئلة")}${step(2, "اذكر" + (seg > 2 ? pts("g2") : ""))}${step(3, "الكلمات" + (seg > 3 ? pts("g3") : ""))}${step(4, "ضد وند")}</div>`;
@@ -435,11 +435,11 @@ function sgTurnHTML(d, me) {
     const left = Math.max(0, (sg.tEnd || 0) - bcNow());
     const ring = `<div class="st-ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="19"/><circle class="fg" id="sgRing" cx="22" cy="22" r="19" style="stroke-dashoffset:${(119.4 * (1 - Math.min(1, left / total))).toFixed(1)}"/></svg><b id="sgTimerNum">${Math.ceil(left / 1000)}</b></div>`;
     const mine = me && me === sg.turn;
-    return `<div class="sg-turn ${left <= 0 ? "over" : ""}" id="sgTurn">${ring}<div class="tx"><b>الدور على ${nm}</b><span class="ov">${ic("alarm")} انتهى الوقت</span>${mine ? `<span class="nm">دورك!</span>` : ""}</div></div>`;
+    return `<div class="sg-turn ${left <= 0 ? "over" : ""}" id="sgTurn">${ring}<div class="tx"><b>الدور على ${nm}</b><span class="ov">${icl("alarm")} انتهى الوقت</span>${mine ? `<span class="nm">دورك!</span>` : ""}</div></div>`;
 }
 function sgSksHTML(d) {
     const sg = d.sg, o = bcCur(d) || {}, sk = sg.sk || [0, 0];
-    const box = n => `<div class="sg-sk ${sg.turn === n ? "on" : ""}"><b>${escapeHTML(n === 1 ? o.p1 : o.p2)}</b><div>${Array.from({ length: SG_STRIKES }, (_, k) => `<i class="${k < sk[n - 1] ? "full" : ""}">${k < sk[n - 1] ? ic("x") : ""}</i>`).join("")}</div></div>`;
+    const box = n => `<div class="sg-sk ${sg.turn === n ? "on" : ""}"><b>${escapeHTML(n === 1 ? o.p1 : o.p2)}</b><div>${Array.from({ length: SG_STRIKES }, (_, k) => `<i class="${k < sk[n - 1] ? "full" : ""}">${k < sk[n - 1] ? icl("x") : ""}</i>`).join("")}</div></div>`;
     return `<div class="sg-sks">${box(1)}${box(2)}</div>`;
 }
 function sgPlay2HTML(d, me) {
@@ -447,7 +447,7 @@ function sgPlay2HTML(d, me) {
     return `<div class="sg-prompt sg-q2"><b>${escapeHTML(sg.q || "")}</b></div>
 ${sgTurnHTML(d, me)}
 ${sgSksHTML(d)}
-<div class="sg-cnt">${ic("check-circle")} أجوبة صحيحة: <b>${sg.cnt || 0}</b></div>`;
+<div class="sg-cnt">${icl("check-circle")} أجوبة صحيحة: <b>${sg.cnt || 0}</b></div>`;
 }
 const SG_HITS = ["ولا حرف", "حرف صحيح", "حرفين صحيحة", "3 حروف صحيحة"];
 function sgFbHTML(g) {
@@ -467,7 +467,7 @@ function sgDoneHTML(d) {
     const sg = d.sg, o = bcCur(d) || {}, w = sg.win;
     const q2 = d.seg === 2 && sg.q ? `<div class="sg-prompt sg-q2 sm"><b>${escapeHTML(sg.q)}</b><small>${sg.cnt || 0} أجوبة صحيحة</small></div>` : "";
     const word = d.seg === 3 && sg.reveal ? `<div class="sg-word"><small>الكلمة كانت</small>${Array.from(String(sg.reveal)).map(c => `<span>${escapeHTML(c)}</span>`).join("")}</div>` : "";
-    return `${w ? `<div class="sg-win"><img src="${safeSrc(bcAv(o, w))}" alt=""><div class="t">${ic("trophy")} ${escapeHTML(livePlayerName(d, w))}</div><div class="s">\u2066+${sgPts(d.seg)}\u2069 ${sgPtsTxt(sgPts(d.seg))}</div></div>` : `<div class="sg-win none"><div class="t">بدون نقطة</div></div>`}${q2}${word}
+    return `${w ? `<div class="sg-win"><img src="${safeSrc(bcAv(o, w))}" alt=""><div class="t">${icl("trophy")} ${escapeHTML(livePlayerName(d, w))}</div><div class="s">\u2066+${sgPts(d.seg)}\u2069 ${sgPtsTxt(sgPts(d.seg))}</div></div>` : `<div class="sg-win none"><div class="t">بدون نقطة</div></div>`}${q2}${word}
 <div class="sg-score">${escapeHTML(o.p1 || "")} <b>${d.s1 || 0}</b> - <b>${d.s2 || 0}</b> ${escapeHTML(o.p2 || "")}</div>`;
 }
 function bcSegHTML(d, me) {
@@ -493,27 +493,27 @@ function sgDockPaint(d) {
     sgLoadWord(d);
     const sg = d.sg, w = sg.wheel, word = sgWordOf(d), cat = escapeHTML(sg.cat || "");
     const hold = (ms, cls) => `${cls || ""} ${sgHold(w, ms)}`;
-    const btn = (fn, cls, icon, txt, after) => `<button class="${cls} ${after ? hold(SG_SPIN_MS + 200) : ""}" ${after ? `data-after="${w.at + SG_SPIN_MS + 200}"` : ""} onclick="${fn}()">${icon ? ic(icon) : ""} ${txt}</button>`;
+    const btn = (fn, cls, icon, txt, after) => `<button class="${cls} ${after ? hold(SG_SPIN_MS + 200) : ""}" ${after ? `data-after="${w.at + SG_SPIN_MS + 200}"` : ""} onclick="${fn}()">${icon ? icl(icon) : ""} ${txt}</button>`;
     const first = escapeHTML(livePlayerName(d, sg.first)), turn = escapeHTML(livePlayerName(d, sg.turn));
     let h = "";
     const wordBox = () => `<div class="sg-wordbox"><small>الكلمة</small><b>${escapeHTML(word || "…")}</b></div>`;
     if (sg.st === "q" && d.seg === 2) {
-        h = btn("sgStart", "bc-go", "zap", "ابدأ الجولة (" + first + " يبدأ)") + `<div class="sg-row2"><button class="bc-ghost" onclick="sgReQ()">${ic("dice")} سؤال غيره</button></div>`;
+        h = btn("sgStart", "bc-go", "zap", "ابدأ الجولة (" + first + " يبدأ)") + `<div class="sg-row2"><button class="bc-ghost" onclick="sgReQ()">${icl("dice")} سؤال غيره</button></div>`;
     } else if (sg.st === "cat" && d.seg === 3) {
         if (!w && !sg.picked) h = btn("sgSpin", "bc-go", "dice", "اختيار عشوائي لنوع الكلمة")
             + `<div class="sg-pick"><small>أو اختر النوع بنفسك</small><div>${sg.items.map((c, i) => `<button class="bc-ghost" onclick="sgPickCat(${i})">${escapeHTML(c)}</button>`).join("")}</div></div>`;
-        else if (sg.picked) h = `${wordBox()}<div class="sg-row2"><button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${ic("pencil")} كلمة من عندي</button></div>`
+        else if (sg.picked) h = `${wordBox()}<div class="sg-row2"><button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${icl("pencil")} كلمة من عندي</button></div>`
             + btn("sgStart", "bc-go", "zap", "ابدأ الجولة (" + first + " يبدأ)");
-        else h = `<div class="${hold(SG_SPIN_MS + 200)}" data-after="${w.at + SG_SPIN_MS + 200}">${wordBox()}<div class="sg-row2"><button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${ic("pencil")} كلمة من عندي</button></div></div>`
+        else h = `<div class="${hold(SG_SPIN_MS + 200)}" data-after="${w.at + SG_SPIN_MS + 200}">${wordBox()}<div class="sg-row2"><button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${icl("pencil")} كلمة من عندي</button></div></div>`
             + btn("sgStart", "bc-go", "zap", "ابدأ الجولة (" + first + " يبدأ)", 1);
     } else if (sg.st === "play" && d.seg === 2) {
-        h = `<div class="bc-verdict"><button class="ok" onclick="sgOk()">${ic("check-circle")} صح · الدور للثاني</button><button class="no" onclick="sgBad()">${ic("x-circle")} غلط / خلص وقته · استرايك</button></div>`
+        h = `<div class="bc-verdict"><button class="ok" onclick="sgOk()">${icl("check-circle")} صح · الدور للثاني</button><button class="no" onclick="sgBad()">${icl("x-circle")} غلط / خلص وقته · استرايك</button></div>`
           + `<button class="lv-link" onclick="sgSkip()">إنهاء الجولة بدون نقطة</button>`;
     } else if (sg.st === "play" && d.seg === 3) {
         h = wordBox()
           + `<div class="sg-hits"><button class="h0" onclick="sgHit(0)">ولا حرف</button><button class="h1" onclick="sgHit(1)">حرف صحيح</button><button class="h2" onclick="sgHit(2)">حرفين صحيحة</button><button class="h3" onclick="sgHit(3)">ثلاث حروف صحيحة</button></div>`
-          + `<button class="sg-strike" onclick="sgStrike()">${ic("x-circle")} استرايك</button>`
-          + `<div class="sg-row2">${sg.gs.length || sg.sk[0] || sg.sk[1] ? "" : `<button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${ic("pencil")} كلمة من عندي</button>`}<button class="lv-link" onclick="sgSkip()">إنهاء بدون نقطة</button></div>`;
+          + `<button class="sg-strike" onclick="sgStrike()">${icl("x-circle")} استرايك</button>`
+          + `<div class="sg-row2">${sg.gs.length || sg.sk[0] || sg.sk[1] ? "" : `<button class="bc-ghost" onclick="sgReword()">كلمة غيرها</button><button class="bc-ghost" onclick="sgCustomWord()">${icl("pencil")} كلمة من عندي</button>`}<button class="lv-link" onclick="sgSkip()">إنهاء بدون نقطة</button></div>`;
     } else if (sg.st === "done") {
         const last = sg.r + 1 >= sgRounds(d.seg, d);
         h = btn("sgNext", "bc-go", last ? "target" : "zap", last ? sgNextLabel(d) : "الجولة التالية");

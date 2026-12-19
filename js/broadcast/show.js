@@ -91,7 +91,7 @@ function showTick(d) {
         if (SHOW.goldKey !== k) {
             SHOW.goldKey = k;
             const gold = bcIsGolden(d);
-            showBand(scr, gold ? "gold" : "decider", ic(gold ? "crown" : "alarm"), gold ? "السؤال الذهبي" : "سؤال الحسم", gold ? "أول إجابة صحيحة تفوز بالمواجهة" : "هذا السؤال يحسم المواجهة", Number(d.qAt) || 0);
+            showBand(scr, gold ? "gold" : "decider", icl(gold ? "crown" : "alarm"), gold ? "السؤال الذهبي" : "سؤال الحسم", gold ? "أول إجابة صحيحة تفوز بالمواجهة" : "هذا السؤال يحسم المواجهة", Number(d.qAt) || 0);
         }
     }
     /* شريط الموقف: بعد قلب لوحة الجواب، وقبل لوحة النتيجة */
@@ -101,8 +101,8 @@ function showTick(d) {
             SHOW.situKey = k;
             const kind = typeof bcSituKind === "function" ? bcSituKind(d) : "";
             const name = d.outcome === 1 ? o.p1 : o.p2;
-            const t = { streak: [ic("zap"), "سلسلة نارية", name + " ما يوقفه أحد"], tie: [ic("target"), "تعادل!", "المواجهة رجعت من أولها"],
-                comeback: [ic("rocket"), "عودة!", name + " يرجع للمواجهة"], lead: [ic("medal"), "صدارة جديدة", name + " يتقدم"] }[kind];
+            const t = { streak: [icl("zap"), "سلسلة نارية", name + " ما يوقفه أحد"], tie: [icl("target"), "تعادل!", "المواجهة رجعت من أولها"],
+                comeback: [icl("rocket"), "عودة!", name + " يرجع للمواجهة"], lead: [icl("medal"), "صدارة جديدة", name + " يتقدم"] }[kind];
             if (t) showBand(scr, "situ " + kind, t[0], t[1], t[2], at);
         }
     }
@@ -166,15 +166,15 @@ function showStats(d) {
     if (!o || !(d.scene === "playing" || d.scene === "result")) return out;
     const fb = [Number(d.fb1) || 0, Number(d.fb2) || 0];
     const best = fb[0] && (!fb[1] || fb[0] <= fb[1]) ? 1 : (fb[1] ? 2 : 0);
-    if (best) out.push(`${ic("bell")} أسرع جرس: ${escapeHTML(best === 1 ? o.p1 : o.p2)} <b>${(fb[best - 1] / 1000).toFixed(1)} ث</b>`);
+    if (best) out.push(`${icl("bell")} أسرع جرس: ${escapeHTML(best === 1 ? o.p1 : o.p2)} <b>${(fb[best - 1] / 1000).toFixed(1)} ث</b>`);
     const log = (d.log || []).filter(x => x >= 0);
     if (log.length) {
         const a = log.filter(x => x === 1).length, b = log.filter(x => x === 2).length;
-        out.push(`${ic("check-circle")} الإجابات الصحيحة: ${escapeHTML(o.p1)} <b>${a}</b> · ${escapeHTML(o.p2)} <b>${b}</b> من ${log.length}`);
+        out.push(`${icl("check-circle")} الإجابات الصحيحة: ${escapeHTML(o.p1)} <b>${a}</b> · ${escapeHTML(o.p2)} <b>${b}</b> من ${log.length}`);
     }
     if (typeof bcPredCounts === "function") {
         const c = bcPredCounts(d, d.cur);
-        if (c.t) out.push(`${ic("users")} توقعات الجمهور: ${escapeHTML(o.p1)} <b>${Math.round(c.a / c.t * 100)}%</b> · تعادل <b>${Math.round(c.dr / c.t * 100)}%</b> · ${escapeHTML(o.p2)} <b>${Math.round(c.b / c.t * 100)}%</b>`);
+        if (c.t) out.push(`${icl("users")} توقعات الجمهور: ${escapeHTML(o.p1)} <b>${Math.round(c.a / c.t * 100)}%</b> · تعادل <b>${Math.round(c.dr / c.t * 100)}%</b> · ${escapeHTML(o.p2)} <b>${Math.round(c.b / c.t * 100)}%</b>`);
     }
     return out;
 }

@@ -52,7 +52,7 @@ let statsHTML = "";
 if(pStat) {
 statsHTML = `
 <div style="margin-top:15px; text-align:right;">
-<div style="font-size:13px; font-weight:bold; color:#60a5fa; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:4px;"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg> إحصائيات الدوري (كمتسابق)</div>
+<div style="font-size:13px; font-weight:bold; color:#60a5fa; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:4px;">${ic("chart")} إحصائيات الدوري (كمتسابق)</div>
 <div class="stats-grid-box">
 <div class="stat-box-item"><div class="stat-box-value">#${pRank}</div><div class="stat-box-label">الترتيب في الدوري</div></div>
 <div class="stat-box-item"><div class="stat-box-value" style="color:#60a5fa;">${pStat.pts}</div><div class="stat-box-label">النقاط</div></div>
@@ -67,7 +67,7 @@ statsHTML = `
 
 let predStatsHTML = `
 <div style="margin-top:15px; text-align:right;">
-<div style="font-size:13px; font-weight:bold; color:#facc15; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:4px;"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> إحصائيات التوقعات</div>
+<div style="font-size:13px; font-weight:bold; color:#facc15; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:4px;">${ic("target")} إحصائيات التوقعات</div>
 <div class="stats-grid-box">
 <div class="stat-box-item"><div class="stat-box-value" style="color:#facc15;">${predStats.rank === "-" ? "—" : "#" + predStats.rank}</div><div class="stat-box-label">ترتيب التوقعات</div></div>
 <div class="stat-box-item"><div class="stat-box-value" style="color:#38bdf8;">${predStats.points}</div><div class="stat-box-label">نقاط التوقعات</div></div>
@@ -82,7 +82,7 @@ if(displayName) {
 let pMatches = matches.filter(m => m.p1.name === displayName || m.p2.name === displayName);
 if(pMatches.length > 0) {
 playerMatchesHTML = `<div style="margin-top:18px; text-align:right;">
-<div style="font-size:13px; font-weight:bold; color:#38bdf8; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:4px;"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg> مواجهات المتسابق (${pMatches.length})</div>`;
+<div style="font-size:13px; font-weight:bold; color:#38bdf8; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:4px;">${ic("ball")} مواجهات المتسابق (${pMatches.length})</div>`;
 pMatches.forEach(m => {
 let isP1 = (m.p1.name === displayName);
 let oppName = isP1 ? m.p2.name : m.p1.name;
@@ -111,7 +111,7 @@ playerMatchesHTML += `</div>`;
 }
 }
 
-let adminButton = (isAdmin && displayName) ? `<button onclick="openLinkPlayerModal(${jsArg(displayName)})" style="margin-top:12px; background:#0284c7; width:100%;"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg> توثيق المتسابق بالحساب</button>` : '';
+let adminButton = (isAdmin && displayName) ? `<button onclick="openLinkPlayerModal(${jsArg(displayName)})" style="margin-top:12px; background:#0284c7; width:100%;">${ic("ball")} توثيق المتسابق بالحساب</button>` : '';
 
 body.innerHTML = `
 <div style="text-align:center;">
@@ -119,7 +119,7 @@ body.innerHTML = `
 <img loading="lazy" decoding="async" src="${safeSrc(photoUrl)}" style="width:100%; height:100%; object-fit:cover;" alt="">
 </div>
 <div style="font-size:18px; font-weight:bold; color:white; display:flex; align-items:center; justify-content:center; gap:5px;">
-${escapeHTML(displayName)} ${av.isVerified ? '<span class="verified-badge" title="حساب موثوق"><svg class="ic" aria-hidden="true"><use href="#i-verified"/></svg></span>' : ''}
+${escapeHTML(displayName)} ${av.isVerified ? '<span class="verified-badge" title="حساب موثوق">' + ic("verified") + '</span>' : ''}
 </div>
 ${userEmail && (isAdmin || (currentUser && currentUser.uid === uid)) ? `<div style="font-size:12px; color:#94a3b8; direction:ltr; margin-top:3px;">${escapeHTML(userEmail)}</div>` : ''}
 ${statsHTML}
@@ -163,7 +163,7 @@ tbody.innerHTML = "";
 players.forEach((p,i) => {
 let row = document.createElement("tr");
 let avatarData = getPlayerAvatar(p.name);
-let verifiedBadge = avatarData.isVerified ? `<span class="verified-badge" title="حساب موثوق"><svg class="ic" aria-hidden="true"><use href="#i-verified"/></svg></span>` : '';
+let verifiedBadge = avatarData.isVerified ? `<span class="verified-badge" title="حساب موثوق">${ic("verified")}</span>` : '';
 
 let playerCellHTML = `
 <div class="table-player-cell clickable-profile" onclick="openUserProfile(${jsArg(playerLinks[p.name] || '')}, ${jsArg(p.name)})">
@@ -203,11 +203,11 @@ container.innerHTML = `
 <div class="summary-card-lbl">المواجهات المكتملة</div>
 </div>
 <div class="summary-card">
-<div class="summary-card-val" style="color:#facc15;"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg> ${totalGoals}</div>
+<div class="summary-card-val" style="color:#facc15;">${ic("ball")} ${totalGoals}</div>
 <div class="summary-card-lbl">إجمالي الأجوبة الصحيحة</div>
 </div>
 <div class="summary-card">
-<div class="summary-card-val" style="color:#4ade80;"><svg class="ic" aria-hidden="true"><use href="#i-crown"/></svg> ${escapeHTML(leader)}</div>
+<div class="summary-card-val" style="color:#4ade80;">${ic("crown")} ${escapeHTML(leader)}</div>
 <div class="summary-card-lbl">${leaderLbl}</div>
 </div>
 `;

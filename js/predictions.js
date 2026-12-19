@@ -49,9 +49,9 @@ if(!container) return;
 if(!currentUser) {
 container.innerHTML = `
 <div class="account-box">
-<h3><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg> توقع نتائج المواجهات</h3>
+<h3>${ic("lock")} توقع نتائج المواجهات</h3>
 <p class="login-message">سجّل دخول من تبويب "الحساب" عشان تتوقع وتجمع نقاط في ترتيب الموسم</p>
-<button onclick="showTab(null, 'accountTab')"><svg class="ic" aria-hidden="true"><use href="#i-rocket"/></svg> الذهاب لتسجيل الدخول</button>
+<button onclick="showTab(null, 'accountTab')">${ic("rocket")} الذهاب لتسجيل الدخول</button>
 </div>
 `;
 return;
@@ -65,7 +65,7 @@ const me = prMyRow(currentUser.uid);
 let html = `<div class="pr-tab-me">🎯 <b>${me.p}</b> نقطة${me.rank ? ` · المركز ${me.rank}` : ""}<small>الفائز صح ${PR_PTS.w} · فائز الفقرة في البث ${PR_PTS.g} · كلها صح \u2066+${PR_PTS.bonus}\u2069</small></div>`;
 
 if(upcomingMatches.length > 0) {
-html += `<h3 style="text-align:center; color:#60a5fa; margin:10px 0;"><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg> المواجهات القادمة للتوقع</h3>`;
+html += `<h3 style="text-align:center; color:#60a5fa; margin:10px 0;">${ic("ball")} المواجهات القادمة للتوقع</h3>`;
 upcomingMatches.forEach(m => {
 let matchId = getMatchId(m);
 let pick = prPick(predictions[matchId], "w");
@@ -129,7 +129,7 @@ done += `
 </div>
 `;
 });
-if(done) html += `<h3 style="text-align:center; color:#facc15; margin:20px 0 10px;"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg> نتائج توقعاتك السابقة</h3>` + done;
+if(done) html += `<h3 style="text-align:center; color:#facc15; margin:20px 0 10px;">${ic("clipboard")} نتائج توقعاتك السابقة</h3>` + done;
 }
 
 container.innerHTML = html;

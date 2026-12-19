@@ -245,10 +245,10 @@ function bcPredHTML(d, o) {
     const mine = prPick(PR.mine[prBcKey(d, d.cur)], "w");
     const bar = `<div class="st-predbar pr3"><i class="a" style="width:${c.t ? pct(c.a) : 33.4}%"></i><i class="d" style="width:${c.t ? pct(c.dr) : 33.3}%"></i><i class="b" style="width:${c.t ? pct(c.b) : 33.3}%"></i></div>
 <div class="st-predlbl"><span>${escapeHTML(o.p1)} ${c.t ? pct(c.a) + "%" : ""}</span><span>تعادل ${c.t ? pct(c.dr) + "%" : ""}</span><span>${c.t ? pct(c.b) + "%" : ""} ${escapeHTML(o.p2)}</span></div>`;
-    if (!currentUser) return `<div class="st-pred"><div class="t">${ic("target")} توقّع الفائز</div>${bar}<button class="pr-login" onclick="closeLiveScreen(true);showTab(null,'accountTab')">${ic("lock")} سجّل دخول عشان تتوقع</button></div>`;
-    if (myLiveNum(d) || isAdmin) return c.t ? `<div class="st-pred"><div class="t">${ic("target")} توقعات الجمهور</div>${bar}</div>` : "";
+    if (!currentUser) return `<div class="st-pred"><div class="t">${icl("target")} توقّع الفائز</div>${bar}<button class="pr-login" onclick="closeLiveScreen(true);showTab(null,'accountTab')">${icl("lock")} سجّل دخول عشان تتوقع</button></div>`;
+    if (myLiveNum(d) || isAdmin) return c.t ? `<div class="st-pred"><div class="t">${icl("target")} توقعات الجمهور</div>${bar}</div>` : "";
     const btn = (n, label) => `<button class="${mine === n ? "on" : ""}" onclick="bcPredict(${n})">${label}</button>`;
-    return `<div class="st-pred"><div class="t">${ic("target")} مين بيفوز؟</div>
+    return `<div class="st-pred"><div class="t">${icl("target")} مين بيفوز؟</div>
 <div class="st-predbtns pr3">${btn(1, escapeHTML(o.p1))}${btn(0, "تعادل")}${btn(2, escapeHTML(o.p2))}</div>${bar}</div>`;
 }
 /* سطر النتيجة: كم واحد توقعها صح */
@@ -257,7 +257,7 @@ function prResultLine(d, o) {
     if (!c.t) return "";
     const r = prOutcome(d.s1, d.s2), n = r === 1 ? c.a : (r === 2 ? c.b : c.dr);
     const who = r === 0 ? "التعادل" : "فوز " + escapeHTML(r === 1 ? o.p1 : o.p2);
-    return `<div class="lv-muted">${ic("target")} ${n} من ${c.t} توقعوا ${who}</div>`;
+    return `<div class="lv-muted">${icl("target")} ${n} من ${c.t} توقعوا ${who}</div>`;
 }
 
 /* ===== مجموع المشاهد: ترتيب الموسم + اللي ما دخل الترتيب للحين من هالبث ===== */
@@ -306,18 +306,18 @@ function prPickRow(d, k, label, o) {
     }
     const m = prLiveMatch(d, d.cur);
     const sc = m ? prScore(p, m).items.find(x => x.k === k) : null;
-    const st = sc ? (sc.ok ? `<i class="ok">${ic("check-circle")} \u2066+${k === "w" ? PR_PTS.w : PR_PTS.g}\u2069</i>` : `<i class="no">${ic("x-circle")}</i>`) : (pick === null ? "" : `<i class="wait">${ic("hourglass")}</i>`);
+    const st = sc ? (sc.ok ? `<i class="ok">${icl("check-circle")} \u2066+${k === "w" ? PR_PTS.w : PR_PTS.g}\u2069</i>` : `<i class="no">${icl("x-circle")}</i>`) : (pick === null ? "" : `<i class="wait">${icl("hourglass")}</i>`);
     return `<div class="pr-row"><span class="l">${label}</span><span class="v">${pick === null ? "—" : name(pick)}</span>${st}</div>`;
 }
 function prBoardHTML(n, uid) {
     const list = prRank(PR.board).slice(0, n);
     if (!list.length) return "";
-    return `<div class="pr-board">${list.map((x, i) => `<div class="${x.uid === uid ? "me" : ""}"><span class="r">${i < 3 ? ic("medal", "m" + (i + 1)) : i + 1}</span><span class="n">${escapeHTML(x.n || "مشاهد")}</span><b>${x.p}</b></div>`).join("")}</div>`;
+    return `<div class="pr-board">${list.map((x, i) => `<div class="${x.uid === uid ? "me" : ""}"><span class="r">${i < 3 ? icl("medal", "m" + (i + 1)) : i + 1}</span><span class="n">${escapeHTML(x.n || "مشاهد")}</span><b>${x.p}</b></div>`).join("")}</div>`;
 }
 function prPanelHTML(d) {
     const o = bcCur(d) || {}, me = currentUser ? prMyRow(currentUser.uid) : null;
     const rows = d.scene === "closing" || !o.p1 ? "" : prPickRow(d, "w", "الفائز", o) + PR_SEGS.map(([k, l]) => prPickRow(d, k, l, o)).join("");
-    return `<div class="pr-panel" id="prPanel"><div class="pr-head"><span>🎯 <b>${prTotal(d)}</b> نقطة</span>${me && me.rank ? `<span>المركز ${me.rank}</span>` : ""}<button class="pr-x" onclick="prToggle()" aria-label="إغلاق">${ic("x")}</button></div>
+    return `<div class="pr-panel" id="prPanel"><div class="pr-head"><span>🎯 <b>${prTotal(d)}</b> نقطة</span>${me && me.rank ? `<span>المركز ${me.rank}</span>` : ""}<button class="pr-x" onclick="prToggle()" aria-label="إغلاق">${icl("x")}</button></div>
 ${rows ? `<div class="pr-rows">${rows}</div>` : ""}${prBoardHTML(5, currentUser && currentUser.uid)}</div>`;
 }
 function prPanelPaint() {
@@ -342,15 +342,15 @@ function prSummaryHTML(d, kind) {
         const label = { w: "الفائز", g2: "اذكر", g3: "الكلمات", g4: "ضد وند" };
         if (p) {
             const sc = prScore(p, prLiveMatch(d, d.cur) || {});
-            body += `<div class="pr-sum-rows">${sc.items.map(x => `<div class="${x.ok ? "ok" : "no"}"><span>${label[x.k]}</span><span>${name(x.pick)}</span><b>${x.ok ? "\u2066+" + (x.k === "w" ? PR_PTS.w : PR_PTS.g) + "\u2069" : ic("x")}</b></div>`).join("")}${sc.bonus ? `<div class="ok bonus"><span>${ic("trophy")} كلها صح</span><span></span><b>\u2066+${PR_PTS.bonus}\u2069</b></div>` : ""}</div>
+            body += `<div class="pr-sum-rows">${sc.items.map(x => `<div class="${x.ok ? "ok" : "no"}"><span>${label[x.k]}</span><span>${name(x.pick)}</span><b>${x.ok ? "\u2066+" + (x.k === "w" ? PR_PTS.w : PR_PTS.g) + "\u2069" : icl("x")}</b></div>`).join("")}${sc.bonus ? `<div class="ok bonus"><span>${icl("trophy")} كلها صح</span><span></span><b>\u2066+${PR_PTS.bonus}\u2069</b></div>` : ""}</div>
 <div class="pr-sum-got">\u2066+${sc.pts}\u2069</div>`;
         }
     } else if (uid) body += `<div class="pr-sum-got">\u2066+${prBcPoints(d) + prRoundBoardPts(d)}\u2069</div>`;
     const me = uid ? prMyRow(uid) : null;
     if (uid) body += `<div class="pr-sum-me">🎯 <b>${prTotal(d)}</b>${me && me.rank ? ` · المركز ${me.rank}` : ""}</div>`;
     const board = prBoardHTML(kind === "closing" ? 10 : 5, uid);
-    return `<div class="pr-sum" id="prSum"><div class="pr-sum-card"><div class="pr-sum-t">${kind === "closing" ? `${ic("trophy")} أفضل المتفرجين` : `${ic("target")} توقعاتك`}</div>${body}${board}
-<button class="bc-go pr-skip" onclick="prSkip()">${ic("chevron-right")} تخطي</button></div></div>`;
+    return `<div class="pr-sum" id="prSum"><div class="pr-sum-card"><div class="pr-sum-t">${kind === "closing" ? `${icl("trophy")} أفضل المتفرجين` : `${icl("target")} توقعاتك`}</div>${body}${board}
+<button class="bc-go pr-skip" onclick="prSkip()">${icl("chevron-right")} تخطي</button></div></div>`;
 }
 /* نقاط هالبث اللي دخلت ترتيب الموسم (المواجهات اللي خلصت ونتيجتها انكتبت) */
 function prRoundBoardPts(d) {

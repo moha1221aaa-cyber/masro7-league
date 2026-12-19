@@ -15,7 +15,8 @@ const MENU_CHANGELOG = [
     { date: "19 ديسمبر 2026", items: [
         "الغرفة الصوتية بشكل جديد: مقاعد دائرية بأيقونة مايك واضحة ورقم، بطاقة الغرفة فوق مع زر المشاركة، إعلان، وشات بفقاعات، وأزرار المايك والصوت والألعاب تحت",
         "الغرفة: تضغط على صورتك تطلع لك الخيارات (كتم المايك، ملفك، انزل من المايك)، وتقدر تنتقل لأي مقعد فاضي بضغطة",
-        "نوافذ الغرفة (الألعاب، الحاضرون، الأدوات) بنفس الشكل الجديد، وزر الرجوع سهم"
+        "نوافذ الغرفة (الألعاب، الحاضرون، الأدوات) بنفس الشكل الجديد، وزر الرجوع سهم",
+        "الموقع كامل بشكل الغرفة: ألوان أقوى وأوضح، أيقونات مليانة في الشريط تحت والقائمة والصفحات، أزرار لامعة، وكل أزرار الرجوع في النوافذ صارت سهم"
     ] },
     { date: "18 ديسمبر 2026", items: [
         "الأتيام في التجربة: تختار أعضاء الفريق واسمه (أو أسماء الأعضاء)، وزر «اعتمد الفريق» ينتقل للفريق اللي بعده",
@@ -319,7 +320,7 @@ const MENU_INFO = {
 };
 
 function menuItemHTML(icon, label, action, extraClass) {
-    return `<button class="side-menu-item${extraClass ? " " + extraClass : ""}" onclick="${action}"><svg class="ic" aria-hidden="true"><use href="#${icon}"/></svg><span>${label}</span></button>`;
+    return `<button class="side-menu-item${extraClass ? " " + extraClass : ""}" onclick="${action}">${ic(String(icon).replace(/^i-/, ""))}<span>${label}</span></button>`;
 }
 
 function renderSideMenu() {
@@ -378,7 +379,7 @@ function menuSwapModal(openFn) {
 function openInfoPage(key) {
     const page = MENU_INFO[key];
     if (!page) return;
-    document.getElementById("infoPageTitle").innerHTML = `<svg class="ic" aria-hidden="true"><use href="#${page.icon}"/></svg> ${escapeHTML(page.title)}`;
+    document.getElementById("infoPageTitle").innerHTML = `${ic(String(page.icon).replace(/^i-/, ""))} ${escapeHTML(page.title)}`;
     const body = document.getElementById("infoPageBody");
     body.innerHTML = page.html();
     body.scrollTop = 0;

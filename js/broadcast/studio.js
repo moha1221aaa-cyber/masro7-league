@@ -209,11 +209,11 @@ function bcTicker(d) {
     const show = !!(d && d.status === "live");
     if (!show) { if (el) el.remove(); bcTickerSig = ""; return; }
     const items = [];
-    (d.order || []).forEach(o => { if (o.state === "done") items.push(`${ic("check-circle")} ${escapeHTML(o.p1)} <b>${o.s1 || 0} - ${o.s2 || 0}</b> ${escapeHTML(o.p2)}`); });
+    (d.order || []).forEach(o => { if (o.state === "done") items.push(`${icl("check-circle")} ${escapeHTML(o.p1)} <b>${o.s1 || 0} - ${o.s2 || 0}</b> ${escapeHTML(o.p2)}`); });
     const tab = bcStandings().slice(0, 5);
-    if (tab.some(r => r.pts > 0)) items.push(`${ic("trophy")} الترتيب: ` + tab.map((r, i) => `${i + 1}. ${escapeHTML(r.name)} <b>${r.pts}</b>`).join(" · "));
+    if (tab.some(r => r.pts > 0)) items.push(`${icl("trophy")} الترتيب: ` + tab.map((r, i) => `${i + 1}. ${escapeHTML(r.name)} <b>${r.pts}</b>`).join(" · "));
     const nx = (d.order || []).find((o, i) => o.state === "pending" && i !== d.cur);
-    if (nx) items.push(`${ic("zap")} المواجهة الجاية: ${escapeHTML(nx.p1)} ضد ${escapeHTML(nx.p2)}`);
+    if (nx) items.push(`${icl("zap")} المواجهة الجاية: ${escapeHTML(nx.p1)} ضد ${escapeHTML(nx.p2)}`);
     items.unshift(...showStats(d));
     items.push(`دوري بنو مسروح للنخبة · الجولة ${escapeHTML(String(d.round))} · بث مباشر`);
     const sig = items.join("|");
@@ -225,7 +225,7 @@ function bcTicker(d) {
     /* الشريط يكمل من مكانه لما يتحدث (الإحصائيات تتغير مع كل جواب)، ما يرجع من أوله */
     const old = el.querySelector(".st-tk-in"), oa = old && old.getAnimations ? old.getAnimations()[0] : null;
     const prog = oa && oa.effect && oa.effect.getComputedTiming ? (oa.effect.getComputedTiming().progress || 0) : 0;
-    el.innerHTML = `<span class="st-tk-tag">${ic("megaphone")} أخبار</span><div class="st-tk-win"><div class="st-tk-in" style="animation-duration:${dur}s;animation-delay:${-(prog * dur).toFixed(2)}s">${row}${row}</div></div>`;
+    el.innerHTML = `<span class="st-tk-tag">${icl("megaphone")} أخبار</span><div class="st-tk-win"><div class="st-tk-in" style="animation-duration:${dur}s;animation-delay:${-(prog * dur).toFixed(2)}s">${row}${row}</div></div>`;
 }
 
 /* ===== الشريط السفلي (Lower third) لاسم المتسابق: لما يضغط الجرس أو يتكلم ===== */

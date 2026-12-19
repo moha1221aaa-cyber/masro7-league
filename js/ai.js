@@ -29,11 +29,11 @@ function aiGenQuestions() {
     const count = Number((document.getElementById("aiGenCount") || {}).value) || 5;
     if (!btn || !box) return;
     btn.disabled = true;
-    btn.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg> يكتب الأسئلة...`;
+    btn.innerHTML = `${ic("hourglass")} يكتب الأسئلة...`;
     box.innerHTML = "";
     const avoid = (roomBank || []).map(q => q && q.text).filter(Boolean)
         .concat((typeof LIVE_FALLBACK_QUESTIONS !== "undefined" ? LIVE_FALLBACK_QUESTIONS : []).map(q => q.text));
-    btn.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg> يكتب الأسئلة ويراجعها (دقيقة تقريباً)...`;
+    btn.innerHTML = `${ic("hourglass")} يكتب الأسئلة ويراجعها (دقيقة تقريباً)...`;
     aiCall("questions", { category: cat, count, avoid }, 120000).then(d => {
         aiGenList = (d.questions || []).filter(q => q.text && q.answer);
         aiRenderGen(d.dropped || 0);
@@ -41,7 +41,7 @@ function aiGenQuestions() {
         box.innerHTML = `<div class="ai-note ai-err">ما قدرت أولّد أسئلة الحين (${escapeHTML(e.message === "The user aborted a request." ? "تأخر الرد" : e.message)}). جرّب بعد شوي.</div>`;
     }).finally(() => {
         btn.disabled = false;
-        btn.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg> ولّد أسئلة بالذكاء الاصطناعي`;
+        btn.innerHTML = `${ic("zap")} ولّد أسئلة بالذكاء الاصطناعي`;
     });
 }
 
@@ -55,7 +55,7 @@ function aiRenderGen(dropped) {
 <input type="checkbox" class="ai-gen-chk" data-i="${i}" checked>
 <span><strong>${escapeHTML(q.text)}</strong><small>الإجابة: ${escapeHTML(q.answer)}</small></span>
 </label>`).join("") +
-        `<button id="aiGenAddBtn" style="width:100%;"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> أضف المحدد لبنك الأسئلة</button>`;
+        `<button id="aiGenAddBtn" style="width:100%;">${ic("plus")} أضف المحدد لبنك الأسئلة</button>`;
     document.getElementById("aiGenAddBtn").onclick = aiAddGen;
 }
 

@@ -9,7 +9,7 @@
     let busy = false, lastFocus = null;
 
     const esc = v => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-    const icon = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+    const icon = n => ic(n);
     const DANGER = /حذف|مسح|إنهاء|انهاء|تصفير|تسكّر|تسكر|تطلّع|تطلع من|نمسح|إعادة القرعة|اعادة القرعة|إعادة ضبط|بنرجّع|ينمسح|تفريغ|إخراج/;
     const GOOD = /^(تم|تمت|انضاف|انحذف|انسوت|بدأت|رجع|اننسخ|انضميت|نجح)/;
 

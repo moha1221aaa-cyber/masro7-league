@@ -40,9 +40,9 @@ function amicPaint() {
     const { known, guests } = amicPresent();
     const n = bcAmicList(d).length;
     const rows = known.map(x => `<div class="amic-p ${x.on ? "on" : ""}"><img src="${safeSrc(getPlayerAvatar(x.name).url)}" alt=""><b>${escapeHTML(x.name)}</b>`
-        + (x.on ? `<button class="bc-ghost" onclick="amicSet(${jsArg(x.uid)}, '')">${ic("mic-off")} اسحب المايك</button>`
-            : `<button class="bc-go" ${n >= BC_AMIC_MAX ? "disabled" : ""} onclick="amicSet(${jsArg(x.uid)}, ${jsArg(x.name)})">${ic("mic")} أعطه المايك</button>`) + `</div>`).join("");
-    const h = `<div class="amic-head">${ic("mic")}<b>مايك للحضور</b><span>${n} / ${BC_AMIC_MAX}</span><button class="var-x" onclick="amicClose()" aria-label="سكّر">${ic("x")}</button></div>
+        + (x.on ? `<button class="bc-ghost" onclick="amicSet(${jsArg(x.uid)}, '')">${icl("mic-off")} اسحب المايك</button>`
+            : `<button class="bc-go" ${n >= BC_AMIC_MAX ? "disabled" : ""} onclick="amicSet(${jsArg(x.uid)}, ${jsArg(x.name)})">${icl("mic")} أعطه المايك</button>`) + `</div>`).join("");
+    const h = `<div class="amic-head">${icl("mic")}<b>مايك للحضور</b><span>${n} / ${BC_AMIC_MAX}</span><button class="var-x" onclick="amicClose()" aria-label="سكّر">${icl("x")}</button></div>
 <div class="amic-list">${rows || `<div class="lv-muted">ما فيه حاضرين مسجلين غير المتسابقين</div>`}</div>
 ${guests ? `<div class="amic-g">${guests} حاضر بدون حساب (ما ينعطون مايك)</div>` : ""}`;
     if (p.__h !== h) { p.innerHTML = h; p.__h = h; }

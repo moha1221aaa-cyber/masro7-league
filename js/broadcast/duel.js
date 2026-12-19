@@ -66,11 +66,11 @@ function duPickPaint(d, scr) {
     let h, sig;
     if (sg.st === "pick" && !mine) {
         sig = "form|" + duKey(d) + "|" + sg.cat;
-        h = `<div class="du-ptitle">${ic("lock")} <b>${escapeHTML(sg.cat)}</b></div>
-<div class="du-prow"><input id="duPickIn" maxlength="40" autocomplete="off" placeholder="اكتب ${escapeHTML(DU_HINT[sg.cat] || "اللي في بالك")}" onkeydown="if(event.key==='Enter')duSubmit()"><button class="bc-go" onclick="duSubmit()">${ic("lock")} ثبّت</button></div>`;
+        h = `<div class="du-ptitle">${icl("lock")} <b>${escapeHTML(sg.cat)}</b></div>
+<div class="du-prow"><input id="duPickIn" maxlength="40" autocomplete="off" placeholder="اكتب ${escapeHTML(DU_HINT[sg.cat] || "اللي في بالك")}" onkeydown="if(event.key==='Enter')duSubmit()"><button class="bc-go" onclick="duSubmit()">${icl("lock")} ثبّت</button></div>`;
     } else {
         sig = "mine|" + duKey(d) + "|" + sg.st + "|" + (mine ? mine.pick : "");
-        h = `<div class="du-mine">${ic("lock")} اللي في بالك: <b>${escapeHTML(mine ? mine.pick : "…")}</b> <small>${escapeHTML(mine ? mine.cat : "")}</small>${sg.st === "pick" ? `<button class="lv-link" onclick="duEditMine()">غيّره</button>` : ""}</div>`;
+        h = `<div class="du-mine">${icl("lock")} اللي في بالك: <b>${escapeHTML(mine ? mine.pick : "…")}</b> <small>${escapeHTML(mine ? mine.cat : "")}</small>${sg.st === "pick" ? `<button class="lv-link" onclick="duEditMine()">غيّره</button>` : ""}</div>`;
     }
     if (!el) {
         el = document.createElement("div"); el.id = "duPick"; el.className = "du-pick";
@@ -186,10 +186,10 @@ function duRevealOf(d) { return [1, 2].map(n => { const p = duPickOf(d, n); retu
 /* ===== الرسم للكل ===== */
 function duCard(d, n, sg) {
     const o = bcCur(d) || {}, ready = sg.rd[n - 1];
-    const state = sg.st === "cat" ? "" : sg.st === "pick" ? (ready ? `${ic("check-circle")} اختار` : `<span class="du-dots">يختار<i></i><i></i><i></i></span>`)
+    const state = sg.st === "cat" ? "" : sg.st === "pick" ? (ready ? `${icl("check-circle")} اختار` : `<span class="du-dots">يختار<i></i><i></i><i></i></span>`)
         : (sg.st === "done" ? `<b class="du-rv">${escapeHTML((sg.reveal || [])[n - 1] || "—")}</b>` : (sg.turn === n ? "يسأل الحين" : "يجاوب"));
     const on = sg.st === "play" && sg.turn === n, won = sg.st === "done" && sg.win === n;
-    return `<div class="du-card ${on ? "on" : ""} ${won ? "won" : ""} ${ready ? "ready" : ""}"><img src="${safeSrc(bcAv(o, n))}" alt=""><div class="nm">${escapeHTML(livePlayerName(d, n))}</div><div class="st">${state}</div>${sg.st === "done" ? "" : `<div class="lk">${ic("lock")}</div>`}</div>`;
+    return `<div class="du-card ${on ? "on" : ""} ${won ? "won" : ""} ${ready ? "ready" : ""}"><img src="${safeSrc(bcAv(o, n))}" alt=""><div class="nm">${escapeHTML(livePlayerName(d, n))}</div><div class="st">${state}</div>${sg.st === "done" ? "" : `<div class="lk">${icl("lock")}</div>`}</div>`;
 }
 function duHTML(d, me) {
     const sg = d.sg;
@@ -206,10 +206,10 @@ function duHTML(d, me) {
         const nm = escapeHTML(livePlayerName(d, sg.turn)), opp = escapeHTML(livePlayerName(d, sgOther(sg.turn)));
         const rows = sg.gs.slice().reverse().slice(0, 5).map(g => `<div class="du-g p${g.p}"><span>سؤال ${escapeHTML(livePlayerName(d, g.p))}</span><i class="${g.a ? "y" : "x"}">${g.a ? "نعم" : "لا"}</i></div>`).join("");
         return `${sgTurnHTML(d, me)}<div class="du-turn"><small>${me === sg.turn ? "دورك!" : "الدور على"}</small><b>${me === sg.turn ? "اسأل " + opp : nm}</b></div>${catBox}${cards}
-<div class="du-q">${ic("ball")} أسئلة: <b>${sg.q || 0}</b></div><div class="du-gs">${rows}</div>`;
+<div class="du-q">${icl("ball")} أسئلة: <b>${sg.q || 0}</b></div><div class="du-gs">${rows}</div>`;
     }
     const w = sg.win;
-    return `<div class="du-title"><b>${w ? ic("trophy") + " " + escapeHTML(livePlayerName(d, w)) + " عرفها!" : "بدون نقطة"}</b>${w ? `<small>\u2066+${DU_PTS}\u2069 نقاط</small>` : ""}</div>${catBox}${cards}
+    return `<div class="du-title"><b>${w ? icl("trophy") + " " + escapeHTML(livePlayerName(d, w)) + " عرفها!" : "بدون نقطة"}</b>${w ? `<small>\u2066+${DU_PTS}\u2069 نقاط</small>` : ""}</div>${catBox}${cards}
 <div class="sg-score">${escapeHTML((bcCur(d) || {}).p1 || "")} <b>${d.s1 || 0}</b> - <b>${d.s2 || 0}</b> ${escapeHTML((bcCur(d) || {}).p2 || "")}</div>`;
 }
 
@@ -221,21 +221,21 @@ function duDockPaint(d, scr, dock) {
     const first = escapeHTML(livePlayerName(d, sg.first));
     let h = "";
     if (sg.st === "cat") {
-        h = `<div class="du-cats">${DU_CATS.map((c, i) => `<button onclick="duSetRoundCat(${i})">${escapeHTML(c)}</button>`).join("")}<button class="du-rand" onclick="duSetRoundCat(-1)">${ic("dice")} عشوائي</button></div>`
+        h = `<div class="du-cats">${DU_CATS.map((c, i) => `<button onclick="duSetRoundCat(${i})">${escapeHTML(c)}</button>`).join("")}<button class="du-rand" onclick="duSetRoundCat(-1)">${icl("dice")} عشوائي</button></div>`
           + `<button class="lv-link" onclick="duSkip()">إنهاء الفقرة بدون نقطة</button>`;
     } else if (sg.st === "pick") {
         const both = sg.rd[0] && sg.rd[1];
         h = `<div class="du-secs">${sec(1)}${sec(2)}</div>`
-          + `<div class="sg-row2"><button class="bc-ghost" onclick="duHostPick(1)">${ic("pencil")} أدخل بدل ${escapeHTML(livePlayerName(d, 1))}</button><button class="bc-ghost" onclick="duHostPick(2)">${ic("pencil")} أدخل بدل ${escapeHTML(livePlayerName(d, 2))}</button></div>`
-          + `<button class="bc-go ${both ? "" : "off"}" onclick="duStart()">${ic("zap")} ${both ? "ابدأ (" + first + " يسأل أول)" : "بانتظار الاثنين يختارون"}</button>`
+          + `<div class="sg-row2"><button class="bc-ghost" onclick="duHostPick(1)">${icl("pencil")} أدخل بدل ${escapeHTML(livePlayerName(d, 1))}</button><button class="bc-ghost" onclick="duHostPick(2)">${icl("pencil")} أدخل بدل ${escapeHTML(livePlayerName(d, 2))}</button></div>`
+          + `<button class="bc-go ${both ? "" : "off"}" onclick="duStart()">${icl("zap")} ${both ? "ابدأ (" + first + " يسأل أول)" : "بانتظار الاثنين يختارون"}</button>`
           + `<button class="lv-link" onclick="duSkip()">إنهاء الفقرة بدون نقطة</button>`;
     } else if (sg.st === "play") {
         h = `<div class="du-secs">${sec(1)}${sec(2)}</div>`
-          + `<div class="du-act"><button class="yes" onclick="duAnswer(1)">${ic("check-circle")} نعم</button><button class="no" onclick="duAnswer(0)">${ic("x-circle")} لا</button></div>`
-          + `<div class="du-wins"><button onclick="duWin(1)">${ic("trophy")} ${escapeHTML(livePlayerName(d, 1))} عرفها · فوز</button><button onclick="duWin(2)">${ic("trophy")} ${escapeHTML(livePlayerName(d, 2))} عرفها · فوز</button></div>`
+          + `<div class="du-act"><button class="yes" onclick="duAnswer(1)">${icl("check-circle")} نعم</button><button class="no" onclick="duAnswer(0)">${icl("x-circle")} لا</button></div>`
+          + `<div class="du-wins"><button onclick="duWin(1)">${icl("trophy")} ${escapeHTML(livePlayerName(d, 1))} عرفها · فوز</button><button onclick="duWin(2)">${icl("trophy")} ${escapeHTML(livePlayerName(d, 2))} عرفها · فوز</button></div>`
           + `<button class="lv-link" onclick="duSkip()">إنهاء بدون نقطة</button>`;
     } else if (sg.st === "done") {
-        h = `<button class="bc-go" onclick="sgNext()">${ic("trophy")} ${sgNextLabel(d)}</button>`;
+        h = `<button class="bc-go" onclick="sgNext()">${icl("trophy")} ${sgNextLabel(d)}</button>`;
     }
     if (sg.st !== "play") h += sgSegCtlHTML(d);
     const sig = "4|" + JSON.stringify(sgSkp(d)) + "|" + sg.st + "|" + sg.n + "|" + sg.turn + "|" + (sg.q || 0) + "|" + [1, 2].map(n => (duPickOf(d, n) || {}).pick || "").join("|");

@@ -472,7 +472,7 @@ return { cur: col.doc("current"), saved: col.doc("saved") };
 function renderTrialUI() {
 const banner = document.getElementById("trialBanner");
 if(banner) {
-banner.innerHTML = leagueTrial ? `<div class="trial-banner"><svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg><div><b>مسابقة تجريبية</b><span>هذا جدول التجربة بس، والدوري الأصلي محفوظ ويرجع بعدها</span></div></div>` : "";
+banner.innerHTML = leagueTrial ? `<div class="trial-banner">${ic("hourglass")}<div><b>مسابقة تجريبية</b><span>هذا جدول التجربة بس، والدوري الأصلي محفوظ ويرجع بعدها</span></div></div>` : "";
 }
 const pb = document.getElementById("trialPlayersBtn");
 if(pb) pb.style.display = leagueTrial ? "" : "none";
@@ -481,8 +481,8 @@ if(mb) mb.style.display = leagueTrial ? "" : "none";
 if(leagueTrial && activeModalId === "trialPlayersModal") openTrialPlayers();
 const btn = document.getElementById("trialBtn");
 if(btn) btn.innerHTML = leagueTrial
-? `<svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg> إنهاء التجربة وإرجاع الدوري`
-: `<svg class="ic" aria-hidden="true"><use href="#i-hourglass"/></svg> مسابقة تجريبية مؤقتة`;
+? `${ic("check-circle")} إنهاء التجربة وإرجاع الدوري`
+: `${ic("hourglass")} مسابقة تجريبية مؤقتة`;
 }
 function toggleTrialLeague() {
 if(!isAdmin || !firebaseReady || !firebaseDB) return;
@@ -601,11 +601,11 @@ body.innerHTML = `
 <div class="trial-players">
 <p class="trial-players-s">${koIs() ? "نظام الإقصاء: الإضافة والحذف يسوون قرعة جديدة للشجرة، وبس قبل ما تنلعب أي مواجهة." : "التعديل على جدول التجربة بس، والدوري الأصلي ما يتغير. النتايج اللي انلعبت تبقى."}</p>
 <div class="trial-sys"><span>النظام: <b>${koIs() ? "إقصاء" : "دوري"}</b></span>
-<button class="trial-ko-btn" onclick="koNewDraw()"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> ${koIs() ? "قرعة جديدة للإقصاء" : "حوّل لنظام الإقصاء"}</button>
-<button class="trial-ko-btn trial-lg-btn" onclick="trialToLeague()"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg> ${koIs() ? "حوّل لنظام الدوري" : "قرعة جديدة للدوري"}</button></div>
-<div class="trial-players-add"><input id="trialAddName" type="text" maxlength="40" placeholder="اسم المتسابق الجديد" onkeydown="if(event.key==='Enter')trialAddPlayer()"><button onclick="trialAddPlayer()"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> إضافة</button></div>
+<button class="trial-ko-btn" onclick="koNewDraw()">${ic("dice")} ${koIs() ? "قرعة جديدة للإقصاء" : "حوّل لنظام الإقصاء"}</button>
+<button class="trial-ko-btn trial-lg-btn" onclick="trialToLeague()">${ic("dice")} ${koIs() ? "حوّل لنظام الدوري" : "قرعة جديدة للدوري"}</button></div>
+<div class="trial-players-add"><input id="trialAddName" type="text" maxlength="40" placeholder="اسم المتسابق الجديد" onkeydown="if(event.key==='Enter')trialAddPlayer()"><button onclick="trialAddPlayer()">${ic("plus")} إضافة</button></div>
 <p class="trial-players-s">الأتيام: اضغط «الفريق» جنب الاسم، اختر الأعضاء واسم الفريق، واضغط «اعتمد الفريق» وينتقل للي بعده.</p>
-<div class="trial-players-list">${players.map(p => `<div class="trial-player"><span>${escapeHTML(p.name)}${played(p.name) ? ` <small>${played(p.name)} مواجهة انلعبت</small>` : ""}${trialWhoHTML(p.name)}</span><button class="trial-teambtn ${TRIAL_TEAM_EDIT === p.name ? "on" : ""}" onclick="trialTeamToggle(${jsArg(p.name)})"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> الفريق</button><button class="trial-del" onclick="trialRemovePlayer(${jsArg(p.name)})" aria-label="حذف ${escapeHTML(p.name)}"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> حذف</button></div>${TRIAL_TEAM_EDIT === p.name ? trialTeamEditorHTML(p.name) : ""}`).join("")}</div>
+<div class="trial-players-list">${players.map(p => `<div class="trial-player"><span>${escapeHTML(p.name)}${played(p.name) ? ` <small>${played(p.name)} مواجهة انلعبت</small>` : ""}${trialWhoHTML(p.name)}</span><button class="trial-teambtn ${TRIAL_TEAM_EDIT === p.name ? "on" : ""}" onclick="trialTeamToggle(${jsArg(p.name)})">${ic("users")} الفريق</button><button class="trial-del" onclick="trialRemovePlayer(${jsArg(p.name)})" aria-label="حذف ${escapeHTML(p.name)}">${ic("trash")} حذف</button></div>${TRIAL_TEAM_EDIT === p.name ? trialTeamEditorHTML(p.name) : ""}`).join("")}</div>
 </div>`;
 const inp = document.getElementById("trialAddName");
 if(inp && typed) inp.value = typed;
@@ -706,11 +706,11 @@ Object.keys(playerLinks || {}).forEach(k => { if(k !== name && playerLinks[k]) t
 const uname = trialUname;
 const opts = Object.keys(cachedUsersData).filter(uid => !taken.has(uid)).map(uid => ({ uid, n: uname(uid) })).sort((a, b) => a.n.localeCompare(b.n, "ar"));
 return `<div class="trial-team">
-<div class="trial-team-list">${mem.length ? mem.map((uid, i) => `<span class="trial-mem">${i === 0 ? `<em>القائد</em> ` : ""}${escapeHTML(uname(uid))}<button onclick="trialTeamSet(${jsArg(name)}, ${jsArg(uid)}, false)" aria-label="شيل ${escapeHTML(uname(uid))}"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></span>`).join("") : `<small>ما فيه أعضاء، يعني متسابق فردي</small>`}</div>
-${mem.length < BC_TEAM_MAX ? `<div class="trial-players-add"><select id="trialTeamPick" onchange="if(this.value)trialTeamSet(${jsArg(name)}, this.value, true)"><option value="">اختر حساب...</option>${opts.map(o => `<option value="${escapeHTML(o.uid)}">${escapeHTML(o.n)}</option>`).join("")}</select><button onclick="trialTeamSet(${jsArg(name)}, document.getElementById('trialTeamPick').value, true)"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> ضيف</button></div>` : ""}
+<div class="trial-team-list">${mem.length ? mem.map((uid, i) => `<span class="trial-mem">${i === 0 ? `<em>القائد</em> ` : ""}${escapeHTML(uname(uid))}<button onclick="trialTeamSet(${jsArg(name)}, ${jsArg(uid)}, false)" aria-label="شيل ${escapeHTML(uname(uid))}">${ic("x")}</button></span>`).join("") : `<small>ما فيه أعضاء، يعني متسابق فردي</small>`}</div>
+${mem.length < BC_TEAM_MAX ? `<div class="trial-players-add"><select id="trialTeamPick" onchange="if(this.value)trialTeamSet(${jsArg(name)}, this.value, true)"><option value="">اختر حساب...</option>${opts.map(o => `<option value="${escapeHTML(o.uid)}">${escapeHTML(o.n)}</option>`).join("")}</select><button onclick="trialTeamSet(${jsArg(name)}, document.getElementById('trialTeamPick').value, true)">${ic("plus")} ضيف</button></div>` : ""}
 <label class="trial-team-nl" for="trialTeamName">اسمه في المواجهات</label>
 <div class="trial-players-add"><input id="trialTeamName" type="text" maxlength="40" value="${escapeHTML(name)}"><button class="trial-team-auto" onclick="trialTeamNameFromMembers()"${mem.length ? "" : " disabled"}>أسماء الأعضاء</button></div>
-<button class="trial-team-ok" onclick="trialTeamApprove(${jsArg(name)})"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> اعتمد الفريق${players.findIndex(p => p.name === name) < players.length - 1 ? " والتالي" : ""}</button>
+<button class="trial-team-ok" onclick="trialTeamApprove(${jsArg(name)})">${ic("check")} اعتمد الفريق${players.findIndex(p => p.name === name) < players.length - 1 ? " والتالي" : ""}</button>
 </div>`;
 }
 function trialTeamSet(name, uid, add) {

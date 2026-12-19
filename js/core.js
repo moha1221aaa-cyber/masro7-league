@@ -1,5 +1,15 @@
 /* أدوات أساسية تتحمل أول شي: أيقونات SVG، وتحميل مكتبة الصوت (أجورا) وقت الحاجة */
-function ic(n, c) { return '<svg class="ic' + (c ? " " + c : "") + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+/* ic: أيقونة الموقع. من 19 ديسمبر 2026 تطلع مليانة (i-f-*) لو لها نسخة مليانة، وإلا الخطية (أوضح من الخطوط الرفيعة).
+   icl: الخطية القديمة دايماً، لشاشة البث (js/broadcast) عشان شكلها ما يتغير. */
+var IC_FILL_ALIAS = { settings: "gear", x: "close", "volume-2": "volume", logout: "exit", "chevron-right": "back" };
+var IC_FILL_HAS = {};
+function icFill(n) {
+    var f = IC_FILL_ALIAS[n] || n;
+    if (IC_FILL_HAS[f] === undefined) { var el = document.getElementById("i-f-" + f); if (!el) return ""; IC_FILL_HAS[f] = true; }
+    return f;
+}
+function ic(n, c) { var f = icFill(n); return f ? '<svg class="ic icx' + (c ? " " + c : "") + '" aria-hidden="true"><use href="#i-f-' + f + '"/></svg>' : icl(n, c); }
+function icl(n, c) { return '<svg class="ic' + (c ? " " + c : "") + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
 /* أيقونة مليانة (fill) من رموز i-f-*: للغرفة الصوتية */
 function icf(n, c) { return '<svg class="icf' + (c ? " " + c : "") + '" aria-hidden="true"><use href="#i-f-' + n + '"/></svg>'; }
 

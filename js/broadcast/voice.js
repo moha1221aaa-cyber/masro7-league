@@ -286,7 +286,7 @@ function bcShowAudioUnlock() {
     if (!openLiveId || document.getElementById("bcUnlock")) return;
     const b = document.createElement("button");
     b.id = "bcUnlock"; b.className = "bc-unlock";
-    b.innerHTML = ic("volume-x") + " الصوت موقف من المتصفح · اضغط هنا عشان تسمع";
+    b.innerHTML = icl("volume-x") + " الصوت موقف من المتصفح · اضغط هنا عشان تسمع";
     b.onclick = bcUnlockAudio;
     document.body.appendChild(b);
 }

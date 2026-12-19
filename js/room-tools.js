@@ -199,10 +199,10 @@ function renderFxModal() {
         html += `<button class="fx-btn" onclick="fxPlay('${fx.id}')"><span class="fx-ico">${fx.icon}</span><span>${escapeHTML(fx.name)}</span></button>`;
     });
     html += `</div>
-<button class="tool-row" onclick="fxStopAll()"><svg class="ic" aria-hidden="true"><use href="#i-square"/></svg> إيقاف كل المؤثرات</button>
+<button class="tool-row" onclick="fxStopAll()">${ic("square")} إيقاف كل المؤثرات</button>
 <div class="fx-switch">
 <div class="fx-switch-txt">
-<div class="fx-sw-title"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg> مايك بدون معالجة المتصفح</div>
+<div class="fx-sw-title">${ic("sliders")} مايك بدون معالجة المتصفح</div>
 <div class="fx-sw-desc">يوقف إلغاء الصدى وتقليل الضوضاء والتحكم التلقائي بمستوى الصوت لتحصل على صوت أنقى. استخدم سماعات حتى لا يرجع الصدى.</div>
 </div>
 <button class="fx-toggle ${rawMic ? "on" : ""}" onclick="setRawMic(!rawMic)" aria-label="مايك بدون معالجة"></button>
@@ -381,7 +381,7 @@ function openRoomGamesModal() {
     const active = roomGameActive();
     const manage = canManageRoom() && roomState.isLive;
     let html = "";
-    if (active) html += `<div class="game-note live"><svg class="ic" aria-hidden="true"><use href="#i-dot"/></svg> توجد لعبة جارية الآن</div>`;
+    if (active) html += `<div class="game-note live">${ic("dot")} توجد لعبة جارية الآن</div>`;
     else if (!manage) html += `<div class="game-note">يختار المضيف اللعبة ويبدأها</div>`;
     ROOM_GAMES.forEach((g, i) => {
         html += `
@@ -619,7 +619,7 @@ ${qOptions}
 <h4 style="color:#60a5fa;">اختر المتسابق الثاني</h4>
 <input type="text" id="gameP2NameInput" placeholder="اسم المتسابق الثاني (مثال: سعود)" style="width:100%; padding:9px; background:#334155; border:1px solid #475569; color:white; border-radius:8px; margin-bottom:12px; box-sizing:border-box;">
 
-<button onclick="launchGameFromModal()" style="width:100%; background:#059669;"><svg class="ic" aria-hidden="true"><use href="#i-rocket"/></svg> بدء التحدي الآن</button>
+<button onclick="launchGameFromModal()" style="width:100%; background:#059669;">${ic("rocket")} بدء التحدي الآن</button>
 </div>
 `;
 
@@ -670,7 +670,7 @@ let statusText = g.status === 'running' ? 'تحدي قائم الآن' : 'انت
 return `
 <div class="game-widget">
 <span class="game-status-badge ${statusClass}">${statusText}</span>
-<div class="game-header-title"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg> منافسة مباشرة في الغرفة</div>
+<div class="game-header-title">${ic("zap")} منافسة مباشرة في الغرفة</div>
 
 <div class="vs-box">
 <div class="player-circle-wrap">
@@ -697,25 +697,25 @@ return `
 <div class="answer-box-col ${g.reveal1 !== null ? (g.reveal1 ? 'revealed correct' : 'revealed wrong') : ''}">
 <div class="answer-box-col-label">إجابة ${escapeHTML(g.p1Name)}</div>
 ${g.status === 'running' ? `<input type="text" id="gameInputP1" placeholder="اكتب الإجابة..." onkeydown="if(event.key==='Enter') submitGameAnswer(1)">` : `<div class="answer-reveal-text">${escapeHTML(g.revealText1 || 'تمت الإجابة')}</div>`}
-${g.reveal1 !== null ? `<div class="answer-reveal-tag ${g.reveal1 ? 'correct' : 'wrong'}">${g.reveal1 ? '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> صحيحة (\u2066+1\u2069)' : '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg> خاطئة'}</div>` : ''}
+${g.reveal1 !== null ? `<div class="answer-reveal-tag ${g.reveal1 ? 'correct' : 'wrong'}">${g.reveal1 ? ic("check") + ' صحيحة (\u2066+1\u2069)' : ic("x") + ' خاطئة'}</div>` : ''}
 </div>
 
 <div class="answer-box-col ${g.reveal2 !== null ? (g.reveal2 ? 'revealed correct' : 'revealed wrong') : ''}">
 <div class="answer-box-col-label">إجابة ${escapeHTML(g.p2Name)}</div>
 ${g.status === 'running' ? `<input type="text" id="gameInputP2" placeholder="اكتب الإجابة..." onkeydown="if(event.key==='Enter') submitGameAnswer(2)">` : `<div class="answer-reveal-text">${escapeHTML(g.revealText2 || 'تمت الإجابة')}</div>`}
-${g.reveal2 !== null ? `<div class="answer-reveal-tag ${g.reveal2 ? 'correct' : 'wrong'}">${g.reveal2 ? '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> صحيحة (\u2066+1\u2069)' : '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg> خاطئة'}</div>` : ''}
+${g.reveal2 !== null ? `<div class="answer-reveal-tag ${g.reveal2 ? 'correct' : 'wrong'}">${g.reveal2 ? ic("check") + ' صحيحة (\u2066+1\u2069)' : ic("x") + ' خاطئة'}</div>` : ''}
 </div>
 </div>
 
 ${isAdmin ? `
 <div class="admin-game-dock">
-<h4><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg> تحكم المسؤول باللعبة</h4>
+<h4>${ic("settings")} تحكم المسؤول باللعبة</h4>
 <div class="admin-btn-group">
-<button onclick="judgeGameAnswer(1, true)" style="background:#059669;"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> صح للمتسابق 1</button>
-<button onclick="judgeGameAnswer(1, false)" style="background:#dc2626;"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg> خطأ للمتسابق 1</button>
-<button onclick="judgeGameAnswer(2, true)" style="background:#059669;"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> صح للمتسابق 2</button>
-<button onclick="judgeGameAnswer(2, false)" style="background:#dc2626;"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg> خطأ للمتسابق 2</button>
-<button onclick="endActiveGame()" style="background:#7f1d1d; width:100%; margin-top:6px;"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg> إنهاء المسابقة وإعلان النتيجة</button>
+<button onclick="judgeGameAnswer(1, true)" style="background:#059669;">${ic("check")} صح للمتسابق 1</button>
+<button onclick="judgeGameAnswer(1, false)" style="background:#dc2626;">${ic("x")} خطأ للمتسابق 1</button>
+<button onclick="judgeGameAnswer(2, true)" style="background:#059669;">${ic("check")} صح للمتسابق 2</button>
+<button onclick="judgeGameAnswer(2, false)" style="background:#dc2626;">${ic("x")} خطأ للمتسابق 2</button>
+<button onclick="endActiveGame()" style="background:#7f1d1d; width:100%; margin-top:6px;">${ic("power")} إنهاء المسابقة وإعلان النتيجة</button>
 </div>
 </div>
 ` : ''}

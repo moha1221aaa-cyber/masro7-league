@@ -1145,7 +1145,7 @@ function liveSetReady() {
     if (btn) {
         if (btn.disabled) return;
         btn.disabled = true;
-        btn.innerHTML = ic("check-circle") + " جاهز!";
+        btn.innerHTML = icl("check-circle") + " جاهز!";
         bcTap(btn, "tapped", "tick", 25);
     }
     liveTx(id, (d, now) => {
@@ -1158,7 +1158,7 @@ function liveSetReady() {
         if (r1 && r2) { u.scene = "talk"; u.sceneAt = now; }   /* فقرة الترحيب: المنظم يسولف مع المتسابقين، وبعدها يبدأ المواجهة */
         return u;
     }).catch(err => {
-        if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = ic("check-circle") + " جاهز"; }
+        if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = icl("check-circle") + " جاهز"; }
         roomToast("تعذّر: " + err.message, "alert");
     });
 }

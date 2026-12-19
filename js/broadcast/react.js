@@ -27,7 +27,7 @@ function bcFloat(e, mine) {
 function rxOn(d) { return !!(d && d.status === "live" && !(typeof BC_REPLAY !== "undefined" && BC_REPLAY)); }
 function rxBtnHTML(d) {
     if (!rxOn(d)) return "";
-    return `<button class="rx-side ${RX.open ? "on" : ""}" onclick="rxToggle()" aria-label="تفاعل" aria-expanded="${RX.open}">${RX.open ? ic("x") : "😀"}</button>`
+    return `<button class="rx-side ${RX.open ? "on" : ""}" onclick="rxToggle()" aria-label="تفاعل" aria-expanded="${RX.open}">${RX.open ? icl("x") : "😀"}</button>`
         + (bcIsReh(openLiveId) ? "" : `<div class="rx-heat" aria-label="حماس الجمهور"><i style="width:${Math.round(rxHeatLevel())}%"></i></div>`);
 }
 /* ===== مقياس حماس الجمهور (11 نوفمبر 2026، طلب محمد): يمتلي مع الإيموجيات اللي توصل من الملخص (نفس الأرقام عند الكل)
@@ -62,7 +62,7 @@ function rxPaint(d) {
     let el = document.getElementById("rxBar");
     const html = rxBarHTML(d);
     const btn = scr.querySelector(".rx-side");
-    if (btn) { btn.classList.toggle("on", RX.open); btn.setAttribute("aria-expanded", String(RX.open)); const want = RX.open ? "x" : "e"; if (btn.dataset.k !== want) { btn.dataset.k = want; btn.innerHTML = RX.open ? ic("x") : "😀"; } }
+    if (btn) { btn.classList.toggle("on", RX.open); btn.setAttribute("aria-expanded", String(RX.open)); const want = RX.open ? "x" : "e"; if (btn.dataset.k !== want) { btn.dataset.k = want; btn.innerHTML = RX.open ? icl("x") : "😀"; } }
     if (!html || !btn) { if (el) el.remove(); return; }
     if (!el) { const t = document.createElement("div"); t.innerHTML = html; el = t.firstChild; scr.appendChild(el); }
     const sr = scr.getBoundingClientRect(), br = btn.getBoundingClientRect();
