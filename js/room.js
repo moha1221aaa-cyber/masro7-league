@@ -17,6 +17,14 @@ chat: [],
 game: { active: false, status: "idle", qText: "", s1: 0, s2: 0, p1Name: "", p2Name: "", p1Avatar: "", p2Avatar: "", timer: 30, reveal1: null, reveal2: null }
 };
 
+/* إعدادات الغرفة (19 ديسمبر 2026، طلب محمد): room/main.cfg {name, desc, chatLock, micLock}، المنظم بس يكتبها (room-tools.js openRoomSettings).
+   القفل تفرضه القواعد (firestore.rules seatOk و chatOk). */
+const ROOM_NAME_DEF = "غرفة مسروح";
+function roomCfg() { const c = roomState && roomState.cfg; return c && typeof c === "object" ? c : {}; }
+function roomName() { return String(roomCfg().name || "").trim() || ROOM_NAME_DEF; }
+function roomChatLocked() { return !!roomCfg().chatLock && !isAdmin; }
+function roomMicLocked() { return !!roomCfg().micLock && !isAdmin; }
+
 let roomListener = null;
 let roomTimerInterval = null;
 
@@ -227,7 +235,7 @@ function renderParticipantsModal() {
 <div class="rm-row${isMe ? " me" : ""}">
 <div class="rm-av">${av}</div>
 <div class="rm-name">${escapeHTML(nm)}${p.isAdmin ? icf("crown", "gold") : ""}</div>
-${isMe ? '<span class="rm-tag">أنت</span>' : ""}${onMic ? `<span class="rm-mic">${icf("mic")}</span>` : ""}
+${isMe ? '<span class="rm-tag">أنت</span>' : ""}${onMic ? `<span class="rm-mic">${icf("mic")}</span>` : ""}${isAdmin && !isMe && !onMic && roomState.isLive && !/^guest_/.test(id) ? `<button class="rm-raise" onclick="adminRaiseToMic(${jsArg(id)})">${icf("mic")} للمايك</button>` : ""}
 </div>`;
     });
     html += `</div>`;
@@ -277,6 +285,7 @@ let seatedCount = (roomState.mics || []).filter(m => m).length;
 html += `
 <div class="room-toolbar">
 <div class="room-status-pill">${icf('mic')} ${seatedCount} / ${MIC_SLOTS}</div>
+${roomCfg().micLock ? `<div class="room-status-pill lock" title="المايكات مقفلة">${icf('lock')} المايك</div>` : ""}${roomCfg().chatLock ? `<div class="room-status-pill lock" title="الشات مقفل">${icf('lock')} الشات</div>` : ""}
 <button class="room-presence-btn" onclick="openParticipantsModal()" title="الحاضرون" aria-label="الحاضرون">${icf('users')} <b>${presentCount()}</b></button>
 </div>
 `;
@@ -300,9 +309,10 @@ ${m.muted ? `<span class="mic-slot-muted-icon">${icf('mic-off')}</span>` : ''}
 </div>`;
 } else {
 let canTakeMic = currentUser && roomState.isLive;
+const micLock = roomMicLocked();
 html += `
-<div class="mic-slot${host ? ' host-seat' : ''}">
-<button class="mic-slot-empty" ${canTakeMic && (!host || isAdmin) ? `onclick="takeMicSlot(${i})"` : 'disabled'} aria-label="مقعد ${i + 1}">${host ? icf('crown') : icf('mic')}</button>
+<div class="mic-slot${host ? ' host-seat' : ''}${micLock && !host ? ' locked' : ''}">
+<button class="mic-slot-empty" ${canTakeMic && (!host || isAdmin) ? `onclick="takeMicSlot(${i})"` : 'disabled'} aria-label="مقعد ${i + 1}${micLock ? " (مقفل)" : ""}">${host ? icf('crown') : icf(micLock ? 'lock' : 'mic')}</button>
 <div class="mic-slot-num">${host ? 'المضيف' : (i + 1)}</div>
 </div>`;
 }

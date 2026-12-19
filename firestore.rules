@@ -11,10 +11,11 @@ service cloud.firestore {
 
     // ===== الغرفة =====
     function seatOld(i) { return i < resource.data.get('mics', []).size() ? resource.data.mics[i] : null; }
-    // المقعد: ما تغيّر، أو كان فاضي والغرفة مباشرة وحجزته لنفسي، أو كان حقي وتركته أو كتمته
+    // المقعد: ما تغيّر، أو كان فاضي والغرفة مباشرة والمايكات مو مقفلة (cfg.micLock) وحجزته لنفسي، أو كان حقي وتركته أو كتمته
     function seatOk(i) {
       return request.resource.data.mics[i] == seatOld(i)
         || (seatOld(i) == null && request.resource.data.mics[i].uid == request.auth.uid && resource.data.get('isLive', false) == true
+            && resource.data.get('cfg', {}).get('micLock', false) != true
             && request.resource.data.mics[i].get('name', '') is string && request.resource.data.mics[i].get('name', '').size() <= 60)
         || (seatOld(i) != null && seatOld(i).uid == request.auth.uid
             && (request.resource.data.mics[i] == null || request.resource.data.mics[i].uid == request.auth.uid));
@@ -30,11 +31,12 @@ service cloud.firestore {
         && seatOk(0) && seatOk(1) && seatOk(2) && seatOk(3) && seatOk(4) && seatOk(5) && seatOk(6) && seatOk(7)
         && seatOk(8) && seatOk(9) && seatOk(10) && seatOk(11) && seatOk(12) && seatOk(13) && seatOk(14));
     }
-    // الشات: الجديد = آخر الرسائل القديمة كما هي + رسالة وحدة مني على الآخر (لين 50)
+    // الشات: الجديد = آخر الرسائل القديمة كما هي + رسالة وحدة مني على الآخر (لين 50)، والشات مو مقفل (cfg.chatLock)
     function chatOk() {
       let n = request.resource.data.chat.size();
       let old = resource.data.get('chat', []);
       return !('chat' in changedKeys()) || (n == (old.size() < 50 ? old.size() + 1 : 50)
+        && resource.data.get('cfg', {}).get('chatLock', false) != true
         && request.resource.data.chat[n - 1].senderUid == request.auth.uid
         && request.resource.data.chat[n - 1].text is string && request.resource.data.chat[n - 1].text.size() <= 500
         && request.resource.data.chat[n - 1].get('senderName', '') is string && request.resource.data.chat[n - 1].get('senderName', '').size() <= 60
@@ -47,21 +49,22 @@ service cloud.firestore {
         && request.resource.data.game.get('revealText1', '') is string && request.resource.data.game.get('revealText1', '').size() <= 100
         && request.resource.data.game.get('revealText2', '') is string && request.resource.data.game.get('revealText2', '').size() <= 100);
     }
-    // حذف وتعديل رسالتي (19 ديسمبر 2026): chatOp {k, t} يقول أي رسالة (k) وش صار لها (t)، والباقي ما يتغيّر
+    // حذف وتعديل رسالتي (19 ديسمبر 2026): chatOp {k, t} يقول أي رسالة (k) وش صار لها (t)، والباقي ما يتغيّر.
+    // القطع الفاضية (أول رسالة وآخر رسالة) لها شرط لحالها لأن القطعة من الطرف كانت ترفض الطلب (انصلح 19 ديسمبر)
     function chatK() { return request.resource.data.get('chatOp', {}).get('k', -1); }
     function chatT() { return request.resource.data.get('chatOp', {}).get('t', ''); }
     function chatMineAt(k) { return k is int && k >= 0 && k < resource.data.get('chat', []).size() && resource.data.chat[k].senderUid == request.auth.uid; }
     function chatDelOk() {
       let k = chatK();
       let old = resource.data.get('chat', []);
-      return chatT() == 'del' && chatMineAt(k) && request.resource.data.chat == old[0:k].concat(old[k + 1:old.size()]);
+      return chatT() == 'del' && chatMineAt(k) && request.resource.data.chat == (k > 0 ? old[0:k] : []).concat(k + 1 < old.size() ? old[k + 1:old.size()] : []);
     }
     function chatEditOk() {
       let k = chatK();
       let old = resource.data.get('chat', []);
       let nw = request.resource.data.chat;
       return chatT() == 'edit' && chatMineAt(k) && nw.size() == old.size()
-        && nw[0:k] == old[0:k] && nw[k + 1:nw.size()] == old[k + 1:old.size()]
+        && (k == 0 || nw[0:k] == old[0:k]) && (k + 1 >= old.size() || nw[k + 1:nw.size()] == old[k + 1:old.size()])
         && nw[k].diff(old[k]).affectedKeys().hasOnly(['text', 'ed'])
         && nw[k].text is string && nw[k].text.size() > 0 && nw[k].text.size() <= 500 && nw[k].get('ed', true) == true;
     }

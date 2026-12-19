@@ -221,7 +221,7 @@
 <div class="rs-card">
 <img class="rs-cover" src="logo.png" alt="">
 <div class="rs-info">
-<div class="rs-title">غرفة مسروح</div>
+<div class="rs-title" id="roomScreenTitle">غرفة مسروح</div>
 <div class="rs-id" id="roomScreenId"></div>
 </div>
 <button id="rcAdminBtn" class="rs-round admin" onclick="openAdminToolsModal()" title="أدوات المسؤول" aria-label="أدوات المسؤول" style="display:none;"><svg class="icf" aria-hidden="true"><use href="#i-f-gear"/></svg></button>
@@ -368,6 +368,16 @@
 </div>
 
 <!-- مودال أدوات المسؤول -->
+<div id="roomSettingsModal" class="modal-overlay room-modal">
+<div class="modal-content">
+<div class="modal-header">
+<h3><svg class="icf" aria-hidden="true"><use href="#i-f-sliders"/></svg> إعدادات الغرفة</h3>
+<button class="modal-back-btn rm-back" onclick="goBackModal()" title="رجوع" aria-label="رجوع"><svg class="icf" aria-hidden="true"><use href="#i-f-back"/></svg></button>
+</div>
+<div id="roomSettingsBody"></div>
+</div>
+</div>
+
 <div id="roomAdminToolsModal" class="modal-overlay room-modal">
 <div class="modal-content">
 <div class="modal-header">

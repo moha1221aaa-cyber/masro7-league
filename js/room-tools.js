@@ -28,6 +28,14 @@ function updateComposerState() {
     if (admin) admin.style.display = isAdmin ? "flex" : "none";
 
 
+    const chatIn = document.getElementById("roomChatInput");
+    if (chatIn) {
+        const locked = roomChatLocked();
+        chatIn.disabled = locked;
+        chatIn.placeholder = locked ? "الشات مقفل من المنظم" : "اضغط هنا للكتابة...";
+        if (locked) chatIn.value = "";
+    }
+
     const games = document.getElementById("rcGamesBtn");
     if (games) games.className = "rc-tile" + (roomGameActive() ? " on" : "");
 
@@ -116,6 +124,7 @@ function openAdminToolsModal() {
     const body = document.getElementById("roomAdminToolsBody");
     if (!body) return;
     body.innerHTML = `
+<button class="tool-row" onclick="adminToolsAction('settings')"><span class="tr-ico">${icf("sliders")}</span> إعدادات الغرفة</button>
 <button class="tool-row" onclick="adminToolsAction('qbank')"><span class="tr-ico">${icf("book")}</span> إدارة قاعدة الأسئلة</button>
 <button class="tool-row" onclick="adminToolsAction('clear')"><span class="tr-ico">${icf("mic-off")}</span> تفريغ كل المايكات</button>
 <button class="tool-row danger" onclick="adminToolsAction('end')"><span class="tr-ico">${icf("power")}</span> إنهاء البث وإغلاق الغرفة</button>
@@ -125,9 +134,87 @@ function openAdminToolsModal() {
 async function adminToolsAction(action) {
     if (!isAdmin) return;
     closeAllModalsDirectly();
-    if (action === "qbank") openQBankModal();
+    if (action === "settings") openRoomSettings();
+    else if (action === "qbank") openQBankModal();
     else if (action === "clear") clearAllMics();
     else if (action === "end") { if (await uiConfirm("إنهاء البث وإغلاق الغرفة للجميع؟")) endRoomBroadcast(); }
+}
+
+/* ===== إعدادات الغرفة (19 ديسمبر 2026، طلب محمد: "اضف اعدادات للغرفة مثل تغيير الاسم") =====
+   room/main.cfg: name (≤30، فاضي = غرفة مسروح) و desc (≤120، يطلع في بطاقة الغرفة) و chatLock و micLock.
+   المنظم بس يكتب (القواعد: room/main للمنظم، والقفل تفرضه seatOk و chatOk على الباقين). */
+function roomCfgRef() { return firebaseDB.collection("room").doc("main"); }
+function openRoomSettings() {
+    if (!isAdmin) return;
+    renderRoomSettings(true);
+    openModal("roomSettingsModal");
+}
+function renderRoomSettingsIfOpen() { if (typeof activeModalId !== "undefined" && activeModalId === "roomSettingsModal") renderRoomSettings(false); }
+function renderRoomSettings(force) {
+    const body = document.getElementById("roomSettingsBody");
+    if (!body || !isAdmin) return;
+    /* وهو يكتب ما نعيد الرسم (يضيع اللي كتبه) إلا الأقفال */
+    const typing = document.activeElement && /^rset(Name|Desc)$/.test(document.activeElement.id);
+    const c = roomCfg();
+    const sw = (k, on, t, d) => `<button class="rset-sw${on ? " on" : ""}" role="switch" aria-checked="${on}" onclick="roomSetLock('${k}', ${!on})">
+<span class="rset-sw-t"><b>${t}</b><small>${d}</small></span><span class="rset-knob"></span></button>`;
+    const locks = `<div class="rset-sec">الأقفال</div>
+${sw("micLock", !!c.micLock, "قفل المايكات", "ما أحد يطلع على المايك إلا اللي ترفعه أنت من قائمة الحاضرين")}
+${sw("chatLock", !!c.chatLock, "قفل الشات", "الكتابة لك بس، والرسائل القديمة تبقى")}`;
+    if (typing && !force) {
+        const lk = body.querySelector("#rsetLocks");
+        if (lk) lk.innerHTML = locks;
+        return;
+    }
+    body.innerHTML = `<div class="rset">
+<div class="rset-sec">الهوية</div>
+<label class="rset-f"><span>اسم الغرفة</span><input id="rsetName" type="text" maxlength="30" placeholder="${ROOM_NAME_DEF}" value="${escapeHTML(c.name || "")}" autocomplete="off" oninput="roomSetCount(this, 30)"><small class="rset-n">${String(c.name || "").length}/30</small></label>
+<label class="rset-f"><span>وصف الغرفة</span><textarea id="rsetDesc" maxlength="120" rows="2" placeholder="يطلع في بطاقة الغرفة" oninput="roomSetCount(this, 120)">${escapeHTML(c.desc || "")}</textarea><small class="rset-n">${String(c.desc || "").length}/120</small></label>
+<button class="rset-save" onclick="roomSaveIdentity()">${icf("save")} احفظ الاسم والوصف</button>
+<div id="rsetLocks">${locks}</div>
+<div class="rset-sec">الدخول</div>
+<div class="rset-row"><span>ID الغرفة: <b>${escapeHTML(roomState.accessId || "...")}</b></span><button onclick="adminChangeRoomId(event)">تغيير</button></div>
+</div>`;
+}
+function roomSetCount(el, max) { const n = el.parentNode.querySelector(".rset-n"); if (n) n.textContent = el.value.length + "/" + max; }
+async function roomSaveIdentity() {
+    if (!isAdmin || !firebaseDB) return;
+    const name = String((document.getElementById("rsetName") || {}).value || "").replace(/\s+/g, " ").trim().slice(0, 30);
+    const desc = String((document.getElementById("rsetDesc") || {}).value || "").replace(/\s+/g, " ").trim().slice(0, 120);
+    try {
+        await roomCfgRef().set({ cfg: { name, desc } }, { merge: true });
+        roomState.cfg = Object.assign({}, roomCfg(), { name, desc });
+        renderRoomUI(); renderRoomSettings(true);
+        roomToast("انحفظ: " + roomName(), "check");
+    } catch (e) { roomToast("ما انحفظ، جرّب مرة ثانية", "alert"); }
+}
+async function roomSetLock(k, on) {
+    if (!isAdmin || !firebaseDB || (k !== "chatLock" && k !== "micLock")) return;
+    roomState.cfg = Object.assign({}, roomCfg(), { [k]: !!on });
+    renderRoomSettings(false); renderRoomUI();
+    try { await roomCfgRef().set({ cfg: { [k]: !!on } }, { merge: true }); }
+    catch (e) { roomToast("ما انحفظ، جرّب مرة ثانية", "alert"); }
+}
+/* المنظم يرفع واحد من الحاضرين لأول مقعد فاضي (يشتغل والمايكات مقفلة)، وجواله ينشر المايك لحاله (syncMyMicWithState) */
+async function adminRaiseToMic(uid) {
+    if (!isAdmin || !roomState.isLive || !uid || /^guest_/.test(uid)) return;
+    const p = (typeof cachedPresence !== "undefined" && cachedPresence[uid]) || {};
+    const seat = { uid, name: String(p.name || "مستخدم").slice(0, 60), avatar: String(p.photoURL || "").slice(0, 500), muted: false };
+    let got = null;
+    try {
+        got = await roomUserTx(d => {
+            const m = roomMicsOf(d);
+            if (m.some(x => x && x.uid === uid)) return null;
+            const i = m.findIndex((x, j) => !x && j !== HOST_SEAT);
+            if (i === -1) return null;
+            m[i] = seat;
+            return { mics: m };
+        });
+    } catch (e) { got = null; }
+    if (!got) return roomToast("ما فيه مقعد فاضي أو هو على المايك", "alert");
+    roomState.mics = got.mics;
+    renderRoomUI(); renderParticipantsModalIfOpen();
+    roomToast(seat.name + " صار على المايك", "check");
 }
 
 /* قائمة الألعاب: لإضافة لعبة جديدة مستقبلاً أضف عنصراً هنا بنفس الشكل { id, icon, name, desc, start }.
@@ -220,6 +307,7 @@ alert("تم إنهاء البث المباشر وإغلاق الغرفة.");
 async function takeMicSlot(index) {
 if(!currentUser || !roomState.isLive) return;
 if(roomState.mics[index]) return;
+if (roomMicLocked()) return roomToast("المايكات مقفلة، المنظم يرفعك للمايك", "lock");
 /* جالس على مقعد ثاني: ينتقل للمقعد الجديد (نفس الكتابة، والمايك يبقى منشور) */
 const from = roomState.mics.findIndex(m => m && m.uid === currentUser.uid);
 if (from !== -1) return moveMicSlot(from, index);
@@ -333,6 +421,7 @@ try {
 function sendRoomChat() {
 let input = document.getElementById("roomChatInput");
 if(!input || !input.value.trim()) return;
+if (roomChatLocked()) { input.value = ""; return roomToast("الشات مقفل من المنظم", "lock"); }
 if(!currentUser) return alert("يرجى تسجيل الدخول للكتابة في الشات");
 
 let text = input.value.trim();
