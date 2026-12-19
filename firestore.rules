@@ -210,6 +210,42 @@ service cloud.firestore {
               && n.get('target', null) == (sameRound ? resource.data.get('target', null) : null)));
     }
 
+    // ===== آخر الناجين (19 ديسمبر 2026، js/najin.js) =====
+    // الردهة: اللاعب يدخل أو يطلع، حقه بس في pids و players ({name, av} بدون نقاط). الباقي (النقاط والمراحل والكشف) للمنظم بس
+    function najinEntryOk() {
+      let e = request.resource.data.players[request.auth.uid];
+      return e is map && e.keys().hasOnly(['name', 'av'])
+        && e.get('name', '') is string && e.get('name', '').size() > 0 && e.get('name', '').size() <= 40
+        && e.get('av', '') is string && e.get('av', '').size() <= 500;
+    }
+    function najinPlayerUpdate() {
+      let me = request.auth.uid;
+      let oldP = resource.data.get('pids', []);
+      let newP = request.resource.data.get('pids', []);
+      let newM = request.resource.data.get('players', {});
+      return resource != null && resource.data.get('active', false) == true && resource.data.get('phase', '') == 'lobby'
+        && changedKeys().hasOnly(['pids', 'players'])
+        && newM.diff(resource.data.get('players', {})).affectedKeys().hasOnly([me])
+        && newP.size() <= 12 && newM.size() == newP.size()
+        && ((!(me in oldP) && newP == oldP.concat([me]) && najinEntryOk())
+          || (me in oldP && newP == oldP.removeAll([me]) && !(me in newM)));
+    }
+    // القرار السري: لاعب باقي (مو طالع)، وقت الاختيار، بنفس اللعبة والجولة، ومرة وحدة بالجولة (ما يتغيّر بعد التأكيد).
+    // المخاطرة برهان 1 لين 5 وما يتعدى نقاطه، والباقي رهان صفر
+    function najinPickOk(uid) {
+      let s = get(/databases/$(database)/documents/room/main/games/najin).data;
+      let n = request.resource.data;
+      let pts = s.get('players', {}).get(uid, {}).get('pts', 0);
+      return n.keys().hasOnly(['gid', 'round', 'c', 'b'])
+        && s.get('active', false) == true && s.get('phase', '') == 'pick'
+        && uid in s.get('pids', []) && !(uid in s.get('out', []))
+        && n.get('gid', '') == s.get('gid', '') && n.get('round', -1) == s.get('round', 0)
+        && (resource == null || resource.data.get('gid', '') != s.get('gid', '') || resource.data.get('round', -1) != s.get('round', 0))
+        && n.get('b', -1) is int
+        && ((n.get('c', '') in ['coop', 'solo'] && n.get('b', -1) == 0)
+          || (n.get('c', '') == 'risk' && n.get('b', 0) >= 1 && n.get('b', 0) <= 5 && n.get('b', 0) <= pts));
+    }
+
     // ===== من سبق لبق (19 ديسمبر 2026، js/sabq.js) =====
     // الردهة: نفس برا السالفة (حقه بس في pids و players). الكتابة: كلمته المختومة في subs.<uid> بس.
     // التخمين: وقت دوره بس، وما فيه تخمين معلّق، كلمة ما انكشفت ولاعب باقي غيره. الحكم والمرحلة والنقاط للمنظم بس.
@@ -399,6 +435,17 @@ service cloud.firestore {
     match /room/main/games/sabq {
       allow read: if true;
       allow write: if isAdmin() || (signedIn() && sabqPlayerUpdate());
+    }
+    // آخر الناجين: المنظم كل شي، وغيره يدخل الردهة أو يطلع منها بس
+    match /room/main/games/najin {
+      allow read: if true;
+      allow write: if isAdmin() || (signedIn() && najinPlayerUpdate());
+    }
+    // قرارات آخر الناجين: سرية لين الكشف، يقراها صاحبها والمنظم بس
+    match /najinPicks/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid && najinPickOk(uid);
+      allow delete: if isAdmin();
     }
     // أصوات برا السالفة: سرية لين الكشف، يقراها صاحبها والمنظم بس (برا room عشان room/main كلها مقروءة للكل)
     match /baraVotes/{uid} {

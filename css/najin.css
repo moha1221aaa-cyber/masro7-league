@@ -1,0 +1,56 @@
+/* آخر الناجين (js/najin.js): نفس شاشة برا السالفة (css/bara.css)، وهنا الزيادات بس */
+.najin-screen .som-title b{color:#f87171;}
+.najin-pill{border-color:rgba(248,113,113,.4);background:linear-gradient(135deg,rgba(239,68,68,.16),rgba(59,130,246,.08));}
+.najin-pill .som-pill-t b,.najin-pill .som-pill-go{color:#fca5a5;}
+.najin-pill .som-pill-dot{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.2);}
+
+/* الخيارات الثلاث */
+.najin-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex-shrink:0;}
+.najin-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;border-radius:16px;border:1px solid var(--line-2);
+  background:var(--glass-strong);color:var(--text);font:inherit;text-align:center;min-width:0;}
+.najin-opt .ic{width:28px;height:28px;}
+.najin-opt b{font-size:16px;font-weight:800;}
+.najin-opt small{font-size:11px;color:var(--text-3);line-height:1.4;}
+.najin-opt:active{transform:scale(.97);}
+.najin-opt:disabled{opacity:.4;}
+.najin-opt.coop .ic{color:#4ade80;}
+.najin-opt.solo .ic{color:#fcd34d;}
+.najin-opt.risk .ic{color:#f87171;}
+.najin-opt.coop.on{border-color:#4ade80;background:linear-gradient(180deg,rgba(34,197,94,.22),var(--glass-strong));box-shadow:0 0 0 2px rgba(74,222,128,.35);}
+.najin-opt.solo.on{border-color:#fcd34d;background:linear-gradient(180deg,rgba(245,197,66,.22),var(--glass-strong));box-shadow:0 0 0 2px rgba(252,211,77,.35);}
+.najin-opt.risk.on{border-color:#f87171;background:linear-gradient(180deg,rgba(239,68,68,.22),var(--glass-strong));box-shadow:0 0 0 2px rgba(248,113,113,.35);}
+
+.najin-betbox{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;flex-shrink:0;padding:10px;border-radius:14px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);}
+.najin-betbox>b{font-size:22px;font-weight:800;min-width:28px;text-align:center;}
+.najin-betbox small{width:100%;text-align:center;font-size:12px;color:var(--text-3);}
+
+/* لوحة المنافسة */
+.najin-board{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+.najin-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:14px;background:var(--glass-strong);border:1px solid var(--line-2);min-width:0;}
+.najin-row .bara-av{width:34px;height:34px;flex-shrink:0;}
+.najin-row.me{border-color:rgba(129,140,248,.55);}
+.najin-row.win{border-color:#fcd34d;box-shadow:0 0 0 2px rgba(252,211,77,.3);}
+.najin-row.out{opacity:.45;}
+.najin-rank{width:18px;text-align:center;font-size:12px;font-weight:800;color:var(--text-3);flex-shrink:0;}
+.najin-nm{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.najin-pts{font-size:17px;font-weight:800;min-width:26px;text-align:center;font-variant-numeric:tabular-nums;}
+.najin-row .bara-x{position:static;}
+.najin-chip{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap;}
+.najin-chip.coop{background:rgba(34,197,94,.18);color:#86efac;}
+.najin-chip.solo{background:rgba(245,197,66,.18);color:#fcd34d;}
+.najin-chip.risk{background:rgba(239,68,68,.18);color:#fca5a5;}
+.najin-bet{font-size:11px;color:var(--text-3);white-space:nowrap;}
+.najin-d{font-size:13px;font-weight:800;min-width:30px;text-align:center;color:var(--text-3);font-variant-numeric:tabular-nums;}
+.najin-d.up{color:#4ade80;}
+.najin-d.down{color:#f87171;}
+
+.najin-sum{flex-shrink:0;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.6;text-align:center;}
+.najin-sum.coop{background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.4);}
+.najin-sum.solo{background:rgba(245,197,66,.14);border:1px solid rgba(245,197,66,.45);}
+.najin-sum.clash{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);}
+
+.najin-talk{display:flex;align-items:center;gap:8px;flex-shrink:0;padding:10px 12px;border-radius:14px;background:rgba(59,130,246,.12);border:1px solid rgba(96,165,250,.4);font-size:13px;line-height:1.5;}
+.najin-talk .ic{width:20px;height:20px;color:#93c5fd;flex-shrink:0;}
+.najin-talk span{flex:1;min-width:0;}
+.najin-talk span b{display:block;}
+.najin-clock{font-size:20px;font-variant-numeric:tabular-nums;}

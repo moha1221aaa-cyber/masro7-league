@@ -112,6 +112,7 @@ window.addEventListener('popstate', function(e) {
     if (typeof somIsOpen !== "undefined" && somIsOpen && !st.somOpen) { somClose(true); return; }
     if (typeof baraIsOpen !== "undefined" && baraIsOpen && !st.baraOpen) { baraClose(true); return; }
     if (typeof sabqIsOpen !== "undefined" && sabqIsOpen && !st.sabqOpen) { sabqClose(true); return; }
+    if (typeof najinIsOpen !== "undefined" && najinIsOpen && !st.najinOpen) { najinClose(true); return; }
     if (!st.liveOpen && typeof closeLiveScreen === "function") closeLiveScreen(true);
     if (!st.roomOpen && !st.liveOpen && typeof closeRoomScreen === "function") closeRoomScreen(true);
 });

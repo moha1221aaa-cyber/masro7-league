@@ -445,6 +445,64 @@ await seed(SABQ, sg({ turn: 2, out: ["u_fan"] }));
 await no("sabq: player who's out guesses", ctx.fan.doc(SABQ).update({ g: { by: "u_fan", i: 2, t: "u_p1" } }));
 await ok("sabq: everyone reads the table", ctx.guest.doc(SABQ).get());
 
+/* ===== آخر الناجين (19 ديسمبر 2026): الردهة لكل لاعب حقه بس، والقرارات سرية ومرة وحدة بالجولة ===== */
+const NAJ = "room/main/games/najin";
+const np = name => ({ name, av: "" });
+const naj = extra => Object.assign({ active: true, gid: "nabc12345", phase: "lobby", hostUid: "u_admin", hostName: "محمد", pids: ["u_p1", "u_p2"],
+    players: { u_p1: np("سعد"), u_p2: np("فهد") }, round: 0, maxRounds: 10, picked: [], out: [], res: null, log: [], v: 1, at: 1 }, extra || {});
+await seed(NAJ, naj());
+await ok("najin: fan joins the lobby", ctx.fan.doc(NAJ).set(withP(naj(), "u_fan", np("مشاهد"))));
+await seed(NAJ, naj());
+await no("najin: fan joins with points", ctx.fan.doc(NAJ).set(withP(naj(), "u_fan", Object.assign(np("مشاهد"), { pts: 50 }))));
+await no("najin: fan joins as someone else", ctx.fan.doc(NAJ).set(withP(naj(), "u_p3", np("مشاهد"))));
+await no("najin: fan joins and starts", ctx.fan.doc(NAJ).set(Object.assign(withP(naj(), "u_fan", np("مشاهد")), { phase: "pick" })));
+await no("najin: guest joins", ctx.guest.doc(NAJ).set(withP(naj(), "u_fan", np("مشاهد"))));
+await ok("najin: player leaves the lobby", ctx.p2.doc(NAJ).set(naj({ pids: ["u_p1"], players: { u_p1: np("سعد") } })));
+await seed(NAJ, naj());
+await no("najin: player removes someone else", ctx.p1.doc(NAJ).set(naj({ pids: ["u_p1"], players: { u_p1: np("سعد") } })));
+const pl = (n, o) => Object.assign({ name: n, av: "", pts: 10 }, o || {});
+const ngame = extra => naj(Object.assign({ phase: "pick", round: 3, pids: ["u_p1", "u_p2", "u_fan"],
+    players: { u_p1: pl("سعد"), u_p2: pl("فهد", { pts: 2 }), u_fan: pl("مشاهد") } }, extra || {}));
+await seed(NAJ, ngame());
+await no("najin: fan joins mid-game", p3.doc(NAJ).set(withP(ngame(), "u_p3", np("ثالث"))));
+await no("najin: player raises his points", ctx.p1.doc(NAJ).update({ "players.u_p1.pts": 99 }));
+await no("najin: player marks himself picked", ctx.p1.doc(NAJ).update({ picked: ["u_p1"] }));
+await no("najin: player reveals", ctx.p1.doc(NAJ).update({ phase: "result" }));
+await ok("najin: admin writes picked", ctx.admin.doc(NAJ).update({ picked: ["u_p1"] }));
+await ok("najin: everyone reads the table", ctx.guest.doc(NAJ).get());
+const NP = uid => "najinPicks/" + uid;
+const pick = (c, b, extra) => Object.assign({ gid: "nabc12345", round: 3, c, b }, extra || {});
+await seed(NAJ, ngame({ out: ["u_fan"] }));
+await ok("najin pick: player cooperates", ctx.p1.doc(NP("u_p1")).set(pick("coop", 0)));
+await no("najin pick: changes it after confirming", ctx.p1.doc(NP("u_p1")).set(pick("solo", 0)));
+await ok("najin pick: risk within his points", ctx.p2.doc(NP("u_p2")).set(pick("risk", 2)));
+await seed("najinPicks/u_p2", pick("solo", 0, { round: 2 }));
+await no("najin pick: risk above his points", ctx.p2.doc(NP("u_p2")).set(pick("risk", 3)));
+await seed("najinPicks/u_p1", pick("coop", 0, { round: 2 }));
+await no("najin pick: risk above 5", ctx.p1.doc(NP("u_p1")).set(pick("risk", 6)));
+await ok("najin pick: risk of 5", ctx.p1.doc(NP("u_p1")).set(pick("risk", 5)));
+await ok("najin pick: new round overwrites last round's pick", ctx.p2.doc(NP("u_p2")).set(pick("solo", 0)));
+await seed("najinPicks/u_p2", pick("solo", 0, { round: 2 }));
+await no("najin pick: risk with zero bet", ctx.p2.doc(NP("u_p2")).set(pick("risk", 0)));
+await no("najin pick: solo with a bet", ctx.p2.doc(NP("u_p2")).set(pick("solo", 3)));
+await no("najin pick: unknown choice", ctx.p2.doc(NP("u_p2")).set(pick("steal", 0)));
+await no("najin pick: bet as a fraction", ctx.p2.doc(NP("u_p2")).set(pick("risk", 1.5)));
+await no("najin pick: wrong round", ctx.p2.doc(NP("u_p2")).set(pick("solo", 0, { round: 4 })));
+await no("najin pick: other game", ctx.p2.doc(NP("u_p2")).set(pick("solo", 0, { gid: "nzzz9999" })));
+await no("najin pick: extra field", ctx.p2.doc(NP("u_p2")).set(pick("solo", 0, { pts: 50 })));
+await no("najin pick: in someone else's name", ctx.p1.doc(NP("u_p2")).set(pick("solo", 0)));
+await no("najin pick: player who's out", ctx.fan.doc(NP("u_fan")).set(pick("coop", 0)));
+await no("najin pick: not at the table", p3.doc(NP("u_p3")).set(pick("coop", 0)));
+await ok("najin pick: owner reads his pick", ctx.p1.doc(NP("u_p1")).get());
+await no("najin pick: another player reads it (secret)", ctx.p2.doc(NP("u_p1")).get());
+await no("najin pick: guest reads it", ctx.guest.doc(NP("u_p1")).get());
+await no("najin pick: player lists all picks", ctx.p2.collection("najinPicks").get());
+await ok("najin pick: admin lists all picks", ctx.admin.collection("najinPicks").where("gid", "==", "nabc12345").get());
+await no("najin pick: player deletes his pick", ctx.p1.doc(NP("u_p1")).delete());
+await seed(NAJ, ngame({ phase: "result" }));
+await seed("najinPicks/u_p2", pick("solo", 0, { round: 2 }));
+await no("najin pick: after the reveal", ctx.p2.doc(NP("u_p2")).set(pick("coop", 0)));
+
 /* ===== الفقرة الرابعة "ضد وند": اللي في بال المتسابق (10 نوفمبر 2026) ===== */
 const DP = u => "duelPicks/" + u;
 const pk = extra => Object.assign({ bid: "round_2", cur: 0, cat: "دول", pick: "اليابان", at: Date.now() }, extra || {});
