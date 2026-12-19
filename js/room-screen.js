@@ -112,7 +112,15 @@ ${roomGameActive() ? `<span>${ic("gamepad")} لعبة جارية</span>` : ""}
     box.innerHTML = `<div class="room-card-wrap">${html}</div>`;
 
     const idEl = document.getElementById("roomScreenId");
-    if (idEl) idEl.textContent = isAdmin && roomState.accessId ? "ID: " + roomState.accessId : (live ? "● مباشر" : "مغلقة");
+    if (idEl) idEl.textContent = isAdmin && roomState.accessId ? "ID : " + roomState.accessId : (live && roomState.hostName ? "المضيف: " + roomState.hostName : (live ? "مباشر" : "مغلقة"));
+}
+
+/* زر المشاركة في رأس الغرفة: رابط الموقع (الـ ID ما ينرسل، المسؤول يعطيه بنفسه) */
+function shareRoom() {
+    const url = location.origin + location.pathname;
+    const data = { title: "غرفة دوري مسروح", text: "تعال الغرفة الصوتية في دوري مسروح", url };
+    if (navigator.share) { navigator.share(data).catch(() => {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => roomToast("تم نسخ الرابط", "check")).catch(() => {});
 }
 
 function onRoomCardClick() {

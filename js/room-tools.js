@@ -263,19 +263,21 @@ function updateComposerState() {
     if (fxBtn) fxBtn.style.display = canUseFx() ? "flex" : "none";
 
     const games = document.getElementById("rcGamesBtn");
-    if (games) games.className = "rc-btn" + (roomGameActive() ? " on" : "");
+    if (games) games.className = "rc-tile" + (roomGameActive() ? " on" : "");
 
     const sp = document.getElementById("rcSpeakerBtn");
     if (sp) {
-        sp.innerHTML = speakerMuted ? ic("volume-x") : ic("volume-2");
+        sp.innerHTML = speakerMuted ? icf("volume-x") : icf("volume");
         sp.className = "rc-btn" + (speakerMuted ? " off" : "");
     }
 
     const mic = document.getElementById("rcMicBtn");
     if (mic) {
         const seat = (currentUser && roomState.mics) ? roomState.mics.findIndex(m => m && m.uid === currentUser.uid) : -1;
+        const muted = seat !== -1 && roomState.mics[seat].muted;
+        mic.innerHTML = muted ? icf("mic-off") : icf("mic");
         if (seat === -1) mic.className = "rc-btn dim";
-        else if (roomState.mics[seat].muted) mic.className = "rc-btn off slash";
+        else if (muted) mic.className = "rc-btn off";
         else mic.className = "rc-btn on";
     }
 }

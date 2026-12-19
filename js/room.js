@@ -246,14 +246,40 @@ html += `
 let seatedCount = (roomState.mics || []).filter(m => m).length;
 html += `
 <div class="room-toolbar">
-<div class="room-live-badge ${roomState.isLive ? 'is-live' : ''}">
-<div class="room-live-dot"></div>
-<span>${roomState.isLive ? 'مباشر' : 'مغلق'}</span>
-</div>
-<div class="room-status-pill"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> على المايك: ${seatedCount} / ${MIC_SLOTS}</div>
-<button class="room-status-pill room-presence-btn" onclick="openParticipantsModal()"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> الحاضرون: ${presentCount()}</button>
+<div class="room-live-badge ${roomState.isLive ? 'is-live' : ''}"><div class="room-live-dot"></div><span>${roomState.isLive ? 'مباشر' : 'مغلق'}</span></div>
+<div class="room-status-pill">${icf('mic')} ${seatedCount} / ${MIC_SLOTS}</div>
+<button class="room-presence-btn" onclick="openParticipantsModal()" title="الحاضرون" aria-label="الحاضرون">${icf('users')} <b>${presentCount()}</b></button>
 </div>
 `;
+
+html += `<div class="mic-stage"><div class="mic-grid">`;
+for(let i=0; i<MIC_SLOTS; i++) {
+let m = roomState.mics[i];
+const host = i === HOST_SEAT;
+if(m) {
+let avatarUrl = m.avatar || getPlayerAvatar(m.name).url;
+let isMine = currentUser && m.uid === currentUser.uid;
+let clickAttr = isMine ? `onclick="toggleMyMic(${i})"` : (isAdmin ? `onclick="adminKickMic(${i})"` : '');
+html += `
+<div class="mic-slot taken${host ? ' host-seat' : ''}${isMine ? ' mine' : ''}">
+<div class="mic-slot-avatar-wrap ${m.muted ? 'muted' : 'speaking'}" ${clickAttr}>
+<img loading="lazy" decoding="async" src="${safeSrc(cdnThumb(avatarUrl))}" class="mic-slot-avatar" alt="">
+${host ? `<span class="mic-slot-crown">${icf('crown')}</span>` : ''}
+${m.muted ? `<span class="mic-slot-muted-icon">${icf('mic-off')}</span>` : ''}
+${isMine ? `<button class="mic-slot-leave" onclick="event.stopPropagation();releaseMicSlot(${i})" title="انزل من المايك" aria-label="انزل من المايك">${icf('close')}</button>` : ''}
+</div>
+<div class="mic-slot-name">${escapeHTML(m.name)}</div>
+</div>`;
+} else {
+let canTakeMic = currentUser && roomState.isLive;
+html += `
+<div class="mic-slot${host ? ' host-seat' : ''}">
+<button class="mic-slot-empty" ${canTakeMic ? `onclick="takeMicSlot(${i})"` : 'disabled'} aria-label="مقعد ${i + 1}">${host ? icf('crown') : icf('mic')}</button>
+<div class="mic-slot-num">${host ? 'المضيف' : (i + 1)}</div>
+</div>`;
+}
+}
+html += `</div></div>`;
 
 if(roomState.game && roomState.game.active) {
 html += renderGameWidgetHTML();
@@ -262,84 +288,34 @@ if (typeof somRoomPill === "function") html += somRoomPill();
 if (typeof baraRoomPill === "function") html += baraRoomPill();
 
 html += `
-<div class="mic-stage">
-<div class="mic-grid">
-`;
-
-for(let i=0; i<MIC_SLOTS; i++) {
-let m = roomState.mics[i];
-if(m) {
-let av = getPlayerAvatar(m.name);
-let avatarUrl = m.avatar || av.url;
-let isMine = currentUser && m.uid === currentUser.uid;
-let clickAttr = isMine ? `onclick="toggleMyMic(${i})"` : (isAdmin ? `onclick="adminKickMic(${i})"` : '');
-html += `
-<div class="mic-slot${i === HOST_SEAT ? ' host-seat' : ''}">
-<div class="mic-slot-avatar-wrap ${m.muted ? '' : 'speaking'}" ${clickAttr} style="cursor:${isMine || isAdmin ? 'pointer' : 'default'};">
-<img loading="lazy" decoding="async" src="${safeSrc(cdnThumb(avatarUrl))}" class="mic-slot-avatar" alt="">
-${m.muted ? '<div class="mic-slot-muted-icon">' + ic('mic-off') + '</div>' : ''}
+<div class="room-notice${roomState.pinnedMsg ? ' pinned' : ''}">
+<span class="rn-ico">${icf(roomState.pinnedMsg ? 'pin' : 'megaphone')}</span>
+<div class="rn-body"><div class="rn-label">${roomState.pinnedMsg ? 'رسالة مثبّتة' : 'إعلان'}</div>
+<div class="rn-text">${roomState.pinnedMsg ? escapeHTML(roomState.pinnedMsg) : 'حياك الله في غرفة دوري مسروح! احترم الكل، والمايك بالدور.'}</div></div>
+${roomState.pinnedMsg && isHostOrAdmin ? `<button class="rn-x" onclick="unpinMessage()" title="إلغاء التثبيت" aria-label="إلغاء التثبيت">${icf('close')}</button>` : ''}
 </div>
-<div class="mic-slot-name">${escapeHTML(m.name)}</div>
-${isMine ? `<div style="font-size:9px;color:#f87171;cursor:pointer;margin-top:2px;" onclick="releaseMicSlot(${i})"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg> مغادرة المايك</div>` : ''}
-</div>
-`;
-} else {
-let canTakeMic = currentUser && roomState.isLive;
-html += `
-<div class="mic-slot${i === HOST_SEAT ? ' host-seat' : ''}">
-<div class="mic-slot-empty" ${canTakeMic ? `onclick="takeMicSlot(${i})"` : ''} title="مقياس مايك فارغ"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></div>
-<div class="mic-slot-vacant-label">${i === HOST_SEAT ? ic('crown','gold') + ' المضيف' : 'مايك ' + (i+1)}</div>
-</div>
-`;
-}
-}
-
-html += `
-</div>
-</div>
-`;
-
-let pinnedHTML = "";
-if(roomState.pinnedMsg) {
-pinnedHTML = `
-<div class="room-pinned-msg">
-<div><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg> <strong>تثبيت:</strong> ${escapeHTML(roomState.pinnedMsg)}</div>
-${isHostOrAdmin ? `<button onclick="unpinMessage()" style="margin:0; padding:2px 6px; font-size:10px; background:#dc2626;">إلغاء</button>` : ''}
-</div>
-`;
-}
-
-html += `
 <div class="room-chat-box">
-${pinnedHTML}
 <div class="room-chat-messages" id="roomChatMessagesBox">
 `;
 
 if(roomState.chat && roomState.chat.length > 0) {
 roomState.chat.forEach((msg, idx) => {
 let av = getPlayerAvatar(msg.senderName);
-let timeStr = msg.time || "";
 html += `
 <div class="room-chat-msg">
 <img loading="lazy" decoding="async" src="${safeSrc(av.url)}" class="room-chat-msg-avatar" alt="">
 <div class="room-chat-msg-body">
-<div style="display:flex; justify-content:space-between; align-items:center;">
 <span class="room-chat-msg-name">${escapeHTML(msg.senderName)}</span>
-<span class="room-chat-msg-time">${escapeHTML(timeStr)}</span>
+<span class="room-chat-msg-text">${escapeHTML(msg.text)}</span>
 </div>
-<div style="color:white; word-break:break-word;">${escapeHTML(msg.text)}</div>
-${isHostOrAdmin ? `
-<div class="room-chat-msg-actions">
-<button onclick="pinMessage(${idx})"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg> تثبيت</button>
-<button onclick="deleteChatMessage(${idx})" style="background:#dc2626;">حذف</button>
-</div>
-` : ''}
-</div>
-</div>
-`;
+${isHostOrAdmin ? `<div class="room-chat-msg-actions">
+<button onclick="pinMessage(${idx})" title="تثبيت" aria-label="تثبيت">${icf('pin')}</button>
+<button class="del" onclick="deleteChatMessage(${idx})" title="حذف" aria-label="حذف">${icf('trash')}</button>
+</div>` : ''}
+</div>`;
 });
 } else {
-html += `<div style="text-align:center; color:#475569; padding:20px; font-size:12px;">لا توجد رسائل في الشات بعد... ابدأ المحادثة!</div>`;
+html += `<div class="room-chat-empty">ما فيه رسائل للحين، ابدأ السالفة!</div>`;
 }
 
 html += `

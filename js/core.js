@@ -1,5 +1,7 @@
 /* أدوات أساسية تتحمل أول شي: أيقونات SVG، وتحميل مكتبة الصوت (أجورا) وقت الحاجة */
 function ic(n, c) { return '<svg class="ic' + (c ? " " + c : "") + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+/* أيقونة مليانة (fill) من رموز i-f-*: للغرفة الصوتية */
+function icf(n, c) { return '<svg class="icf' + (c ? " " + c : "") + '" aria-hidden="true"><use href="#i-f-' + n + '"/></svg>'; }
 
 /* هيدر تسجيل الدخول لدوال السيرفر (tts و ai و agora-token): توكن Firebase لو المستخدم داخل */
 async function authHeaders() {

@@ -1,0 +1,147 @@
+/* الغرفة الصوتية بشكل تطبيقات الغرف (19 ديسمبر 2026): رأس فيه بطاقة الغرفة، مقاعد دائرية لامعة بأيقونة مايك مليانة ورقم،
+   إعلان، شات بفقاعات شفافة، وشريط تحت بأزرار دائرية. ينحمّل بعد design.css ومحصور في #roomScreen. */
+.icf{display:inline-block;width:1.2em;height:1.2em;fill:currentColor;stroke:none;vertical-align:-0.22em;flex-shrink:0;}
+
+#roomScreen.open{
+  background:
+    radial-gradient(1.5px 1.5px at 12% 8%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1px 1px at 78% 14%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 40% 22%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1px 1px at 90% 34%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(1px 1px at 22% 40%, rgba(255,255,255,.45), transparent 60%),
+    radial-gradient(120% 60% at 50% 0%, #2a3aa8 0%, transparent 60%),
+    linear-gradient(180deg, #16207a 0%, #0e1650 45%, #080c2e 100%);
+  --seat: clamp(44px, 7.4vh, 58px);
+}
+
+/* ===== الرأس ===== */
+#roomScreen .room-screen-bar{max-width:480px;margin:0 auto 8px;gap:10px;align-items:center;}
+#roomScreen .rs-card{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:6px;padding-inline-end:8px;
+  background:rgba(4,8,30,.62);border:1px solid rgba(255,255,255,.08);border-radius:18px;}
+#roomScreen .rs-cover{width:50px;height:50px;border-radius:12px;object-fit:cover;flex-shrink:0;border:2px solid #FFC531;background:#0e1650;}
+#roomScreen .rs-info{flex:1;min-width:0;}
+#roomScreen .rs-title{font-size:15px;font-weight:800;color:#fff;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#roomScreen .rs-id{background:none;border:0;padding:0;margin-top:3px;font-size:12.5px;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;}
+#roomScreen .rs-round{margin:0;padding:0;width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;background:radial-gradient(circle at 35% 30%, #5b6478, #2b3142 70%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(0,0,0,.35);}
+#roomScreen .rs-round .icf{width:20px;height:20px;}
+#roomScreen .rs-round.admin{background:radial-gradient(circle at 35% 30%, #6b7dff, #1B2BE0 70%);}
+#roomScreen .rs-back{margin:0;padding:0;width:44px;height:44px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;background:linear-gradient(180deg,#8a93a8,#4c5468);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.35);}
+#roomScreen .rs-back .icf{width:24px;height:24px;transform:scaleX(-1);}
+
+#roomScreen .agora-status{border-radius:20px;max-width:480px;}
+
+/* ===== شريط الحالة ===== */
+#roomScreen .room-toolbar{max-width:480px;margin:0 auto 6px;}
+#roomScreen .room-live-badge{background:rgba(4,8,30,.55);color:#94a3b8;padding:5px 11px;}
+#roomScreen .room-live-badge.is-live{background:rgba(5,46,22,.85);color:#4ade80;}
+#roomScreen .room-status-pill{font-size:12px;font-weight:700;color:#e2e8f0;background:rgba(4,8,30,.55);border-radius:20px;padding:5px 11px;display:inline-flex;align-items:center;gap:4px;}
+#roomScreen .room-presence-btn{margin:0;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:rgba(4,8,30,.7);border:0;color:#fff;font-size:13px;text-decoration:none;}
+#roomScreen .room-presence-btn .icf,#roomScreen .room-status-pill .icf{width:17px;height:17px;}
+
+/* ===== المقاعد ===== */
+#roomScreen .mic-stage{background:none;border:0;padding:4px 0 2px;margin:0 auto 6px;max-width:480px;}
+#roomScreen .mic-grid{grid-template-columns:repeat(5,1fr);gap:8px 4px;align-items:start;}
+#roomScreen .mic-slot{text-align:center;min-width:0;}
+#roomScreen .mic-slot-empty,#roomScreen .mic-slot-avatar-wrap{width:var(--seat);height:var(--seat);margin:0 auto 4px;border-radius:50%;position:relative;}
+#roomScreen .mic-slot-empty{padding:0;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;
+  background:radial-gradient(circle at 50% 35%, rgba(255,255,255,.42), rgba(255,255,255,.14) 62%, rgba(255,255,255,.08));
+  border:2.5px solid rgba(255,255,255,.55);box-shadow:inset 0 2px 6px rgba(255,255,255,.35),inset 0 -6px 12px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.3);}
+#roomScreen .mic-slot-empty .icf{width:46%;height:46%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));}
+#roomScreen .mic-slot-empty:disabled{opacity:.6;cursor:default;}
+#roomScreen .mic-slot-num{font-size:13px;font-weight:800;color:#fff;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.5);}
+#roomScreen .mic-slot-avatar{border:2.5px solid #8fa0ff;}
+#roomScreen .mic-slot-avatar-wrap{cursor:pointer;}
+#roomScreen .mic-slot-avatar-wrap.speaking .mic-slot-avatar{border-color:#4ade80;animation:micSpeakRingGreen 1.2s infinite;}
+@keyframes micSpeakRingGreen{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.55);}50%{box-shadow:0 0 0 5px rgba(74,222,128,0);}}
+#roomScreen .mic-slot-name{font-size:11px;font-weight:700;color:#fff;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.5);padding:0 2px;}
+#roomScreen .mic-slot-muted-icon{bottom:-2px;left:-2px;width:19px;height:19px;border:2px solid #0e1650;background:#e3263c;}
+#roomScreen .mic-slot-muted-icon .icf{width:12px;height:12px;}
+#roomScreen .mic-slot-leave{position:absolute;top:-4px;right:-4px;margin:0;padding:0;width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:#e3263c;color:#fff;border:2px solid #0e1650;}
+#roomScreen .mic-slot-leave .icf{width:13px;height:13px;}
+#roomScreen .mic-slot-crown{position:absolute;top:-11px;left:50%;transform:translateX(-50%);color:#FFC531;line-height:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));}
+#roomScreen .mic-slot-crown .icf{width:18px;height:18px;}
+/* مقعد المضيف: نفس الحجم، بإطار ذهبي */
+#roomScreen .mic-slot.host-seat .mic-slot-empty,#roomScreen .mic-slot.host-seat .mic-slot-avatar-wrap{width:var(--seat);height:var(--seat);margin-bottom:4px;}
+#roomScreen .mic-slot.host-seat .mic-slot-empty{color:#FFC531;border-color:#FFC531;background:radial-gradient(circle at 50% 35%, rgba(255,197,49,.42), rgba(255,197,49,.14) 62%, rgba(255,197,49,.06));}
+#roomScreen .mic-slot.host-seat .mic-slot-avatar{border:3px solid #FFC531;box-shadow:none;}
+#roomScreen .mic-slot.host-seat .mic-slot-num,#roomScreen .mic-slot.host-seat .mic-slot-name{color:#FFC531;}
+
+/* ===== الإعلان والرسالة المثبتة ===== */
+#roomScreen .room-notice{display:flex;align-items:flex-start;gap:8px;max-width:480px;margin:0 auto 6px;padding:8px 10px;border-radius:14px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);color:#fff;}
+#roomScreen .room-notice.pinned{background:rgba(255,197,49,.16);border-color:rgba(255,197,49,.45);}
+#roomScreen .rn-ico{color:#FFC531;line-height:0;margin-top:2px;}
+#roomScreen .rn-ico .icf{width:20px;height:20px;}
+#roomScreen .rn-body{flex:1;min-width:0;text-align:right;}
+#roomScreen .rn-label{font-size:11px;font-weight:800;color:#cbd5e1;}
+#roomScreen .rn-text{font-size:13px;line-height:1.6;word-break:break-word;}
+#roomScreen .rn-x{margin:0;padding:0;width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);color:#fff;border:0;}
+#roomScreen .rn-x .icf{width:15px;height:15px;}
+
+/* ===== الشات ===== */
+#roomScreen #roomContent > .room-chat-box{background:none;border:0;border-radius:0;margin:0 auto 4px;max-width:480px;min-height:70px;}
+#roomScreen .room-chat-messages{padding:2px 0 4px;gap:6px;}
+#roomScreen .room-chat-msg{align-items:center;gap:6px;}
+#roomScreen .room-chat-msg-avatar{width:30px;height:30px;border:2px solid rgba(255,255,255,.5);}
+#roomScreen .room-chat-msg-body{flex:0 1 auto;max-width:calc(100% - 100px);background:rgba(4,8,30,.55);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:5px 11px;font-size:13px;line-height:1.55;color:#fff;word-break:break-word;}
+#roomScreen .room-chat-msg-name{font-size:12px;color:#FFC531;font-weight:800;margin-inline-end:6px;}
+#roomScreen .room-chat-msg-text{color:#fff;}
+#roomScreen .room-chat-msg-actions{display:flex;gap:4px;margin:0;flex-shrink:0;}
+#roomScreen .room-chat-msg-actions button{margin:0;padding:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:#fff;border:0;}
+#roomScreen .room-chat-msg-actions button.del{background:rgba(227,38,60,.85);}
+#roomScreen .room-chat-msg-actions .icf{width:15px;height:15px;}
+#roomScreen .room-chat-empty{text-align:center;color:#94a3b8;padding:14px;font-size:12.5px;}
+
+/* ===== الشريط تحت ===== */
+#roomScreen .room-composer{max-width:480px;gap:8px;margin:0 auto 6px;align-items:center;}
+#roomScreen .rc-input{flex:1;min-width:0;display:flex;align-items:center;gap:4px;height:46px;padding:0 5px 0 14px;border-radius:23px;
+  background:rgba(4,8,30,.78);border:1px solid rgba(255,255,255,.1);box-sizing:border-box;}
+#roomScreen .rc-input input{flex:1;min-width:0;height:100%;padding:0;margin:0;background:none;border:0;border-radius:0;color:#fff;font-size:14px;}
+#roomScreen .rc-input input:focus{outline:none;}
+#roomScreen .rc-input:focus-within{border-color:#4a5cff;}
+#roomScreen .rc-send{width:36px;height:36px;background:linear-gradient(180deg,#4a5cff,#1B2BE0);color:#fff;border:0;}
+#roomScreen .rc-send .icf{width:19px;height:19px;transform:scaleX(-1);}
+#roomScreen .rc-tools{gap:8px;}
+#roomScreen .room-composer:has(#rcFxBtn[style*="flex"]) .rc-tile{width:46px;height:46px;}
+#roomScreen .room-composer:has(#rcFxBtn[style*="flex"]) .rc-btn{width:42px;height:42px;}
+#roomScreen .room-composer:has(#rcFxBtn[style*="flex"]){gap:6px;}
+#roomScreen .rc-btn{width:46px;height:46px;border-radius:50%;color:#fff;background:rgba(4,8,30,.78);border:1px solid rgba(255,255,255,.12);box-shadow:none;}
+#roomScreen .rc-btn .icf{width:25px;height:25px;}
+#roomScreen .rc-btn.dim{opacity:1;color:#7c86a3;}
+#roomScreen .rc-btn.on{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#4ade80;color:#fff;box-shadow:0 0 10px rgba(74,222,128,.45);}
+#roomScreen .rc-btn.off{background:linear-gradient(180deg,#f04458,#b3142a);border-color:#ff8a98;color:#fff;}
+#roomScreen .rc-tile{margin:0;padding:0;width:52px;height:52px;border-radius:16px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:#fff;background:linear-gradient(160deg,#ffcf4d 0%,#ff8a1f 55%,#e3263c 100%);border:1px solid rgba(255,255,255,.4);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 10px rgba(0,0,0,.35);}
+#roomScreen .rc-tile .icf{width:26px;height:26px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));}
+#roomScreen .rc-tile span{font-size:10px;font-weight:800;line-height:1;text-shadow:0 1px 1px rgba(0,0,0,.4);}
+#roomScreen .rc-tile.fx{background:linear-gradient(160deg,#8a95ff 0%,#4a5cff 50%,#1B2BE0 100%);}
+#roomScreen .rc-tile.fx + .rc-input{padding-inline-start:10px;}
+#roomScreen .rc-tile.on{box-shadow:0 0 0 3px rgba(74,222,128,.75),0 4px 10px rgba(0,0,0,.35);}
+#roomScreen .room-composer.typing .rc-tile{display:none;}
+#roomScreen .room-composer .rc-send{display:none;}
+#roomScreen .room-composer.typing .rc-send{display:flex;}
+
+@media (max-height:700px){
+  #roomScreen.open{--seat:clamp(38px,6.6vh,48px);}
+  #roomScreen .rs-cover{width:42px;height:42px;}
+  #roomScreen .rs-back{width:40px;height:40px;}
+  #roomScreen .mic-slot-num{font-size:12px;}
+  #roomScreen .mic-grid{gap:5px 4px;}
+  #roomScreen .room-notice{padding:6px 9px;}
+  #roomScreen .rn-text{font-size:12px;line-height:1.5;}
+  #roomScreen .rc-btn,#roomScreen .rc-input{height:42px;}
+  #roomScreen .rc-btn{width:42px;}
+  #roomScreen .rc-tile{width:46px;height:46px;}
+  #roomScreen .mic-slot-vacant-label{display:none;}
+}
+@media (max-width:350px){
+  #roomScreen .rs-round{width:32px;height:32px;}
+  #roomScreen .rs-round .icf{width:17px;height:17px;}
+}
+@media (prefers-reduced-motion: reduce){
+  #roomScreen .mic-slot-avatar-wrap.speaking .mic-slot-avatar{animation:none;}
+}
