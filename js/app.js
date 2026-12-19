@@ -113,6 +113,8 @@ window.addEventListener('popstate', function(e) {
     if (typeof baraIsOpen !== "undefined" && baraIsOpen && !st.baraOpen) { baraClose(true); return; }
     if (typeof sabqIsOpen !== "undefined" && sabqIsOpen && !st.sabqOpen) { sabqClose(true); return; }
     if (typeof najinIsOpen !== "undefined" && najinIsOpen && !st.najinOpen) { najinClose(true); return; }
+    if (typeof jabhaIsOpen !== "undefined" && jabhaIsOpen && !st.jabhaOpen) { jabhaClose(true); return; }
+    if (typeof shifraIsOpen !== "undefined" && shifraIsOpen && !st.shifraOpen) { shifraClose(true); return; }
     if (!st.liveOpen && typeof closeLiveScreen === "function") closeLiveScreen(true);
     if (!st.roomOpen && !st.liveOpen && typeof closeRoomScreen === "function") closeRoomScreen(true);
 });

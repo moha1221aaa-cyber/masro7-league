@@ -246,6 +246,71 @@ service cloud.firestore {
           || (n.get('c', '') == 'risk' && n.get('b', 0) >= 1 && n.get('b', 0) <= 5 && n.get('b', 0) <= pts));
     }
 
+    // ===== الجبهات الثلاث والشفرة (19 ديسمبر 2026، js/jabha.js و js/shifra.js) =====
+    // الردهة: حقه بس في pids و players (اسمه وصورته وفريقه b أو r)، ينضم أو يبدّل فريقه أو يطلع.
+    function teamEntryOk() {
+      let e = request.resource.data.players[request.auth.uid];
+      return e is map && e.keys().hasOnly(['name', 'av', 't']) && e.get('t', '') in ['b', 'r']
+        && e.get('name', '') is string && e.get('name', '').size() > 0 && e.get('name', '').size() <= 40
+        && e.get('av', '') is string && e.get('av', '').size() <= 500;
+    }
+    function teamLobbyUpdate() {
+      let me = request.auth.uid;
+      let oldP = resource.data.get('pids', []);
+      let newP = request.resource.data.get('pids', []);
+      let newM = request.resource.data.get('players', {});
+      return resource != null && resource.data.get('active', false) == true && resource.data.get('phase', '') == 'lobby'
+        && changedKeys().hasOnly(['pids', 'players'])
+        && newM.diff(resource.data.get('players', {})).affectedKeys().hasOnly([me])
+        && newP.size() <= 12 && newM.size() == newP.size()
+        && ((!(me in oldP) && newP == oldP.concat([me]) && teamEntryOk())
+          || (me in oldP && newP == oldP && teamEntryOk())
+          || (me in oldP && newP == oldP.removeAll([me]) && !(me in newM)));
+    }
+    // توزيع الجنود: قائد فريقه بس، وقت الشورة، 3 أرقام مجموعها 10، ومرة وحدة بالجولة
+    function jabhaPickOk(uid) {
+      let s = get(/databases/$(database)/documents/room/main/games/jabha).data;
+      let n = request.resource.data;
+      let a = n.get('a', []);
+      return n.keys().hasOnly(['gid', 'round', 't', 'a'])
+        && s.get('active', false) == true && s.get('phase', '') == 'plan'
+        && n.get('t', '') in ['b', 'r'] && s.get('lead', {}).get(n.get('t', ''), '') == uid
+        && s.get('players', {}).get(uid, {}).get('t', '') == n.get('t', '')
+        && n.get('gid', '') == s.get('gid', '') && n.get('round', -1) == s.get('round', 0)
+        && (resource == null || resource.data.get('gid', '') != s.get('gid', '') || resource.data.get('round', -1) != s.get('round', 0))
+        && a is list && a.size() == 3 && a[0] is int && a[1] is int && a[2] is int
+        && a[0] >= 0 && a[1] >= 0 && a[2] >= 0 && a[0] + a[1] + a[2] == 10;
+    }
+    // الشفرة: التلميح من قائد الفريق اللي عليه الدور (clue و left و phase بس)،
+    // والاختيار من عضو بالفريق (مو القائد) يكتب g بس على كلمة ما انكشفت أو -1 (نوقف). الحكم والباقي للمنظم.
+    function shifraClue() {
+      let o = resource.data;
+      let n = request.resource.data;
+      let c = n.get('clue', {});
+      return o.get('active', false) == true && o.get('phase', '') == 'clue'
+        && request.auth.uid == o.get('lead', {}).get(o.get('turn', ''), '-')
+        && changedKeys().hasOnly(['clue', 'left', 'phase']) && n.get('phase', '') == 'guess'
+        && c is map && c.keys().hasOnly(['w', 'n']) && c.get('w', '') is string && c.get('w', '').size() >= 1 && c.get('w', '').size() <= 24
+        && c.get('n', 0) is int && c.get('n', 0) >= 1 && c.get('n', 0) <= 6 && n.get('left', -1) == c.get('n', 0) + 1;
+    }
+    function shifraGuess() {
+      let o = resource.data;
+      let me = request.auth.uid;
+      let g = request.resource.data.get('g', {});
+      let i = g.get('i', -2);
+      return o.get('active', false) == true && o.get('phase', '') == 'guess' && o.get('g', null) == null
+        && me in o.get('pids', []) && o.get('players', {}).get(me, {}).get('t', '') == o.get('turn', '-')
+        && me != o.get('lead', {}).get(o.get('turn', ''), '')
+        && changedKeys().hasOnly(['g'])
+        && g is map && g.keys().hasOnly(['by', 'i']) && g.get('by', '') == me && i is int
+        && (i == -1 || (i >= 0 && i < 16 && o.get('open', [])[i] == ''));
+    }
+    function shifraLead(gid) {
+      let s = get(/databases/$(database)/documents/room/main/games/shifra).data;
+      return s.get('gid', '') == gid && s.get('phase', '') != 'lobby'
+        && (request.auth.uid == s.get('lead', {}).get('b', '-') || request.auth.uid == s.get('lead', {}).get('r', '-'));
+    }
+
     // ===== من سبق لبق (19 ديسمبر 2026، js/sabq.js) =====
     // الردهة: نفس برا السالفة (حقه بس في pids و players). الكتابة: كلمته المختومة في subs.<uid> بس.
     // التخمين: وقت دوره بس، وما فيه تخمين معلّق، كلمة ما انكشفت ولاعب باقي غيره. الحكم والمرحلة والنقاط للمنظم بس.
@@ -437,6 +502,25 @@ service cloud.firestore {
       allow write: if isAdmin() || (signedIn() && sabqPlayerUpdate());
     }
     // آخر الناجين: المنظم كل شي، وغيره يدخل الردهة أو يطلع منها بس
+    match /room/main/games/jabha {
+      allow read: if true;
+      allow write: if isAdmin() || (signedIn() && teamLobbyUpdate());
+    }
+    // توزيع الجبهات: سري لين الكشف، يقراه صاحبه (القائد) والمنظم بس
+    match /jabhaPicks/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid && jabhaPickOk(uid);
+      allow delete: if isAdmin();
+    }
+    match /room/main/games/shifra {
+      allow read: if true;
+      allow write: if isAdmin() || (signedIn() && (teamLobbyUpdate() || shifraClue() || shifraGuess()));
+    }
+    // خريطة الشفرة: المنظم يكتبها، ويقراها هو والقائدين بس
+    match /shifraKeys/{gid} {
+      allow read: if isAdmin() || (signedIn() && shifraLead(gid));
+      allow write: if isAdmin();
+    }
     match /room/main/games/najin {
       allow read: if true;
       allow write: if isAdmin() || (signedIn() && najinPlayerUpdate());

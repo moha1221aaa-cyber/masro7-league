@@ -38,6 +38,31 @@ let agoraJoined = false;
 let agoraAudioBlocked = false;
 let agoraLastFail = 0;
 let speakerMuted = false;
+/* شورة الفريق في ألعاب الغرفة (19 ديسمبر 2026، طلب محمد): كل لعبة تسجّل دالة في ROOM_GATES ترجع حسابات Firebase
+   اللي ما أسمعها الحين (الفريق الثاني وقت الشورة). الكتم عند السامع (setVolume 0)، ونشر المايك ما يتغير.
+   الحضور (مو لاعبين) الدالة ترجع لهم [] فيسمعون الكل. الغرفة تدخل أجورا برقم ثابت من الحساب عشان نعرف مين. */
+const ROOM_GATES = [];
+function roomNumUid(uid) {
+    if (!uid) return 0;
+    let h = 2166136261;
+    for (let i = 0; i < uid.length; i++) { h ^= uid.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ((h >>> 0) % 2000000000) + 1;
+}
+function roomGatedNums() {
+    const out = new Set();
+    ROOM_GATES.forEach(f => { try { (f() || []).forEach(u => out.add(roomNumUid(u))); } catch (e) {} });
+    return out;
+}
+function roomVolOf(user, gated) {
+    if (speakerMuted) return 0;
+    return (gated || roomGatedNums()).has(Number(user.uid)) ? 0 : 100;
+}
+let roomGateTimer = null;
+function roomGateTick() {
+    if (!agoraClient || !agoraJoined) return;
+    const g = roomGatedNums();
+    agoraClient.remoteUsers.forEach(u => { try { if (u.audioTrack) u.audioTrack.setVolume(roomVolOf(u, g)); } catch (e) {} });
+}
 
 function setAgoraStatus(text, kind) {
     const el = document.getElementById("agoraStatusBar");
@@ -96,7 +121,7 @@ async function ensureAgoraJoined() {
             try {
                 await agoraClient.subscribe(user, mediaType);
                 if (mediaType === "audio" && user.audioTrack) {
-                    user.audioTrack.setVolume(speakerMuted ? 0 : 100);
+                    user.audioTrack.setVolume(roomVolOf(user));
                     user.audioTrack.play();
                 }
             } catch (e) {
@@ -132,8 +157,15 @@ async function ensureAgoraJoined() {
             agoraJoinPromise = (async () => {
                 try {
                     const token = await fetchAgoraToken();
-                    await agoraClient.join(AGORA_APP_ID, AGORA_CHANNEL, token, null);
+                    const wanted = currentUser ? roomNumUid(currentUser.uid) : null;
+                    try { await agoraClient.join(AGORA_APP_ID, AGORA_CHANNEL, token, wanted); }
+                    catch (e) {
+                        /* نفس الحساب فاتح الغرفة من جهازين: رقم عشوائي */
+                        if (wanted && String(e && (e.code || e.message)).indexOf("UID_CONFLICT") !== -1) await agoraClient.join(AGORA_APP_ID, AGORA_CHANNEL, token, null);
+                        else throw e;
+                    }
                     agoraJoined = true;
+                    if (!roomGateTimer) roomGateTimer = setInterval(roomGateTick, 300);
                     refreshAgoraStatus();
                     if (!agoraStatusTimer) agoraStatusTimer = setInterval(refreshAgoraStatus, 1000);
                 } catch (e) {

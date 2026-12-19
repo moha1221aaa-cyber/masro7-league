@@ -1,0 +1,36 @@
+/* الشفرة (js/shifra.js): نفس شاشة برا السالفة (css/bara.css) وفرق الجبهات (css/jabha.css)، وهنا اللوحة */
+.shifra-screen .som-title b{color:#fcd34d;}
+.shifra-pill{border-color:rgba(252,211,77,.45);background:linear-gradient(135deg,rgba(59,130,246,.16),rgba(239,68,68,.14));}
+.shifra-pill .som-pill-t b,.shifra-pill .som-pill-go{color:#fde68a;}
+.shifra-pill .som-pill-dot{background:#f5c542;box-shadow:0 0 0 4px rgba(245,197,66,.2);}
+
+.shifra-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex-shrink:0;}
+.shifra-w{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px 3px;border-radius:12px;
+  border:1px solid var(--line-2);background:#e9e4d6;color:#1b1f3a;font:inherit;font-size:14px;font-weight:800;text-align:center;min-width:0;line-height:1.25;word-break:break-word;}
+.shifra-w span{position:relative;z-index:1;}
+.shifra-w:disabled{opacity:1;}
+.shifra-w:not(:disabled):active{transform:scale(.96);}
+/* خريطة القائد: لون خفيف على الكلمات المقفلة */
+.shifra-w.k-b{box-shadow:inset 0 -6px 0 #3b82f6;}
+.shifra-w.k-r{box-shadow:inset 0 -6px 0 #ef4444;}
+.shifra-w.k-n{box-shadow:inset 0 -6px 0 #b5ab92;}
+.shifra-w.k-x{box-shadow:inset 0 -6px 0 #111;background:#cfc7b3;}
+/* المكشوفة للكل */
+.shifra-w.open{color:#fff;border-color:transparent;}
+.shifra-w.c-b{background:#2f5bea;}
+.shifra-w.c-r{background:#d9283d;}
+.shifra-w.c-n{background:#8a7f66;}
+.shifra-w.c-x{background:#0b0b0f;}
+.shifra-w.pick{outline:3px solid #fcd34d;outline-offset:1px;}
+.shifra-w.last{animation:shifraPop .5s ease;}
+.shifra-mine{position:absolute;top:3px;left:3px;}
+.shifra-mine .ic{width:14px;height:14px;color:#ef4444;}
+@keyframes shifraPop{0%{transform:scale(.85);}60%{transform:scale(1.05);}100%{transform:scale(1);}}
+@media (prefers-reduced-motion:reduce){.shifra-w.last{animation:none;}}
+
+.shifra-clue.b{border-color:rgba(96,165,250,.55);}
+.shifra-clue.r{border-color:rgba(248,113,113,.55);}
+.shifra-cluebox{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.shifra-cluebox input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid var(--line-2);background:var(--glass-strong);color:var(--text);font:inherit;font-size:16px;}
+.shifra-cluebox .najin-betbox{padding:6px 8px;flex-wrap:nowrap;}
+.jabha-team.turn{box-shadow:0 0 0 2px rgba(252,211,77,.5);}

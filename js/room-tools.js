@@ -99,7 +99,7 @@ function onMicButton() {
 
 function applySpeakerState() {
     try {
-        if (agoraClient) agoraClient.remoteUsers.forEach(u => { if (u.audioTrack) u.audioTrack.setVolume(speakerMuted ? 0 : 100); });
+        if (agoraClient) roomGateTick();
     } catch (e) { console.error(e); }
 }
 function toggleSpeaker() {
@@ -136,11 +136,14 @@ const ROOM_GAMES = [
     { id: "quiz", hidden: true, icon: icf("gamepad"), name: "مسابقة الأسئلة", desc: "تحدٍّ بين متسابقين بسؤال من قاعدة الأسئلة", start: function () { openGameStartModal(); } },
     { id: "som", hidden: true, icon: icf("cards"), name: "السوم", desc: "أوراق وسوم ومفاوضة: كل واحد معه 10,000، وصاحب أعلى سوم يفاوض، واللي يرفض يداقش (2 لين 8 لاعبين)", start: function () { somCreate(); } },
     { id: "bara", icon: icf("users"), name: "برا السالفة", desc: "واحد ما يعرف السالفة: اسألوا بعض بالمايك وصوّتوا مين برا السالفة (3 لين 10 لاعبين)", start: function () { baraCreate(); } },
+    { id: "imp", icon: icf("users"), name: "مين الإمبوستر", desc: "الكل يعرفون الكلمة إلا الإمبوستر: كل واحد بدوره يقول كلمة وحدة توصفها، وبعدها تصوّتون مين الإمبوستر (3 لين 10 لاعبين)", start: function () { baraCreate("imp"); } },
     { id: "sabq", icon: icf("zap"), name: "من سبق لبق", desc: "كل واحد يكتب كلمة سرية، والكمبيوتر يضيف 3 وهمية، وبالدور تخمّنون صاحب كل كلمة، وآخر واحد ما انكشف يفوز (3 لين 10 لاعبين)", start: function () { sabqCreate(); } },
-    { id: "najin", icon: icf("shield"), name: "آخر الناجين", desc: "كل جولة تختار بالسر: تعاون أو انفراد أو مخاطرة، وتتفاوضون بالمايك والوعد مو ملزم، واللي يوصل صفر يطلع (4 لين 12 لاعب)", start: function () { najinCreate(); } }
+    { id: "najin", icon: icf("shield"), name: "آخر الناجين", desc: "كل جولة تختار بالسر: تعاون أو انفراد أو مخاطرة، وتتفاوضون بالمايك والوعد مو ملزم، واللي يوصل صفر يطلع (4 لين 12 لاعب)", start: function () { najinCreate(); } },
+    { id: "jabha", icon: icf("target"), name: "الجبهات الثلاث", desc: "فريقين، وكل جولة القائد يوزّع 10 جنود بالسر على 3 جبهات بعد شورة فريقه، واللي ياخذ جبهتين يضرب قاعدة الخصم (2 لين 12 لاعب)", start: function () { jabhaCreate(); } },
+    { id: "shifra", icon: icf("key"), name: "الشفرة", desc: "فريقين على 16 كلمة: القائد يلمّح بكلمة ورقم، وفريقه يتشاور ويختار كلماته ويتجنب اللغم (4 لين 12 لاعب)", start: function () { shifraCreate(); } }
 ];
 function roomGameActive() {
-    return !!(roomState.game && roomState.game.active) || (typeof somActiveGame === "function" && somActiveGame()) || (typeof baraActiveGame === "function" && baraActiveGame()) || (typeof sabqActiveGame === "function" && sabqActiveGame()) || (typeof najinActiveGame === "function" && najinActiveGame());
+    return !!(roomState.game && roomState.game.active) || (typeof somActiveGame === "function" && somActiveGame()) || (typeof baraActiveGame === "function" && baraActiveGame()) || (typeof sabqActiveGame === "function" && sabqActiveGame()) || (typeof najinActiveGame === "function" && najinActiveGame()) || (typeof jabhaActiveGame === "function" && jabhaActiveGame()) || (typeof shifraActiveGame === "function" && shifraActiveGame());
 }
 
 function openRoomGamesModal() {
@@ -208,6 +211,8 @@ if (typeof somActiveGame === "function" && somActiveGame()) somDo({ t: "close" }
 if (typeof baraActiveGame === "function" && baraActiveGame()) baraDo({ t: "close" }, true);
 if (typeof sabqActiveGame === "function" && sabqActiveGame()) sabqDo({ t: "close" }, true);
 if (typeof najinActiveGame === "function" && najinActiveGame()) najinDo({ t: "close" }, true);
+if (typeof jabhaActiveGame === "function" && jabhaActiveGame()) jabhaDo({ t: "close" }, true);
+if (typeof shifraActiveGame === "function" && shifraActiveGame()) shifraDo({ t: "close" }, true);
 saveRoomState(["mics"]);
 alert("تم إنهاء البث المباشر وإغلاق الغرفة.");
 }

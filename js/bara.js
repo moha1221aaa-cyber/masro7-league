@@ -17,8 +17,13 @@ const BARA_CAT_IDS = BARA_CATS.map(c => c[0]);
 
 /* ===== القوانين (بدون أي واجهة) ===== */
 function baraName(s, uid) { const p = ((s && s.players) || {})[uid]; return p ? p.name : "لاعب"; }
-function baraNew(gid, uid, name, now) {
-    return { active: true, gid, phase: "lobby", hostUid: uid, hostName: name, pids: [], players: {}, rounds: BARA.ROUNDS, round: 0,
+/* "مين الإمبوستر" (19 ديسمبر 2026، طلب محمد): نفس اللعبة بـ mode "imp": بدل الأسئلة، كل واحد بدوره يقول كلمة وحدة توصف السالفة.
+   نفس الوثيقة (فما تشتغل مع برا السالفة بنفس الوقت) ونفس السيرفر والقواعد والنقاط. */
+function baraIsImp(s) { return !!(s && s.mode === "imp"); }
+function baraTitle(s) { return baraIsImp(s) ? "مين الإمبوستر" : "برا السالفة"; }
+function baraOutT(s) { return baraIsImp(s) ? "الإمبوستر" : "برا السالفة"; }
+function baraNew(gid, uid, name, now, mode) {
+    return { active: true, gid, mode: mode === "imp" ? "imp" : "bara", phase: "lobby", hostUid: uid, hostName: name, pids: [], players: {}, rounds: BARA.ROUNDS, round: 0,
         cat: "", catName: "", plan: "", asks: [], turn: 0, laps: 0, voted: [], res: null, log: [], v: 1, at: now };
 }
 function baraLog(s, t) { s.log = (s.log || []).concat(t).slice(-8); }
@@ -71,7 +76,7 @@ function baraReduce(s0, a, ctx) {
     if (a.t === "create") {
         if (!ctx.host) return E("المنظم بس يفتح الطاولة");
         if (s0 && s0.active && s0.phase !== "over") return E("فيه طاولة شغالة");
-        return { s: baraNew(String(a.gid), me, String(a.name || "المنظم").slice(0, 30), now) };
+        return { s: baraNew(String(a.gid), me, String(a.name || "المنظم").slice(0, 30), now, a.mode) };
     }
     if (!s0 || !s0.active) return E("ما فيه طاولة");
     const s = JSON.parse(JSON.stringify(s0));
@@ -313,7 +318,7 @@ function baraOnSnap(s) {
     baraState = s;
     const me = baraMe(), act = !!(s && s.active);
     const pPhase = prev && prev.active ? prev.phase : "", nPhase = act ? s.phase : "";
-    if (act && !(prev && prev.active) && s.phase === "lobby" && me !== s.hostUid && roomScreenOpen) roomToast("طاولة برا السالفة فتحت، ادخل وانضم", "users");
+    if (act && !(prev && prev.active) && s.phase === "lobby" && me !== s.hostUid && roomScreenOpen) roomToast("طاولة " + baraTitle(s) + " فتحت، ادخل وانضم", "users");
     /* أول جولة تنفتح الطاولة للاعبين (مرة وحدة) */
     if (act && pPhase === "lobby" && nPhase === "ask" && (s.pids || []).indexOf(me) !== -1 && roomScreenOpen && !baraIsOpen) baraOpen();
     if (act && prev && s.phase === "ask") {
@@ -437,11 +442,11 @@ function baraSetRounds(dir) { const s = baraState; if (s) baraDo({ t: "rounds", 
 function baraPickCat(c) { baraCatPick = c === "random" || BARA_CAT_IDS.indexOf(c) !== -1 ? c : "random"; baraRender(); }
 
 /* ===== حركات اللاعبين ===== */
-async function baraCreate() {
+async function baraCreate(mode) {
     if (!isAdmin || !currentUser) return roomToast("المنظم بس يفتح الطاولة", "lock");
     if (baraActiveGame() && baraState.phase !== "over") return baraOpen();
     const gid = "b" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-    const r = await baraDo({ t: "create", gid, name: baraMyName() });
+    const r = await baraDo({ t: "create", gid, name: baraMyName(), mode: mode === "imp" ? "imp" : "bara" });
     if (r && r.s) { baraState = r.s; baraOpen(); }
 }
 function baraJoin() { baraDo({ t: "join", name: baraMyName(), av: (currentUserDocData && currentUserDocData.photoURL) || "" }); }
@@ -497,7 +502,7 @@ function baraOpen() {
         el.id = "baraScreen";
         el.className = "bara-screen";
         el.setAttribute("role", "dialog");
-        el.setAttribute("aria-label", "برا السالفة");
+        el.setAttribute("aria-label", baraTitle(baraState));
         document.body.appendChild(el);
     }
     /* زر الرجوع في الجوال يسكّر الطاولة بس ويرجعك للغرفة (app.js popstate) */
@@ -522,7 +527,7 @@ function baraRoomPill() {
     const s = baraState;
     if (!s || !s.active || !roomState.isLive) return "";
     const t = s.phase === "lobby" ? "مفتوحة للانضمام (" + s.pids.length + "/" + BARA.MAX_P + ")" : s.phase === "over" ? "انتهت، شوف الترتيب" : "الجولة " + s.round + " من " + s.rounds;
-    return `<button class="som-pill bara-pill" onclick="baraOpen()"><span class="som-pill-dot"></span><span class="som-pill-t"><b>برا السالفة</b> · ${escapeHTML(t)}</span><span class="som-pill-go">افتح ${ic("chevron-right")}</span></button>`;
+    return `<button class="som-pill bara-pill" onclick="baraOpen()"><span class="som-pill-dot"></span><span class="som-pill-t"><b>${baraTitle(s)}</b> · ${escapeHTML(t)}</span><span class="som-pill-go">افتح ${ic("chevron-right")}</span></button>`;
 }
 
 function baraAv(s, uid, cls) {
@@ -538,8 +543,8 @@ function baraCardHTML(s) {
     const r = baraRole && baraRole.key === baraKey(s) ? baraRole : null;
     let back;
     if (!r) back = `<div class="bara-role-t">لحظة...</div><div class="bara-role-s">دورك يوصل الحين</div>`;
-    else if (r.out) back = `<div class="bara-role-k">أنت</div><div class="bara-role-t out">برا السالفة</div><div class="bara-role-s">التصنيف: <b>${escapeHTML(r.catName)}</b> · اسمع أسئلتهم وحاول تعرف السالفة بدون ما تنكشف</div>`;
-    else back = `<div class="bara-role-k">داخل السالفة · ${escapeHTML(r.catName)}</div><div class="bara-role-t">${escapeHTML(r.word)}</div><div class="bara-role-s">لا تقولها! اسأل وجاوب بحيث اللي برا السالفة ما يفهم</div>`;
+    else if (r.out) back = `<div class="bara-role-k">أنت</div><div class="bara-role-t out">${baraOutT(s)}</div><div class="bara-role-s">التصنيف: <b>${escapeHTML(r.catName)}</b> · ${baraIsImp(s) ? "اسمع كلماتهم وقل كلمة تمشي معهم بدون ما تنكشف" : "اسمع أسئلتهم وحاول تعرف السالفة بدون ما تنكشف"}</div>`;
+    else back = `<div class="bara-role-k">${baraIsImp(s) ? "تعرف الكلمة" : "داخل السالفة"} · ${escapeHTML(r.catName)}</div><div class="bara-role-t">${escapeHTML(r.word)}</div><div class="bara-role-s">${baraIsImp(s) ? "لا تقولها! بدورك قل كلمة وحدة توصفها، بس لا تسهّلها على الإمبوستر" : "لا تقولها! اسأل وجاوب بحيث اللي برا السالفة ما يفهم"}</div>`;
     return `<div class="bara-card${baraCardOpen ? " open" : ""}">
 <div class="bara-card-in">
 <button class="bara-face front" onclick="baraFlip(true)" aria-label="اضغط وشوف دورك">${ic("lock")}<b>اضغط وشوف دورك</b><span>خلّ محد يشوف شاشتك</span></button>
@@ -571,8 +576,13 @@ function baraCatsHTML() {
 function baraAskHTML(s) {
     const me = baraMe(), done = s.turn >= s.asks.length, n = s.pids.length;
     const lapN = Math.min(s.laps, Math.floor(s.turn / n) + 1), inLap = done ? n : (s.turn % n) + 1;
-    if (done) return `<div class="bara-panel"><div class="bara-p-t">خلصت ${s.laps > 1 ? "الدورة " + s.laps : "دورة الأسئلة"}</div><div class="bara-p-s">${isAdmin ? "ابدأ التصويت، أو زيد دورة أسئلة ثانية" : "ننتظر المنظم يبدأ التصويت"}</div></div>`;
+    if (done) return `<div class="bara-panel"><div class="bara-p-t">خلصت ${s.laps > 1 ? "الدورة " + s.laps : baraIsImp(s) ? "الدورة" : "دورة الأسئلة"}</div><div class="bara-p-s">${isAdmin ? "ابدأ التصويت، أو زيد دورة " + (baraIsImp(s) ? "كلمات" : "أسئلة") + " ثانية" : "ننتظر المنظم يبدأ التصويت"}</div></div>`;
     const { a, b } = s.asks[s.turn];
+    if (baraIsImp(s)) return `<div class="bara-panel ask${a === me ? " mine" : ""}">
+<div class="bara-ask"><div class="bara-ask-p">${baraAv(s, a, "bara-av lg")}<span>${escapeHTML(baraName(s, a))}</span><small>يقول كلمة</small></div></div>
+<div class="bara-p-t">${a === me ? "دورك! قل كلمة وحدة توصف السالفة" : "دور " + escapeHTML(baraName(s, a))}</div>
+<div class="bara-p-s">${inLap} من ${n}${s.laps > 1 ? " · الدورة " + lapN : ""} · كلمة وحدة بالمايك</div>
+</div>`;
     const t = a === me ? "دورك تسأل " + baraName(s, b) : b === me ? baraName(s, a) + " يسألك" : baraName(s, a) + " يسأل " + baraName(s, b);
     return `<div class="bara-panel ask${a === me || b === me ? " mine" : ""}">
 <div class="bara-ask">
@@ -597,7 +607,7 @@ function baraVoteHTML(s) {
         const inner = `${baraAv(s, u)}<span class="bara-nm">${escapeHTML(baraName(s, u))}</span>${done ? `<span class="bara-done" aria-label="صوّت">${ic("check")}</span>` : ""}${mine === u ? `<span class="bara-pick">صوتك</span>` : ""}`;
         return playing ? `<button class="${cls.join(" ")}" onclick="baraVote(${jsArg(u)})">${inner}</button>` : `<div class="${cls.join(" ")}">${inner}</div>`;
     }).join("");
-    return `<div class="bara-panel"><div class="bara-p-t">${playing ? (mine ? "صوّت على " + escapeHTML(baraName(s, mine)) : "مين برا السالفة؟") : "يصوّتون الحين"}</div>
+    return `<div class="bara-panel"><div class="bara-p-t">${playing ? (mine ? "صوّت على " + escapeHTML(baraName(s, mine)) : "مين " + baraOutT(s) + "؟") : "يصوّتون الحين"}</div>
 <div class="bara-p-s">${playing ? "تقدر تغيّر صوتك لين المنظم يكشف · " : ""}صوّت ${voted.length} من ${s.pids.length}</div></div>
 <div class="bara-grid vote">${tiles}</div>`;
 }
@@ -609,13 +619,13 @@ function baraTallyHTML(s) {
     return `<div class="bara-tally">${order.map(u => {
         const n = r.tally[u] || 0, out = u === r.out;
         const voters = Object.keys(r.votes).filter(v => r.votes[v] === u).map(v => baraName(s, v)).join("، ");
-        return `<div class="bara-trow${out ? " out" : ""}">${baraAv(s, u, "bara-av sm")}<div class="bara-tmid"><span class="bara-tn">${escapeHTML(baraName(s, u))}${out ? ` <em>برا السالفة</em>` : ""}</span><div class="bara-bar"><i style="width:${Math.round(n / max * 100)}%"></i></div>${voters ? `<small>${escapeHTML(voters)}</small>` : ""}</div><b>${n}</b></div>`;
+        return `<div class="bara-trow${out ? " out" : ""}">${baraAv(s, u, "bara-av sm")}<div class="bara-tmid"><span class="bara-tn">${escapeHTML(baraName(s, u))}${out ? ` <em>${baraOutT(s)}</em>` : ""}</span><div class="bara-bar"><i style="width:${Math.round(n / max * 100)}%"></i></div>${voters ? `<small>${escapeHTML(voters)}</small>` : ""}</div><b>${n}</b></div>`;
     }).join("")}</div>`;
 }
 
 function baraGuessHTML(s) {
     const me = baraMe(), r = s.res, sent = baraMyGuess(s);
-    const head = `<div class="bara-panel ${r.caught ? "caught" : "escaped"}"><div class="bara-p-t">${r.caught ? "انكشف! " : ""}${escapeHTML(baraName(s, r.out))} برا السالفة${r.caught ? "" : " وما انكشف!"}</div>
+    const head = `<div class="bara-panel ${r.caught ? "caught" : "escaped"}"><div class="bara-p-t">${r.caught ? "انكشف! " : ""}${escapeHTML(baraName(s, r.out))} ${baraIsImp(s) ? "هو الإمبوستر" : "برا السالفة"}${r.caught ? "" : " وما انكشف!"}</div>
 <div class="bara-p-s">${r.out === me ? (sent ? "خمّنت: " + escapeHTML(sent) + " · ننتظر المنظم يطلّع النتيجة" : "خمّن السالفة من الخيارات") : escapeHTML(baraName(s, r.out)) + " يخمّن السالفة الحين"}</div></div>`;
     let guess = "";
     if (r.out === me && !sent) {
@@ -630,7 +640,7 @@ function baraResultHTML(s) {
     const g = r.choice == null ? "ما خمّن" : r.ok ? "خمّن صح: " + r.choice : "خمّن غلط: " + r.choice;
     const gained = s.pids.filter(u => d[u]).map(u => `<span class="bara-gain${u === me ? " me" : ""}">${escapeHTML(baraName(s, u))} \u2066+${d[u]}\u2069</span>`).join("");
     return `<div class="bara-panel word"><div class="bara-p-k">السالفة كانت</div><div class="bara-word">${escapeHTML(r.word)}</div>
-<div class="bara-p-s">${escapeHTML(baraName(s, r.out))} برا السالفة · ${r.caught ? "انكشف" : "ما انكشف"} · ${escapeHTML(g)}</div>
+<div class="bara-p-s">${escapeHTML(baraName(s, r.out))} ${baraOutT(s)} · ${r.caught ? "انكشف" : "ما انكشف"} · ${escapeHTML(g)}</div>
 ${gained ? `<div class="bara-gains">${gained}</div>` : `<div class="bara-p-s">ما أحد كسب نقاط بهالجولة</div>`}</div>
 <div class="bara-sec">الترتيب</div>${baraPlayersHTML(s, { rank: true, scores: true, small: true })}`;
 }
@@ -685,6 +695,19 @@ function baraActHTML(s) {
 }
 
 function baraRulesHTML() {
+    if (baraIsImp(baraState)) return `<div class="som-rules" role="document" onclick="if(event.target===this)baraToggleRules()">
+<div class="som-rules-in">
+<div class="som-rules-h"><b>طريقة اللعب</b><button class="som-ic" onclick="baraToggleRules()" aria-label="سكّر">${ic("x")}</button></div>
+<ol>
+<li>كل جولة كل واحد يشوف على جواله <b>الكلمة السرية</b>، إلا واحد هو <b>الإمبوستر</b> يعرف التصنيف بس.</li>
+<li><b>الكلمات:</b> بالدور، كل واحد يقول بالمايك <b>كلمة وحدة</b> توصف السالفة. لا تسهّلها على الإمبوستر ولا تصعّبها لين تصير مشكوك فيك.</li>
+<li>المنظم يقدر يزيد دورة ثانية، وبعدها <b>التصويت السري</b> على مين الإمبوستر.</li>
+<li>لو أكثر واحد انصوّت عليه هو الإمبوستر انكشف. وبالحالتين الإمبوستر يخمّن الكلمة من 8 خيارات.</li>
+</ol>
+<h4>النقاط</h4>
+<ul><li>صوّتت صح: \u2066+${BARA.VOTE}\u2069</li><li>إمبوستر وما انكشفت: \u2066+${BARA.ESCAPE}\u2069</li><li>خمّنت الكلمة صح: \u2066+${BARA.GUESS}\u2069</li><li>ما صوّتت: صفر</li></ul>
+<p>ما فيه وقت: المنظم يمشّي كل مرحلة. والأكثر نقاط بعد آخر جولة يفوز.</p>
+</div></div>`;
     return `<div class="som-rules" role="document" onclick="if(event.target===this)baraToggleRules()">
 <div class="som-rules-in">
 <div class="som-rules-h"><b>طريقة اللعب</b><button class="som-ic" onclick="baraToggleRules()" aria-label="سكّر">${ic("x")}</button></div>
@@ -717,7 +740,7 @@ function baraRender() {
     const html = `
 <div class="som-top">
 <button class="som-ic" onclick="baraClose()" aria-label="رجوع للغرفة">${icf("back")}</button>
-<div class="som-title"><b>برا السالفة</b><span>${escapeHTML(sub)}</span></div>
+<div class="som-title"><b>${baraTitle(s)}</b><span>${escapeHTML(sub)}</span></div>
 <div class="som-top-btns">${baraMicBtn()}<button class="som-ic" onclick="baraToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
 </div>
 <div class="bara-body">${baraBodyHTML(s)}</div>

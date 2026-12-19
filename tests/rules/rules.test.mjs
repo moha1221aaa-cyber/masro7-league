@@ -503,6 +503,87 @@ await seed(NAJ, ngame({ phase: "result" }));
 await seed("najinPicks/u_p2", pick("solo", 0, { round: 2 }));
 await no("najin pick: after the reveal", ctx.p2.doc(NP("u_p2")).set(pick("coop", 0)));
 
+/* ===== الجبهات الثلاث والشفرة (19 ديسمبر 2026): الردهة بالفريق، التوزيع للقائد، والتلميح والاختيار بالدور ===== */
+const JAB = "room/main/games/jabha";
+const tp = (name, t) => ({ name, av: "", t });
+const jab = extra => Object.assign({ active: true, gid: "jabc12345", phase: "lobby", hostUid: "u_admin", hostName: "محمد", pids: ["u_p1", "u_p2"],
+    players: { u_p1: tp("سعد", "b"), u_p2: tp("فهد", "r") }, lead: { b: "", r: "" }, base: { b: 100, r: 100 }, round: 0, maxRounds: 10, ready: [], res: null, win: "", log: [], v: 1, at: 1 }, extra || {});
+await seed(JAB, jab());
+await ok("jabha: fan joins blue", ctx.fan.doc(JAB).set(withP(jab(), "u_fan", tp("مشاهد", "b"))));
+await ok("jabha: fan switches to red", ctx.fan.doc(JAB).update({ "players.u_fan.t": "r" }));
+await no("jabha: fan picks a third team", ctx.fan.doc(JAB).update({ "players.u_fan.t": "g" }));
+await no("jabha: fan moves someone else", ctx.fan.doc(JAB).update({ "players.u_p1.t": "r" }));
+await no("jabha: fan makes himself leader", ctx.fan.doc(JAB).update({ "lead.r": "u_fan" }));
+await seed(JAB, jab());
+await no("jabha: join without a team", ctx.fan.doc(JAB).set(withP(jab(), "u_fan", { name: "مشاهد", av: "" })));
+await no("jabha: guest joins", ctx.guest.doc(JAB).set(withP(jab(), "u_fan", tp("مشاهد", "b"))));
+await ok("jabha: player leaves", ctx.p2.doc(JAB).set(jab({ pids: ["u_p1"], players: { u_p1: tp("سعد", "b") } })));
+const jgame = extra => jab(Object.assign({ phase: "plan", round: 2, pids: ["u_p1", "u_p2", "u_fan"],
+    players: { u_p1: tp("سعد", "b"), u_p2: tp("فهد", "r"), u_fan: tp("مشاهد", "b") }, lead: { b: "u_p1", r: "u_p2" } }, extra || {}));
+await seed(JAB, jgame());
+await no("jabha: player switches team mid-game", ctx.fan.doc(JAB).update({ "players.u_fan.t": "r" }));
+await no("jabha: player cuts the enemy base", ctx.p1.doc(JAB).update({ "base.r": 0 }));
+await ok("jabha: admin writes ready", ctx.admin.doc(JAB).update({ ready: ["b"] }));
+const JP = uid => "jabhaPicks/" + uid;
+const jp = (a, extra) => Object.assign({ gid: "jabc12345", round: 2, t: "b", a }, extra || {});
+await ok("jabha pick: leader splits 10", ctx.p1.doc(JP("u_p1")).set(jp([5, 3, 2])));
+await no("jabha pick: changes it", ctx.p1.doc(JP("u_p1")).set(jp([10, 0, 0])));
+await ok("jabha pick: red leader all on one front", ctx.p2.doc(JP("u_p2")).set(jp([0, 10, 0], { t: "r" })));
+await seed(JP("u_p1"), jp([4, 3, 3], { round: 1 }));
+await no("jabha pick: sum 11", ctx.p1.doc(JP("u_p1")).set(jp([5, 3, 3])));
+await no("jabha pick: sum 9", ctx.p1.doc(JP("u_p1")).set(jp([5, 3, 1])));
+await no("jabha pick: negative", ctx.p1.doc(JP("u_p1")).set(jp([12, -1, -1])));
+await no("jabha pick: fraction", ctx.p1.doc(JP("u_p1")).set(jp([4.5, 3.5, 2])));
+await no("jabha pick: 4 fronts", ctx.p1.doc(JP("u_p1")).set(jp([4, 3, 2, 1])));
+await no("jabha pick: for the other team", ctx.p1.doc(JP("u_p1")).set(jp([4, 3, 3], { t: "r" })));
+await no("jabha pick: wrong round", ctx.p1.doc(JP("u_p1")).set(jp([4, 3, 3], { round: 3 })));
+await no("jabha pick: extra field", ctx.p1.doc(JP("u_p1")).set(jp([4, 3, 3], { win: 1 })));
+await no("jabha pick: non-leader teammate", ctx.fan.doc(JP("u_fan")).set(jp([4, 3, 3])));
+await no("jabha pick: in someone else's name", ctx.fan.doc(JP("u_p1")).set(jp([4, 3, 3])));
+await ok("jabha pick: leader reads his split", ctx.p1.doc(JP("u_p1")).get());
+await no("jabha pick: enemy leader reads it", ctx.p2.doc(JP("u_p1")).get());
+await no("jabha pick: teammate reads it", ctx.fan.doc(JP("u_p1")).get());
+await no("jabha pick: list all", ctx.p2.collection("jabhaPicks").get());
+await ok("jabha pick: admin lists", ctx.admin.collection("jabhaPicks").where("gid", "==", "jabc12345").get());
+await seed(JAB, jgame({ phase: "result" }));
+await no("jabha pick: after the reveal", ctx.p1.doc(JP("u_p1")).set(jp([4, 3, 3])));
+
+const SHF = "room/main/games/shifra";
+const shf = extra => jab(Object.assign({ gid: "fabc12345", words: [], open: [], first: "b", turn: "b", need: { b: 6, r: 5 }, clue: null, left: 0, g: null, last: null, n: 0, key: null, why: "" }, extra || {}));
+await seed(SHF, shf());
+await ok("shifra: fan joins red", ctx.fan.doc(SHF).set(withP(shf(), "u_fan", tp("مشاهد", "r"))));
+await no("shifra: guest joins", ctx.guest.doc(SHF).set(withP(shf(), "u_p3", tp("ضيف", "r"))));
+const W16 = Array.from({ length: 16 }, (_, i) => "w" + i);
+const sgame = extra => shf(Object.assign({ phase: "clue", pids: ["u_p1", "u_fan", "u_p2", "u_p3"], words: W16, open: Array(16).fill(""),
+    players: { u_p1: tp("سعد", "b"), u_fan: tp("مشاهد", "b"), u_p2: tp("فهد", "r"), u_p3: tp("ثالث", "r") }, lead: { b: "u_p1", r: "u_p2" } }, extra || {}));
+await seed(SHF, sgame());
+await no("shifra clue: teammate gives the clue", ctx.fan.doc(SHF).update({ clue: { w: "بحر", n: 2 }, left: 3, phase: "guess" }));
+await no("shifra clue: other leader gives it", ctx.p2.doc(SHF).update({ clue: { w: "بحر", n: 2 }, left: 3, phase: "guess" }));
+await no("shifra clue: left doesn't match", ctx.p1.doc(SHF).update({ clue: { w: "بحر", n: 2 }, left: 9, phase: "guess" }));
+await no("shifra clue: number 7", ctx.p1.doc(SHF).update({ clue: { w: "بحر", n: 7 }, left: 8, phase: "guess" }));
+await no("shifra clue: also changes the turn", ctx.p1.doc(SHF).update({ clue: { w: "بحر", n: 2 }, left: 3, phase: "guess", turn: "r" }));
+await ok("shifra clue: leader gives the clue", ctx.p1.doc(SHF).update({ clue: { w: "بحر", n: 2 }, left: 3, phase: "guess" }));
+await no("shifra guess: leader guesses", ctx.p1.doc(SHF).update({ g: { by: "u_p1", i: 4 } }));
+await no("shifra guess: other team guesses", p3.doc(SHF).update({ g: { by: "u_p3", i: 4 } }));
+await no("shifra guess: in someone else's name", ctx.fan.doc(SHF).update({ g: { by: "u_p1", i: 4 } }));
+await no("shifra guess: out of the board", ctx.fan.doc(SHF).update({ g: { by: "u_fan", i: 16 } }));
+await no("shifra guess: opens the word himself", ctx.fan.doc(SHF).update({ g: { by: "u_fan", i: 4 }, "open": Object.assign(Array(16).fill(""), { 4: "b" }) }));
+await ok("shifra guess: teammate picks a word", ctx.fan.doc(SHF).update({ g: { by: "u_fan", i: 4 } }));
+await no("shifra guess: second pick while pending", ctx.fan.doc(SHF).update({ g: { by: "u_fan", i: 5 } }));
+await seed(SHF, sgame({ phase: "guess", clue: { w: "بحر", n: 2 }, left: 3, open: Object.assign(Array(16).fill(""), { 4: "b" }) }));
+await no("shifra guess: already open word", ctx.fan.doc(SHF).update({ g: { by: "u_fan", i: 4 } }));
+await ok("shifra guess: stop (-1)", ctx.fan.doc(SHF).update({ g: { by: "u_fan", i: -1 } }));
+await ok("shifra: admin judges", ctx.admin.doc(SHF).update({ g: null, turn: "r", phase: "clue", v: 2 }));
+const SK = "shifraKeys/fabc12345";
+await seed(SK, { gid: "fabc12345", k: Array(16).fill("n") });
+await ok("shifra key: blue leader reads", ctx.p1.doc(SK).get());
+await ok("shifra key: red leader reads", ctx.p2.doc(SK).get());
+await no("shifra key: teammate reads", ctx.fan.doc(SK).get());
+await no("shifra key: guest reads", ctx.guest.doc(SK).get());
+await no("shifra key: leader writes it", ctx.p1.doc(SK).set({ gid: "fabc12345", k: Array(16).fill("b") }));
+await ok("shifra key: admin writes it", ctx.admin.doc(SK).set({ gid: "fabc12345", k: Array(16).fill("b") }));
+await no("shifra key: leader reads another game's key", ctx.p1.doc("shifraKeys/fother999").get());
+
 /* ===== الفقرة الرابعة "ضد وند": اللي في بال المتسابق (10 نوفمبر 2026) ===== */
 const DP = u => "duelPicks/" + u;
 const pk = extra => Object.assign({ bid: "round_2", cur: 0, cat: "دول", pick: "اليابان", at: Date.now() }, extra || {});
