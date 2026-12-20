@@ -187,7 +187,7 @@ let QALU_QS = null, QALU_QS_GID = "", qaluBusy = false, qaluXTimer = null;
 function qaluRef() { return firebaseDB.collection("room").doc("main").collection("games").doc("qalu"); }
 function qaluSecretRef(gid) { return firebaseDB.collection("liveSecrets").doc("qalu_" + gid); }
 function qaluNow() { return typeof bcNow === "function" ? bcNow() : Date.now(); }
-function qaluMe() { return currentUser ? currentUser.uid : ""; }
+function qaluMe() { const v = typeof gbViewMe === "function" ? gbViewMe("qalu") : null; return v !== null ? v : currentUser ? currentUser.uid : ""; }
 function qaluMyName() {
     return (currentUserDocData && currentUserDocData.name) || (currentUser && (currentUser.displayName || String(currentUser.email || "").split("@")[0])) || "لاعب";
 }
@@ -537,6 +537,7 @@ function qaluMicBtn() {
 }
 
 function qaluRender() {
+    if (typeof gbViewRender === "function" && gbViewRender("qalu", qaluRender)) return;
     const el = document.getElementById("qaluScreen");
     if (!el || !qaluIsOpen) return;
     const s = qaluState;
@@ -546,7 +547,7 @@ function qaluRender() {
 <div class="som-top">
 <button class="som-ic" onclick="qaluClose()" aria-label="رجوع للغرفة">${icf("back")}</button>
 <div class="som-title"><b>وش قالوا؟</b><span>${escapeHTML(sub)}</span></div>
-<div class="som-top-btns">${qaluMicBtn()}<button class="som-ic" onclick="qaluToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
+<div class="som-top-btns">${typeof gbViewBtn === "function" ? gbViewBtn("qalu") : ""}${qaluMicBtn()}<button class="som-ic" onclick="qaluToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
 </div>
 <div class="bara-body">${qaluBodyHTML(s)}</div>
 <div class="bara-act">${qaluActHTML(s)}</div>

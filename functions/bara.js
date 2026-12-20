@@ -106,8 +106,10 @@ async function doRole(env, b, user) {
   if (!d || d.phase === "lobby") return json(409, { error: "مو هذي الجولة" });
   const p = await plan(env, id, d);
   if (!p) return json(500, { error: "ما قدرت أفتح الجولة" });
-  if (p.ids.indexOf(user.uid) === -1) return json(403, { error: "ما أنت في هالجولة" });
-  return json(200, roleOf(p, user.uid));
+  /* المنظم يقدر يشوف بطاقة أي لاعب (عرض "شوفها مثل اللاعبين" في js/gamebots.js) */
+  const who = isAdmin(user) && UID_RE.test(String(b.as || "")) ? String(b.as) : user.uid;
+  if (p.ids.indexOf(who) === -1) return json(403, { error: "ما أنت في هالجولة" });
+  return json(200, roleOf(p, who));
 }
 
 async function doReveal(env, b, user) {

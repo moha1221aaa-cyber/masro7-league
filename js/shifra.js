@@ -185,7 +185,7 @@ let shifraPick = -1, shifraClueW = "", shifraClueN = 1;
 function shifraRef() { return firebaseDB.collection("room").doc("main").collection("games").doc("shifra"); }
 function shifraKeyRef(gid) { return firebaseDB.collection("shifraKeys").doc(gid); }
 function shifraNow() { return typeof bcNow === "function" ? bcNow() : Date.now(); }
-function shifraMe() { return currentUser ? currentUser.uid : ""; }
+function shifraMe() { const v = typeof gbViewMe === "function" ? gbViewMe("shifra") : null; return v !== null ? v : currentUser ? currentUser.uid : ""; }
 function shifraMyName() {
     return (currentUserDocData && currentUserDocData.name) || (currentUser && (currentUser.displayName || String(currentUser.email || "").split("@")[0])) || "لاعب";
 }
@@ -500,6 +500,7 @@ function shifraMicBtn() {
 }
 
 function shifraRender() {
+    if (typeof gbViewRender === "function" && gbViewRender("shifra", shifraRender)) return;
     const el = document.getElementById("shifraScreen");
     if (!el || !shifraIsOpen) return;
     const s = shifraState;
@@ -509,7 +510,7 @@ function shifraRender() {
 <div class="som-top">
 <button class="som-ic" onclick="shifraClose()" aria-label="رجوع للغرفة">${icf("back")}</button>
 <div class="som-title"><b>الشفرة</b><span>${escapeHTML(sub)}</span></div>
-<div class="som-top-btns">${shifraMicBtn()}<button class="som-ic" onclick="shifraToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
+<div class="som-top-btns">${typeof gbViewBtn === "function" ? gbViewBtn("shifra") : ""}${shifraMicBtn()}<button class="som-ic" onclick="shifraToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
 </div>
 <div class="bara-body">${shifraBodyHTML(s)}</div>
 <div class="bara-act">${shifraActHTML(s)}</div>

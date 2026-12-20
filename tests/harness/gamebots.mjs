@@ -76,6 +76,23 @@ try {
     while (G("bara").turn < G("bara").asks.length) { await host.evaluate(() => baraHostNext()); await sleep(150); }
     await host.evaluate(() => baraHostVote());
     check("الوهميين الثلاثة صوّتوا", !!await until(() => G("bara").phase === "vote" && (G("bara").voted || []).length === 3, 8000), G("bara").voted);
+    /* ===== شوفها مثل اللاعبين ===== */
+    check("زر العين للمنظم بس", await host.evaluate(() => !!document.querySelector("#baraScreen .gb-eye")) && await fan.evaluate(() => !document.querySelector(".gb-eye")));
+    await host.click("#baraScreen .gb-eye");
+    check("العرض بدأ كأنك أول لاعب: بدون أزرار المنظم", !!await until(() => host.evaluate(() => !!document.getElementById("gbViewBar") && !document.querySelector("#baraScreen .som-host") && !document.querySelector("#baraScreen .gb-row")), 3000));
+    const b1 = G("bara").pids[0];
+    check("بطاقته السرية طلعت (من السيرفر بـ as)", !!await until(() => host.evaluate(() => /أنت|داخل السالفة/.test((document.querySelector("#baraScreen .bara-card") || {}).textContent || "") && !/لحظة/.test(document.querySelector("#baraScreen .bara-card").textContent)), 5000));
+    check("صوته مكتوب «صوتك» على اللي صوّت له", await host.evaluate(() => !!document.querySelector("#baraScreen .bara-pick")));
+    await shot(host, "5-view-player");
+    const v0 = G("bara").v;
+    await host.click("#baraScreen .bara-tile.vote");
+    await sleep(500);
+    check("الضغط وقت العرض ما يكتب شي", G("bara").v === v0 && !db.data("baraVotes/u_host"));
+    await host.click("#gbViewBar .gb-vc:first-of-type");
+    check("مشاهد: بدون بطاقة، ويشوف «يصوّتون الحين»", !!await until(() => host.evaluate(() => !document.querySelector("#baraScreen .bara-card") && /يصوّتون/.test(document.querySelector("#baraScreen .bara-body").textContent)), 3000));
+    await shot(host, "6-view-fan");
+    await host.click("#gbViewBar .gb-vx");
+    check("الرجوع: أزرار المنظم رجعت", !!await until(() => host.evaluate(() => !document.getElementById("gbViewBar") && !!document.querySelector("#baraScreen .som-b.gold")), 3000));
     await host.evaluate(() => baraHostReveal());
     await until(() => G("bara").phase === "guess", 5000);
     await sleep(600);
@@ -152,6 +169,11 @@ try {
     check("وش قالوا؟: وهمي ضغط الجرس", !!await until(() => G("qalu").phase === "face" && /^bot_/.test(G("qalu").bz || ""), 8000), G("qalu"));
     check("قال جوابه في فقاعة عند المنظم (فقاعات الشفرة انشالت)", !!await until(() => host.evaluate(() => { const b = [...document.querySelectorAll("#gbSay .gb-bub")]; return b.length > 0 && b.every(x => !/نختار|تلميحي|نوقف/.test(x.textContent)) && b.every(x => x.dataset.g === qaluState.gid); }), 4000));
     await shot(host, "4-qalu-buzz");
+    await host.click("#qaluScreen .gb-eye");
+    check("وش قالوا؟ كأنك لاعب: الأجوبة مخفية (أرقام بس)", !!await until(() => host.evaluate(() => !!document.getElementById("gbViewBar") && document.querySelectorAll("#qaluScreen .qalu-ans").length === 4 && !/جواب0/.test(document.querySelector("#qaluScreen .qalu-board").textContent)), 3000));
+    await shot(host, "7-qalu-view");
+    await host.click("#gbViewBar .gb-vx");
+    await until(() => host.evaluate(() => /جواب0/.test(document.querySelector("#qaluScreen .qalu-board").textContent)), 3000);
     await host.evaluate(() => qaluHostReveal(0));
     await until(() => G("qalu").bank > 0, 3000);
     await host.evaluate(() => qaluHostCtrl("b"));

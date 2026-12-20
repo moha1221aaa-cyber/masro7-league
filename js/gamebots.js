@@ -96,6 +96,7 @@ async function gbClear(id) {
 function gbStart() {
     if (gbTimer) return;
     gbTimer = setInterval(() => {
+        if (GB_VIEW && GB_GAMES[GB_VIEW.id] && !GB_GAMES[GB_VIEW.id].open()) gbViewOff();
         if (!isAdmin || !currentUser || !firebaseDB) return;
         const live = Object.keys(GB_GAMES).some(id => { const x = GB_GAMES[id].state(); return x && x.active && gbBots(x).length; });
         if (!live) gbSayClear();
@@ -121,6 +122,7 @@ gbReg("bara", {
     max: typeof BARA !== "undefined" ? BARA.MAX_P : 10,
     state: () => baraState,
     ref: () => baraRef(),
+    open: () => baraIsOpen,
     act: (a, u) => baraDo(a, true, u),
     tick(s) {
         const k = "bara:" + s.gid + ":" + s.round;
@@ -143,6 +145,7 @@ gbReg("sabq", {
     max: typeof SABQ !== "undefined" ? SABQ.MAX_P : 10,
     state: () => sabqState,
     ref: () => sabqRef(),
+    open: () => sabqIsOpen,
     act: (a, u) => sabqDo(a, true, u),
     tick(s) {
         const k = "sabq:" + s.gid;
@@ -179,6 +182,7 @@ gbReg("najin", {
     max: typeof NAJIN !== "undefined" ? NAJIN.MAX_P : 12,
     state: () => najinState,
     ref: () => najinRef(),
+    open: () => najinIsOpen,
     act: (a, u) => najinDo(a, true, u),
     tick(s) {
         if (s.phase !== "pick") return;
@@ -198,6 +202,7 @@ gbReg("jabha", {
     max: typeof JABHA !== "undefined" ? JABHA.MAX_P : 12,
     state: () => jabhaState,
     ref: () => jabhaRef(),
+    open: () => jabhaIsOpen,
     act: (a, u) => jabhaDo(a, true, u),
     tick(s) {
         if (s.phase !== "plan") return;
@@ -217,6 +222,7 @@ gbReg("shifra", {
     max: typeof SHIFRA !== "undefined" ? SHIFRA.MAX_P : 12,
     state: () => shifraState,
     ref: () => shifraRef(),
+    open: () => shifraIsOpen,
     act: (a, u) => shifraDo(a, true, u),
     tick(s) {
         const k = "shifra:" + s.gid + ":" + (s.n || 0) + ":" + s.turn;
@@ -256,6 +262,7 @@ gbReg("qalu", {
     max: typeof QALU !== "undefined" ? QALU.MAX_P : 12,
     state: () => qaluState,
     ref: () => qaluRef(),
+    open: () => qaluIsOpen,
     act: (a, u) => qaluDo(a, true, u),
     tick(s) {
         const k = "qalu:" + s.gid + ":" + s.round + ":" + (s.qi || 0) + ":" + qaluShownN(s) + ":" + (s.strikes || 0) + ":" + (s.fx || 0);
@@ -278,3 +285,111 @@ gbReg("qalu", {
         }
     }
 });
+
+/* ===== "شوفها مثل اللاعبين" (20 ديسمبر 2026، محمد: "سو للمنظم يقدر يشوف الألعاب مثل ما يشوفونها الآخرين"):
+   زر العين في رأس اللعبة (المنظم بس) ← شريط تحت فيه «مشاهد» وكل لاعب. الشاشة تنرسم كأنك هو: بدون أزرار المنظم،
+   وبطاقته أو اختياره السري (المنظم يقدر يقراه أصلاً: الأصوات والاختيارات من مستمعاته، والبطاقة من السيرفر بـ as).
+   الضغط على الشاشة وقت العرض ما يسوي شي (عشان ما تتحرك باسمه)، والرجوع من الشريط. */
+let GB_VIEW = null;    /* { id, as ("" = مشاهد), role, mine, busy } */
+let GB_IN = null;      /* وقت الرسم بس: { id, as } */
+function gbViewMe(id) { return GB_IN && GB_IN.id === id ? GB_IN.as : null; }
+function gbViewBtn(id) {
+    if (!isAdmin || GB_IN) return "";
+    return `<button class="som-ic gb-eye" onclick="gbViewOn(${jsArg(id)})" aria-label="شوفها مثل اللاعبين">${icf("eye")}</button>`;
+}
+function gbRerender(id) { const fn = { bara: baraRender, sabq: sabqRender, najin: najinRender, jabha: jabhaRender, shifra: shifraRender, qalu: qaluRender }[id]; if (fn) fn(); }
+function gbViewOn(id) {
+    const g = GB_GAMES[id], s = g && g.state();
+    if (!isAdmin || !s) return;
+    const pl = (s.pids || []).filter(u => u !== (currentUser && currentUser.uid));
+    GB_VIEW = { id, as: pl[0] || "", role: null, mine: null, busy: false };
+    gbRerender(id);
+}
+function gbViewAs(uid) { if (!GB_VIEW) return; GB_VIEW = { id: GB_VIEW.id, as: String(uid || ""), role: null, mine: null, busy: false }; gbRerender(GB_VIEW.id); }
+function gbViewOff() {
+    const id = GB_VIEW && GB_VIEW.id;
+    GB_VIEW = null;
+    const bar = document.getElementById("gbViewBar"); if (bar) bar.remove();
+    document.querySelectorAll(".gb-viewing").forEach(e => { e.classList.remove("gb-viewing"); e.style.removeProperty("padding-bottom"); });
+    if (id) gbRerender(id);
+}
+/* الأسرار حق اللاعب: تنجاب مرة لكل جولة */
+function gbViewFetch(id, s, as) {
+    const v = GB_VIEW;
+    if (!v || v.busy || !as) return;
+    if (id === "bara" && baraInRound(s, as) && !(v.role && v.role.key === baraKey(s)) && v.roleFail !== baraKey(s)) {
+        const key = baraKey(s);
+        v.busy = true;
+        baraApi({ action: "role", gid: s.gid, round: s.round, as }).then(r => { if (GB_VIEW === v) { v.role = Object.assign({ key }, r); gbRerender(id); } })
+            .catch(() => { v.roleFail = key; }).finally(() => { v.busy = false; });
+    }
+    if (id === "sabq" && (s.phase === "guess" || s.phase === "over") && !(v.mine && v.mine.gid === s.gid)) {
+        v.busy = true;
+        sabqApi({ action: "mine", gid: s.gid, as }).then(r => { if (GB_VIEW === v) { v.mine = { gid: s.gid, i: r.i }; gbRerender(id); } })
+            .catch(() => { v.mine = { gid: s.gid, i: -1 }; }).finally(() => { v.busy = false; });
+    }
+}
+/* يرسم اللعبة كأنك اللاعب: يبدّل متغيرات الجهاز لحظة الرسم ويرجّعها */
+function gbViewRender(id, fn) {
+    if (!GB_VIEW || GB_VIEW.id !== id || GB_IN) return false;
+    const g = GB_GAMES[id], s = g && g.state();
+    if (!s || !s.active || !g.open()) return false;
+    const as = GB_VIEW.as, v = GB_VIEW, adm = isAdmin;
+    let back = () => {};
+    if (id === "bara") {
+        const o = [baraRole, baraMyVote, baraCardOpen, baraGuessSent, baraGuessPick];
+        const k = baraKey(s), bot = s.res && s.res.out === as && GB_MEM["bara:" + s.gid + ":" + s.round];
+        baraRole = v.role && v.role.key === k ? v.role : null;
+        const vd = baraVoteDocs[as];
+        baraMyVote = vd && vd.gid === s.gid && vd.round === s.round ? vd : null;
+        baraCardOpen = true; baraGuessPick = ""; baraGuessSent = bot ? k + "|" + bot : "";
+        back = () => { [baraRole, baraMyVote, baraCardOpen, baraGuessSent, baraGuessPick] = o; };
+    } else if (id === "sabq") {
+        const o = [sabqMineI, sabqMyWord, sabqDraft, sabqPickI, sabqPickT];
+        sabqMineI = v.mine && v.mine.gid === s.gid ? v.mine : { gid: "", i: -1 };
+        sabqMyWord = { gid: "", w: "" }; sabqDraft = ""; sabqPickI = -1; sabqPickT = "";
+        back = () => { [sabqMineI, sabqMyWord, sabqDraft, sabqPickI, sabqPickT] = o; };
+    } else if (id === "najin") {
+        const o = [najinMyPick, najinSel];
+        najinMyPick = najinPickDocs[as] || null; najinSel = "";
+        back = () => { [najinMyPick, najinSel] = o; };
+    } else if (id === "jabha") {
+        const o = [jabhaMyPick];
+        jabhaMyPick = jabhaPickDocs[as] || null;
+        back = () => { [jabhaMyPick] = o; };
+    } else if (id === "shifra") {
+        const o = [shifraPick, shifraClueW];
+        shifraPick = -1; shifraClueW = "";
+        back = () => { [shifraPick, shifraClueW] = o; };
+    }
+    GB_IN = { id, as };
+    isAdmin = false;
+    try { fn(); }
+    finally { isAdmin = adm; GB_IN = null; back(); }
+    gbViewBar(s);
+    const el = document.getElementById(id + "Screen"), bar = document.getElementById("gbViewBar");
+    if (el) { el.classList.add("gb-viewing"); if (bar) el.style.setProperty("padding-bottom", (bar.offsetHeight + 8) + "px", "important"); }
+    gbViewFetch(id, s, as);
+    return true;
+}
+function gbViewBar(s) {
+    let bar = document.getElementById("gbViewBar");
+    if (!bar) {
+        bar = document.createElement("div"); bar.id = "gbViewBar"; bar.setAttribute("role", "toolbar");
+        bar.setAttribute("aria-label", "شوفها مثل اللاعبين"); document.body.appendChild(bar);
+    }
+    const as = GB_VIEW.as, me = currentUser && currentUser.uid;
+    const chip = (u, label) => `<button class="gb-vc${u === as ? " on" : ""}" onclick="gbViewAs(${jsArg(u)})">${escapeHTML(label)}</button>`;
+    const html = `<span class="gb-vl">${icf("eye")} تشوفها كأنك</span><div class="gb-vchips">${chip("", "مشاهد")}${(s.pids || []).filter(u => u !== me).map(u => chip(u, gbName(s, u))).join("")}</div>
+<button class="gb-vx" onclick="gbViewOff()" aria-label="رجوع لعرضي">${ic("x")}</button>`;
+    if (bar.dataset.h !== html) { const sc = bar.querySelector(".gb-vchips"), x = sc ? sc.scrollLeft : 0; bar.innerHTML = html; bar.dataset.h = html; const n = bar.querySelector(".gb-vchips"); if (n) n.scrollLeft = x; }
+}
+/* وقت العرض: الضغط داخل اللعبة ما يسوي شي (إلا الرأس: الرجوع والقواعد والمايك) */
+document.addEventListener("click", e => {
+    if (!GB_VIEW) return;
+    const scr = e.target.closest && e.target.closest("#" + GB_VIEW.id + "Screen");
+    if (!scr || e.target.closest(".som-top") || e.target.closest(".som-rules")) return;
+    if (!e.target.closest("button, input, a, [onclick]")) return;
+    e.preventDefault(); e.stopPropagation();
+    roomToast("هذا عرض بس: اللاعب يشوفها كذا", "eye");
+}, true);

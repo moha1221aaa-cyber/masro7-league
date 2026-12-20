@@ -203,7 +203,7 @@ try { baraGuessSent = sessionStorage.getItem("baraGuess") || ""; } catch (e) {}
 function baraRef() { return firebaseDB.collection("room").doc("main").collection("games").doc("bara"); }
 function baraVoteRef(uid) { return firebaseDB.collection("baraVotes").doc(uid); }
 function baraNow() { return typeof bcNow === "function" ? bcNow() : Date.now(); }
-function baraMe() { return currentUser ? currentUser.uid : ""; }
+function baraMe() { const v = typeof gbViewMe === "function" ? gbViewMe("bara") : null; return v !== null ? v : currentUser ? currentUser.uid : ""; }
 function baraMyName() {
     return (currentUserDocData && currentUserDocData.name) || (currentUser && (currentUser.displayName || String(currentUser.email || "").split("@")[0])) || "لاعب";
 }
@@ -735,6 +735,7 @@ function baraMicBtn() {
 }
 
 function baraRender() {
+    if (typeof gbViewRender === "function" && gbViewRender("bara", baraRender)) return;
     const el = document.getElementById("baraScreen");
     if (!el || !baraIsOpen) return;
     const s = baraState;
@@ -744,7 +745,7 @@ function baraRender() {
 <div class="som-top">
 <button class="som-ic" onclick="baraClose()" aria-label="رجوع للغرفة">${icf("back")}</button>
 <div class="som-title"><b>${baraTitle(s)}</b><span>${escapeHTML(sub)}</span></div>
-<div class="som-top-btns">${baraMicBtn()}<button class="som-ic" onclick="baraToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
+<div class="som-top-btns">${typeof gbViewBtn === "function" ? gbViewBtn("bara") : ""}${baraMicBtn()}<button class="som-ic" onclick="baraToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
 </div>
 <div class="bara-body">${baraBodyHTML(s)}</div>
 <div class="bara-act">${baraActHTML(s)}</div>

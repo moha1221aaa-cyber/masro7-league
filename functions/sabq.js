@@ -135,7 +135,9 @@ async function doMine(env, b, user) {
   if (!d) return json(409, { error: "مو وقت اللعب" });
   const p = await planOf(env, d);
   if (!p) return json(500, { error: "ما قدرت أفتح اللعبة" });
-  return json(200, { i: p.o.indexOf(actor(b, user)) });
+  /* رقم كلمة أي لاعب للمنظم (الوهميين، وعرض "شوفها مثل اللاعبين") */
+  const who = isAdmin(user) && /^[A-Za-z0-9_-]{1,128}$/.test(String(b.as || "")) ? String(b.as) : user.uid;
+  return json(200, { i: p.o.indexOf(who) });
 }
 
 async function doJudge(env, b, user) {

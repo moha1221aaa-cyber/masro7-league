@@ -147,7 +147,7 @@ let najinSel = "", najinBet = 1, najinBusy = false, najinTalkTimer = null;
 function najinRef() { return firebaseDB.collection("room").doc("main").collection("games").doc("najin"); }
 function najinPickRef(uid) { return firebaseDB.collection("najinPicks").doc(uid); }
 function najinNow() { return typeof bcNow === "function" ? bcNow() : Date.now(); }
-function najinMe() { return currentUser ? currentUser.uid : ""; }
+function najinMe() { const v = typeof gbViewMe === "function" ? gbViewMe("najin") : null; return v !== null ? v : currentUser ? currentUser.uid : ""; }
 function najinMyName() {
     return (currentUserDocData && currentUserDocData.name) || (currentUser && (currentUser.displayName || String(currentUser.email || "").split("@")[0])) || "لاعب";
 }
@@ -494,6 +494,7 @@ function najinMicBtn() {
 }
 
 function najinRender() {
+    if (typeof gbViewRender === "function" && gbViewRender("najin", najinRender)) return;
     const el = document.getElementById("najinScreen");
     if (!el || !najinIsOpen) return;
     const s = najinState;
@@ -503,7 +504,7 @@ function najinRender() {
 <div class="som-top">
 <button class="som-ic" onclick="najinClose()" aria-label="رجوع للغرفة">${icf("back")}</button>
 <div class="som-title"><b>آخر الناجين</b><span>${escapeHTML(sub)}</span></div>
-<div class="som-top-btns">${najinMicBtn()}<button class="som-ic" onclick="najinToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
+<div class="som-top-btns">${typeof gbViewBtn === "function" ? gbViewBtn("najin") : ""}${najinMicBtn()}<button class="som-ic" onclick="najinToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
 </div>
 <div class="bara-body">${najinBodyHTML(s)}</div>
 <div class="bara-act">${najinActHTML(s)}</div>

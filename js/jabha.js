@@ -152,7 +152,7 @@ let jabhaDraft = [4, 3, 3], jabhaBusy = false;
 function jabhaRef() { return firebaseDB.collection("room").doc("main").collection("games").doc("jabha"); }
 function jabhaPickRef(uid) { return firebaseDB.collection("jabhaPicks").doc(uid); }
 function jabhaNow() { return typeof bcNow === "function" ? bcNow() : Date.now(); }
-function jabhaMe() { return currentUser ? currentUser.uid : ""; }
+function jabhaMe() { const v = typeof gbViewMe === "function" ? gbViewMe("jabha") : null; return v !== null ? v : currentUser ? currentUser.uid : ""; }
 function jabhaMyName() {
     return (currentUserDocData && currentUserDocData.name) || (currentUser && (currentUser.displayName || String(currentUser.email || "").split("@")[0])) || "لاعب";
 }
@@ -476,6 +476,7 @@ function jabhaMicBtn() {
 }
 
 function jabhaRender() {
+    if (typeof gbViewRender === "function" && gbViewRender("jabha", jabhaRender)) return;
     const el = document.getElementById("jabhaScreen");
     if (!el || !jabhaIsOpen) return;
     const s = jabhaState;
@@ -485,7 +486,7 @@ function jabhaRender() {
 <div class="som-top">
 <button class="som-ic" onclick="jabhaClose()" aria-label="رجوع للغرفة">${icf("back")}</button>
 <div class="som-title"><b>الجبهات الثلاث</b><span>${escapeHTML(sub)}</span></div>
-<div class="som-top-btns">${jabhaMicBtn()}<button class="som-ic" onclick="jabhaToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
+<div class="som-top-btns">${typeof gbViewBtn === "function" ? gbViewBtn("jabha") : ""}${jabhaMicBtn()}<button class="som-ic" onclick="jabhaToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
 </div>
 <div class="bara-body">${jabhaBodyHTML(s)}</div>
 <div class="bara-act">${jabhaActHTML(s)}</div>

@@ -142,7 +142,7 @@ try { const x = JSON.parse(sessionStorage.getItem("sabqWord") || "null"); if (x 
 
 function sabqRef() { return firebaseDB.collection("room").doc("main").collection("games").doc("sabq"); }
 function sabqNow() { return typeof bcNow === "function" ? bcNow() : Date.now(); }
-function sabqMe() { return currentUser ? currentUser.uid : ""; }
+function sabqMe() { const v = typeof gbViewMe === "function" ? gbViewMe("sabq") : null; return v !== null ? v : currentUser ? currentUser.uid : ""; }
 function sabqMyName() {
     return (currentUserDocData && currentUserDocData.name) || (currentUser && (currentUser.displayName || String(currentUser.email || "").split("@")[0])) || "لاعب";
 }
@@ -502,6 +502,7 @@ function sabqMicBtn() {
 }
 
 function sabqRender() {
+    if (typeof gbViewRender === "function" && gbViewRender("sabq", sabqRender)) return;
     const el = document.getElementById("sabqScreen");
     if (!el || !sabqIsOpen) return;
     const s = sabqState;
@@ -514,7 +515,7 @@ function sabqRender() {
 <div class="som-top">
 <button class="som-ic" onclick="sabqClose()" aria-label="رجوع للغرفة">${icf("back")}</button>
 <div class="som-title"><b>من سبق لبق</b><span>${escapeHTML(sub)}</span></div>
-<div class="som-top-btns">${sabqMicBtn()}<button class="som-ic" onclick="sabqToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
+<div class="som-top-btns">${typeof gbViewBtn === "function" ? gbViewBtn("sabq") : ""}${sabqMicBtn()}<button class="som-ic" onclick="sabqToggleRules()" aria-label="طريقة اللعب">${icf("book")}</button></div>
 </div>
 <div class="bara-body">${sabqBodyHTML(s)}</div>
 <div class="bara-act">${sabqActHTML(s)}</div>
